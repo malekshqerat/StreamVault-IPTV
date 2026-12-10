@@ -174,6 +174,16 @@ fun DashboardScreen(
                         )
                     }
                 }
+                // beOUT Cinema: the hero first, on the full-screen backdrop
+                if (beout.hero.isNotEmpty()) {
+                    item(key = "beout_hero") {
+                        com.streamvault.app.ui.screens.beout.BeoutHero(
+                            entries = beout.hero,
+                            onOpen = openEntry,
+                            modifier = Modifier
+                        )
+                    }
+                }
                 // beOUT Streams: home of the web player /connect
                 if (uiState.favoriteChannels.isNotEmpty()) {
                     item(key = "beout_live_now") {
@@ -184,15 +194,6 @@ fun DashboardScreen(
                             onChannelClick = { channel ->
                                 onFavoriteChannelClick(channel, uiState.currentCombinedProfileId)
                             }
-                        )
-                    }
-                }
-                if (beout.hero.isNotEmpty()) {
-                    item(key = "beout_hero") {
-                        com.streamvault.app.ui.screens.beout.BeoutHero(
-                            entries = beout.hero,
-                            onOpen = openEntry,
-                            modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
                         )
                     }
                 }

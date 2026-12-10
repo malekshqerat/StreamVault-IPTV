@@ -2,6 +2,23 @@
 
 All notable product changes are recorded in this document.
 
+## [1.4.0] - 2026-12-10
+
+beOUT Cinema, stage A: new look for the app shell and the home.
+
+### Added
+
+- Side rail instead of the top bar: icons only on the screen edge (right in Arabic, left in English); it opens with the section names when you move onto it.
+- Live backdrop: the picture of the title you stand on fills the screen behind everything and changes with a soft fade.
+- One bundled font for English and Arabic (IBM Plex Sans Arabic, SIL Open Font License, see third_party_licenses/).
+
+### Changed
+
+- The home hero has no frame any more; it sits on the full-screen backdrop and its height follows the screen, so it is no longer cut on short windows such as PC emulators.
+- Poster cards are clean pictures: on focus they grow, get a white frame and a violet glow, and show their name.
+- Top 10 rows show big outlined numbers behind the posters.
+- Faster pictures: smaller TMDB posters and a larger picture cache (250 MB on disk).
+
 ## [1.3.0] - 2026-12-10
 
 beOUT Streams: home, pages and data of the beouts.com web player.

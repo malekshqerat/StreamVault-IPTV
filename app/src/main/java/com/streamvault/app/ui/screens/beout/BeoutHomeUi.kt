@@ -18,6 +18,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.TextStyle
+import androidx.tv.material3.Glow
+import com.streamvault.app.ui.components.shell.LocalAmbientBackdrop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -92,8 +100,10 @@ fun BeoutRailTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * The hero: the web player's slide show. A slide changes every 8 seconds (not while it has the focus);
- * Left and Right move between slides, OK opens the title.
+ * beOUT Cinema hero: no card, the title sits on the full-screen backdrop of the shell.
+ * Its height follows the screen (fixes the cut hero on short windows such as PC emulators),
+ * so the first row always peeks under it. A slide changes every 8 seconds while the hero has no focus;
+ * Right shows the next slide, Left the previous one (Left on the first slide goes to the side rail).
  */
 @Composable
 fun BeoutHero(entries: List<BeoutEntry>, onOpen: (BeoutEntry) -> Unit, modifier: Modifier = Modifier) {
@@ -101,6 +111,8 @@ fun BeoutHero(entries: List<BeoutEntry>, onOpen: (BeoutEntry) -> Unit, modifier:
     var index by remember(entries) { mutableIntStateOf(0) }
     var focused by remember { mutableStateOf(false) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val backdrop = LocalAmbientBackdrop.current
+    val screenHeight = LocalConfiguration.current.screenHeightDp
     LaunchedEffect(entries, focused) {
         if (focused) return@LaunchedEffect
         while (true) {
@@ -109,135 +121,134 @@ fun BeoutHero(entries: List<BeoutEntry>, onOpen: (BeoutEntry) -> Unit, modifier:
         }
     }
     val e = entries[index.coerceIn(0, entries.size - 1)]
-    TvClickableSurface(
-        onClick = { onOpen(e) },
+    LaunchedEffect(e.key, focused) {
+        if (backdrop != null && (focused || backdrop.owner != "card")) backdrop.show(e.backdrop ?: e.poster, "hero")
+    }
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp)
-            .height(400.dp)
-            .onFocusChanged { focused = it.isFocused }
-            .onPreviewKeyEvent { ev ->
-                if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                val next = if (rtl) Key.DirectionLeft else Key.DirectionRight
-                val prev = if (rtl) Key.DirectionRight else Key.DirectionLeft
-                when (ev.key) {
-                    next -> { index = (index + 1) % entries.size; true }
-                    prev -> { index = (index - 1 + entries.size) % entries.size; true }
-                    else -> false
-                }
-            },
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(26.dp)),
-        colors = ClickableSurfaceDefaults.colors(containerColor = AppColors.SurfaceElevated, focusedContainerColor = AppColors.SurfaceElevated),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(BorderStroke(1.dp, AppColors.GlassLine), shape = RoundedCornerShape(26.dp)),
-            focusedBorder = Border(BorderStroke(3.dp, AppColors.Brand), shape = RoundedCornerShape(26.dp))
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
+            .height((screenHeight * 0.70f).coerceAtLeast(280f).dp)
     ) {
-        Box(Modifier.fillMaxSize()) {
-            AsyncImage(
-                model = e.backdrop ?: e.poster,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.horizontalGradient(
-                        if (rtl) listOf(Color.Transparent, AppColors.Canvas.copy(alpha = 0.85f), AppColors.Canvas)
-                        else listOf(AppColors.Canvas, AppColors.Canvas.copy(alpha = 0.85f), Color.Transparent)
-                    )
-                )
-            )
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to AppColors.Canvas)))
-            Column(
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .fillMaxWidth(0.55f)
-                    .padding(horizontal = 40.dp, vertical = 30.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                e.rank?.let {
-                    Text(
-                        text = stringResource(R.string.beout_hero_trending_rank, it),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = AppColors.BrandStrong
-                    )
-                }
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth(0.56f)
+                .padding(start = 28.dp, end = 12.dp, bottom = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            e.rank?.let {
                 Text(
-                    text = e.title,
-                    style = MaterialTheme.typography.displaySmall,
+                    text = stringResource(R.string.beout_hero_trending_rank, it),
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = AppColors.TextPrimary,
+                    color = AppColors.BrandStrong,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(AppColors.BrandMuted)
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                )
+            }
+            Text(
+                text = e.title,
+                fontSize = 44.sp,
+                lineHeight = 48.sp,
+                fontWeight = FontWeight.Bold,
+                color = AppColors.TextPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (e.rating > 0) Text("★ " + ratingText(e.rating), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = Color(0xFFFFD166))
+                e.year?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = AppColors.TextSecondary) }
+                if (!e.available) Text(stringResource(R.string.beout_not_in_subscription), style = MaterialTheme.typography.titleSmall, color = AppColors.TextTertiary)
+            }
+            if (e.overview.isNotBlank()) {
+                Text(
+                    text = e.overview,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = AppColors.TextSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                val meta = listOfNotNull(e.year, e.rating.takeIf { it > 0 }?.let { "★ " + ratingText(it) }).joinToString("  ·  ")
-                if (meta.isNotBlank()) Text(meta, style = MaterialTheme.typography.titleSmall, color = AppColors.TextSecondary)
-                if (e.overview.isNotBlank()) {
-                    Text(
-                        text = e.overview,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = AppColors.TextSecondary,
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Pill(stringResource(R.string.beout_hero_details), light = true)
-                }
             }
-            // slide dots
-            Row(
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                entries.indices.forEach { i ->
-                    Box(
-                        Modifier
-                            .size(width = if (i == index) 22.dp else 8.dp, height = 8.dp)
-                            .clip(RoundedCornerShape(99.dp))
-                            .background(if (i == index) AppColors.Brand else Color.White.copy(alpha = 0.35f))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                TvClickableSurface(
+                    onClick = { onOpen(e) },
+                    modifier = Modifier
+                        .onFocusChanged { focused = it.isFocused }
+                        .onPreviewKeyEvent { ev ->
+                            if (ev.type != KeyEventType.KeyDown || entries.size < 2) return@onPreviewKeyEvent false
+                            val next = if (rtl) Key.DirectionLeft else Key.DirectionRight
+                            val prev = if (rtl) Key.DirectionRight else Key.DirectionLeft
+                            when (ev.key) {
+                                next -> { index = (index + 1) % entries.size; true }
+                                prev -> if (index == 0) false else { index -= 1; true }
+                                else -> false
+                            }
+                        },
+                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(99.dp)),
+                    colors = ClickableSurfaceDefaults.colors(
+                        containerColor = AppColors.Glass,
+                        focusedContainerColor = AppColors.Focus,
+                        contentColor = AppColors.TextPrimary,
+                        focusedContentColor = AppColors.Canvas
+                    ),
+                    border = ClickableSurfaceDefaults.border(
+                        border = Border(BorderStroke(1.dp, AppColors.GlassLine), shape = RoundedCornerShape(99.dp)),
+                        focusedBorder = Border(BorderStroke(3.dp, AppColors.Brand), shape = RoundedCornerShape(99.dp))
+                    ),
+                    glow = ClickableSurfaceDefaults.glow(focusedGlow = Glow(elevationColor = AppColors.Brand.copy(alpha = 0.6f), elevation = 14.dp)),
+                    scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f)
+                ) {
+                    Text(
+                        text = (if (e.available) "▶  " else "") + stringResource(R.string.beout_hero_details),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = if (focused) AppColors.Canvas else AppColors.TextPrimary,
+                        modifier = Modifier.padding(horizontal = 28.dp, vertical = 12.dp)
                     )
+                }
+                // slide dots
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    entries.indices.forEach { i ->
+                        Box(
+                            Modifier
+                                .size(width = if (i == index) 24.dp else 6.dp, height = 6.dp)
+                                .clip(RoundedCornerShape(99.dp))
+                                .background(if (i == index) AppColors.Brand else Color.White.copy(alpha = 0.35f))
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-@Composable
-private fun Pill(text: String, light: Boolean) {
-    Box(
-        Modifier
-            .clip(RoundedCornerShape(99.dp))
-            .background(if (light) AppColors.Focus else AppColors.Glass)
-            .padding(horizontal = 22.dp, vertical = 10.dp)
-    ) {
-        Text(text, style = MaterialTheme.typography.titleSmall, color = if (light) AppColors.Canvas else AppColors.TextPrimary)
-    }
-}
-
-/** A rail of poster cards; ranked rails show the big 1 to 10 numbers of the web player's Top 10. */
+/** A rail of poster cards; ranked rails show big outlined 1 to 10 numbers behind the posters. */
 @Composable
 fun BeoutRail(title: String, entries: List<BeoutEntry>, ranked: Boolean, onOpen: (BeoutEntry) -> Unit) {
     if (entries.isEmpty()) return
     Column(Modifier.fillMaxWidth()) {
         BeoutRailTitle(title)
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 28.dp),
-            horizontalArrangement = Arrangement.spacedBy(if (ranked) 6.dp else 16.dp)
+            contentPadding = PaddingValues(horizontal = 28.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (ranked) 4.dp else 16.dp)
         ) {
             items(entries, key = { it.key }) { e ->
                 if (ranked && e.rank != null) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             text = e.rank.toString(),
-                            fontSize = 96.sp,
-                            fontWeight = FontWeight.Black,
-                            color = AppColors.Brand.copy(alpha = 0.85f),
-                            modifier = Modifier.padding(end = 2.dp)
+                            style = TextStyle(
+                                fontSize = 120.sp,
+                                lineHeight = 120.sp,
+                                fontWeight = FontWeight.Bold,
+                                drawStyle = Stroke(width = 5f, join = StrokeJoin.Round)
+                            ),
+                            color = AppColors.TextPrimary.copy(alpha = 0.55f),
+                            modifier = Modifier.padding(bottom = 22.dp)
                         )
-                        BeoutPosterCard(e, onOpen)
+                        BeoutPosterCard(e, onOpen, Modifier.offset(x = (-14).dp))
                     }
                 } else {
                     BeoutPosterCard(e, onOpen)
@@ -247,19 +258,30 @@ fun BeoutRail(title: String, entries: List<BeoutEntry>, ranked: Boolean, onOpen:
     }
 }
 
+/**
+ * beOUT Cinema poster: a clean picture. On focus it grows, gets a white frame and a violet glow,
+ * shows its name under it and paints the screen backdrop with the title's picture.
+ */
 @Composable
-fun BeoutPosterCard(e: BeoutEntry, onOpen: (BeoutEntry) -> Unit) {
-    Column(Modifier.width(150.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+fun BeoutPosterCard(e: BeoutEntry, onOpen: (BeoutEntry) -> Unit, modifier: Modifier = Modifier) {
+    var focused by remember { mutableStateOf(false) }
+    val backdrop = LocalAmbientBackdrop.current
+    Column(modifier.width(140.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TvClickableSurface(
             onClick = { onOpen(e) },
-            modifier = Modifier.size(width = 150.dp, height = 225.dp),
-            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(16.dp)),
+            modifier = Modifier
+                .size(width = 140.dp, height = 210.dp)
+                .onFocusChanged {
+                    focused = it.isFocused
+                    if (it.isFocused) backdrop?.show(e.backdrop ?: e.poster, "card")
+                },
+            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
             colors = ClickableSurfaceDefaults.colors(containerColor = AppColors.SurfaceElevated, focusedContainerColor = AppColors.SurfaceElevated),
             border = ClickableSurfaceDefaults.border(
-                border = Border(BorderStroke(1.dp, AppColors.GlassLine), shape = RoundedCornerShape(16.dp)),
-                focusedBorder = Border(BorderStroke(3.dp, AppColors.Brand), shape = RoundedCornerShape(16.dp))
+                focusedBorder = Border(BorderStroke(3.dp, AppColors.Focus), shape = RoundedCornerShape(14.dp))
             ),
-            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.07f)
+            glow = ClickableSurfaceDefaults.glow(focusedGlow = Glow(elevationColor = AppColors.Brand.copy(alpha = 0.7f), elevation = 18.dp)),
+            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f)
         ) {
             Box(Modifier.fillMaxSize()) {
                 AsyncImage(
@@ -268,17 +290,13 @@ fun BeoutPosterCard(e: BeoutEntry, onOpen: (BeoutEntry) -> Unit) {
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
-                if (e.rating > 0) {
+                if (e.poster == null) {
                     Text(
-                        text = "★ " + ratingText(e.rating),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color(0xFFFFC766),
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(8.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color.Black.copy(alpha = 0.6f))
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                        text = e.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = AppColors.TextPrimary,
+                        maxLines = 4,
+                        modifier = Modifier.align(Alignment.Center).padding(10.dp)
                     )
                 }
                 if (!e.available) {
@@ -296,12 +314,15 @@ fun BeoutPosterCard(e: BeoutEntry, onOpen: (BeoutEntry) -> Unit) {
                 }
             }
         }
+        // the name shows only on the card you stand on; the line keeps its space so the row does not jump
         Text(
             text = e.title,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (e.available) AppColors.TextPrimary else AppColors.TextTertiary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
+            fontWeight = FontWeight.SemiBold,
+            color = AppColors.TextPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.alpha(if (focused) 1f else 0f)
         )
     }
 }

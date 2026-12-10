@@ -118,7 +118,7 @@ object TmdbClient {
         return TmdbTitle(
             id = id, type = type, title = name, originalTitle = original.ifBlank { name }, year = yearOf(date),
             overview = o.optString("overview"),
-            poster = image(o.optString("poster_path").takeIf { it.isNotBlank() && it != "null" }, "w500"),
+            poster = image(o.optString("poster_path").takeIf { it.isNotBlank() && it != "null" }, "w342"),
             backdrop = image(o.optString("backdrop_path").takeIf { it.isNotBlank() && it != "null" }, "w1280"),
             vote = o.optDouble("vote_average", 0.0).let { if (it.isNaN()) 0.0 else it },
             genreIds = genres
