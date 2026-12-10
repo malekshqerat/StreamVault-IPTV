@@ -117,7 +117,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
-            val appLanguage by preferencesRepository.appLanguage.collectAsState(initial = "ar")
+            val appLanguage by preferencesRepository.appLanguage.collectAsState(initial = "en")
             val appTimeFormat by preferencesRepository.appTimeFormat.collectAsState(initial = com.streamvault.domain.model.AppTimeFormat.SYSTEM)
             val currentContext = LocalContext.current
             

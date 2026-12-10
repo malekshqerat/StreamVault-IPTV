@@ -1170,15 +1170,6 @@ private fun SourceTypeSelectorPanel(
                 style = MaterialTheme.typography.labelSmall,
                 color = TextTertiary
             )
-            if (!isEditing || sourceType == SourceType.XTREAM) {
-                SourceTypeCard(
-                    title = androidx.compose.ui.res.stringResource(R.string.setup_xtream),
-                    subtitle = androidx.compose.ui.res.stringResource(R.string.setup_info_xtream_body),
-                    selected = sourceType == SourceType.XTREAM,
-                    enabled = !isEditing,
-                    onClick = { onSelect(SourceType.XTREAM) }
-                )
-            }
             if (!isEditing || sourceType == SourceType.STALKER) {
                 SourceTypeCard(
                     title = androidx.compose.ui.res.stringResource(R.string.setup_stalker),
@@ -1187,6 +1178,15 @@ private fun SourceTypeSelectorPanel(
                     selected = sourceType == SourceType.STALKER,
                     enabled = !isEditing,
                     onClick = { onSelect(SourceType.STALKER) }
+                )
+            }
+            if (!isEditing || sourceType == SourceType.XTREAM) {
+                SourceTypeCard(
+                    title = androidx.compose.ui.res.stringResource(R.string.setup_xtream),
+                    subtitle = androidx.compose.ui.res.stringResource(R.string.setup_info_xtream_body),
+                    selected = sourceType == SourceType.XTREAM,
+                    enabled = !isEditing,
+                    onClick = { onSelect(SourceType.XTREAM) }
                 )
             }
             if (!isEditing || sourceType == SourceType.M3U_URL) {
@@ -1198,7 +1198,8 @@ private fun SourceTypeSelectorPanel(
                     onClick = { onSelect(SourceType.M3U_URL) }
                 )
             }
-            if (!isEditing || sourceType == SourceType.M3U_FILE) {
+            // beOUT Streams: sign-in only with MAC (Stalker), Xtream or an M3U link; a local file only for an existing one
+            if (isEditing && sourceType == SourceType.M3U_FILE) {
                 SourceTypeCard(
                     title = androidx.compose.ui.res.stringResource(R.string.setup_tab_file),
                     subtitle = androidx.compose.ui.res.stringResource(R.string.setup_file_browse_hint),
@@ -1283,19 +1284,19 @@ private fun SourceTypeTabRow(
     modifier: Modifier = Modifier
 ) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (!isEditing || sourceType == SourceType.XTREAM) {
-            TabButton(
-                text = androidx.compose.ui.res.stringResource(R.string.setup_xtream),
-                isSelected = sourceType == SourceType.XTREAM,
-                onClick = { if (!isEditing) onSelect(SourceType.XTREAM) }
-            )
-        }
         if (!isEditing || sourceType == SourceType.STALKER) {
             TabButton(
                 text = androidx.compose.ui.res.stringResource(R.string.setup_stalker),
                 badge = androidx.compose.ui.res.stringResource(R.string.badge_beta),
                 isSelected = sourceType == SourceType.STALKER,
                 onClick = { if (!isEditing) onSelect(SourceType.STALKER) }
+            )
+        }
+        if (!isEditing || sourceType == SourceType.XTREAM) {
+            TabButton(
+                text = androidx.compose.ui.res.stringResource(R.string.setup_xtream),
+                isSelected = sourceType == SourceType.XTREAM,
+                onClick = { if (!isEditing) onSelect(SourceType.XTREAM) }
             )
         }
         if (!isEditing || sourceType == SourceType.M3U_URL) {
@@ -1305,7 +1306,8 @@ private fun SourceTypeTabRow(
                 onClick = { if (!isEditing) onSelect(SourceType.M3U_URL) }
             )
         }
-        if (!isEditing || sourceType == SourceType.M3U_FILE) {
+        // beOUT Streams: sign-in only with MAC (Stalker), Xtream or an M3U link; a local file only for an existing one
+        if (isEditing && sourceType == SourceType.M3U_FILE) {
             TabButton(
                 text = androidx.compose.ui.res.stringResource(R.string.setup_tab_file),
                 isSelected = sourceType == SourceType.M3U_FILE,

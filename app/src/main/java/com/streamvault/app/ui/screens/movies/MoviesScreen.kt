@@ -513,6 +513,12 @@ private fun MoviesVodContent(
                             ?: heroMovie.year
                             ?: stringResource(R.string.movies_library_lens_subtitle),
                         actionLabel = stringResource(R.string.player_resume).substringBefore(" "),
+                        imageUrl = heroMovie.backdropUrl?.takeIf { it.isNotBlank() } ?: heroMovie.posterUrl,
+                        meta = listOfNotNull(
+                            heroMovie.year?.takeIf { it.isNotBlank() },
+                            heroMovie.rating.takeIf { it > 0f }?.let { "\u2605 " + String.format(java.util.Locale.US, "%.1f", it) },
+                            heroMovie.genre?.takeIf { it.isNotBlank() }
+                        ).joinToString("  \u00B7  "),
                         onClick = {
                             val isLocked = isMovieLocked(heroMovie)
                             if (isLocked) onProtectedMovieClick(heroMovie) else onMovieClick(heroMovie)

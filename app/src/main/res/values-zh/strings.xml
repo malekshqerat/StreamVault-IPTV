@@ -1420,7 +1420,7 @@
     <string name="setup_discard_draft_title">丢弃设置草稿？</string>
     <string name="setup_import_backup">导入备份</string>
     <string name="setup_info_stalker_body">门户 URL 加上提供商批准的 MAC 地址。</string>
-    <string name="setup_stalker">Stalker</string>
+    <string name="setup_stalker">MAC Portal</string>
     <string name="vod_sync_needed_subtitle">刷新此提供商以将电影和剧集导入库。</string>
     <string name="vod_sync_needed_title">需要同步</string>
     <string name="settings_based_on">Based on</string>
@@ -1428,4 +1428,13 @@
     <string name="settings_contact_whatsapp">WhatsApp</string>
     <string name="settings_contact_website">Website</string>
     <string name="settings_contact_telegram">Telegram</string>
+    <string name="nav_sports">Sports</string>
+    <string name="sports_yesterday">Yesterday</string>
+    <string name="sports_today">Today</string>
+    <string name="sports_tomorrow">Tomorrow</string>
+    <string name="sports_refresh">Refresh</string>
+    <string name="sports_loading">Loading matches…</string>
+    <string name="sports_failed">Matches could not be loaded. Check the internet connection and press Refresh.</string>
+    <string name="sports_empty">No matches in these leagues on this day.</string>
+    <string name="sports_upcoming">Upcoming</string>
 </resources>

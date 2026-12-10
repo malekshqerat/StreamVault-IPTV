@@ -63,6 +63,7 @@ object Routes {
     const val LIVE_TV_DESTINATION = "live_tv?categoryId={categoryId}"
     const val MOVIES = "movies"
     const val SERIES = "series"
+    const val SPORTS = "sports"
     const val EPG = "epg"
     const val EPG_DESTINATION = "epg?categoryId={categoryId}&anchorTime={anchorTime}&favoritesOnly={favoritesOnly}"
     const val SETTINGS = "settings"
@@ -452,6 +453,14 @@ fun AppNavigation(mainActivity: MainActivity) {
                 },
                 onNavigate = { route -> tabNavigate(route) },
                 currentRoute = Routes.MOVIES
+            )
+        }
+
+        composable(Routes.SPORTS) {
+            // beOUT Streams: sports section (matches from ESPN's public scoreboard)
+            com.streamvault.app.ui.screens.sports.SportsScreen(
+                currentRoute = Routes.SPORTS,
+                onNavigate = { route -> tabNavigate(route) }
             )
         }
 

@@ -2,6 +2,23 @@
 
 All notable product changes are recorded in this document.
 
+## [1.2.0] - 2026-12-10
+
+beOUT Streams, design stages 2 to 4 and fixes after the first test.
+
+### Added
+
+- Sports section in the top bar: matches of the main football leagues and the NBA for yesterday, today and tomorrow, with live scores (ESPN public data).
+- Movies and Series open with a large backdrop picture of the featured title, with year, rating, genre and its story.
+- The channel banner in the player looks like a satellite receiver: large channel number, larger logo and channel name, the current time, and bigger programme titles.
+
+### Changed
+
+- Top bar: only the beOUT emblem at the start, the sections centred.
+- Arabic labels: "Live", "Series" and "TV guide" use the usual words.
+- English is the default language again (every language stays selectable in Settings).
+- Adding a provider offers only MAC Portal, Xtream Codes and M3U link.
+
 ## [1.1.0] - 2026-12-10
 
 beOUT Streams, design stage 1 (based on StreamVault by David Nashash).

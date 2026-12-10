@@ -2,10 +2,10 @@
 <resources>
     <string name="app_name">beOUT Streams</string>
     <string name="nav_home">الرئيسية</string>
-    <string name="nav_live_tv">البث التلفزيوني المباشر</string>
+    <string name="nav_live_tv">بث مباشر</string>
     <string name="nav_movies">أفلام</string>
-    <string name="nav_series">سلسلة</string>
-    <string name="nav_epg">دليل</string>
+    <string name="nav_series">مسلسلات</string>
+    <string name="nav_epg">دليل البرامج</string>
     <string name="nav_settings">الإعدادات</string>
     <string name="welcome_enter_app">أدخل التطبيق</string>
     <string name="welcome_manage_providers">إدارة مقدمي الخدمة</string>
@@ -86,7 +86,7 @@
     <string name="dashboard_favorite_channels">القنوات المفضلة</string>
     <string name="dashboard_recent_channels">القنوات الأخيرة</string>
     <string name="dashboard_recent_movies">الأفلام المضافة مؤخرا</string>
-    <string name="dashboard_recent_series">سلسلة تم تحديثها مؤخرًا</string>
+    <string name="dashboard_recent_series">مسلسلات حُدّثت مؤخرًا</string>
     <string name="dashboard_search_library">مكتبة البحث</string>
     <string name="dashboard_live_shortcuts">اختصارات حية</string>
     <string name="dashboard_live_shortcuts_subtitle">المفضلة والقنوات الأخيرة والمجموعة الأخيرة.</string>
@@ -107,13 +107,13 @@
     <string name="dashboard_update_install_ready">تم تنزيل آخر تحديث بالفعل. افتح الإعدادات لتثبيته.</string>
     <string name="dashboard_update_open_settings">فتح التحديثات</string>
     <string name="dashboard_update_open_installer">التثبيت من الإعدادات</string>
-    <string name="dashboard_updated_series_badge">سلسلة محدثة</string>
+    <string name="dashboard_updated_series_badge">مسلسل محدّث</string>
     <string name="dashboard_stat_live">%1$d مباشر</string>
     <string name="dashboard_stat_favorites">%1$d المفضلة</string>
     <string name="dashboard_stat_recent">%1$d حديثة</string>
     <string name="dashboard_stat_resume">%1$d للاستئناف</string>
     <string name="dashboard_stat_movies">%1$d افلام</string>
-    <string name="dashboard_stat_series">سلسلة %1$d</string>
+    <string name="dashboard_stat_series">%1$d مسلسل</string>
     <string name="dashboard_empty_title">قم بإعداد مزود لفتح الشاشة الرئيسية</string>
     <string name="dashboard_empty_body">أضف قائمة تشغيل أو مصدر Xtream أولاً. بمجرد تنشيط الموفر، ستعرض الصفحة الرئيسية القنوات المفضلة، وتستمر في المشاهدة، وصفوف المكتبة الجديدة.</string>
     <string name="pin_dialog_title">أدخل رقم التعريف الشخصي</string>
@@ -1164,10 +1164,10 @@
     <string name="settings_pin_changed">تم حفظ رمز PIN بنجاح</string>
     <string name="home_reorder_channels">إعادة ترتيب القنوات</string>
     <string name="tv_input_setup_scanning_title">جارٍ فحص قنوات beOUT Streams</string>
-    <string name="tv_input_setup_success_title">البث التلفزيوني المباشر جاهز</string>
+    <string name="tv_input_setup_success_title">البث المباشر جاهز</string>
     <string name="tv_input_setup_no_provider_title">لم يتم إعداد أي مزود IPTV</string>
     <string name="tv_input_setup_error_title">فشل الفحص التلقائي</string>
-    <string name="tv_input_setup_idle_title">جارٍ تجهيز تكامل البث التلفزيوني المباشر</string>
+    <string name="tv_input_setup_idle_title">جارٍ تجهيز تكامل البث المباشر</string>
     <string name="tv_input_setup_scanning_body">يقوم beOUT Streams بمزامنة المزود النشط لديك مع Android TV Live TV.</string>
     <string name="tv_input_setup_success_body">تمت مزامنة قنواتك بنجاح.</string>
     <string name="tv_input_setup_no_provider_body">أضف مزود IPTV واحدًا على الأقل في beOUT Streams، ثم عد هنا لفحص القنوات إلى Android TV Live TV.</string>
@@ -1182,7 +1182,7 @@
     <string name="badge_recording">REC</string>
     <string name="badge_scheduled">SCHED</string>
     <string name="category_options_clear_recent">مسح جميع الأخيرة</string>
-    <string name="category_options_hide_from_live_tv">إخفاء من التلفزيون المباشر</string>
+    <string name="category_options_hide_from_live_tv">إخفاء من البث المباشر</string>
     <string name="channel_options_remove_from_recent">إزالة من الأخيرة</string>
     <string name="dashboard_resume_unavailable">سجل المشاهدة غير متاح مؤقتاً</string>
     <string name="dashboard_resume_unavailable_detail">تعذّر تحميل محتوى الاستئناف. سيُستعاد تلقائياً.</string>
@@ -1285,7 +1285,7 @@
     <string name="search_actions_unlock">إلغاء قفل الرقابة الأبوية</string>
     <string name="search_error_subtitle">تعذّر تحميل بعض النتائج. حاول مجدداً.</string>
     <string name="search_error_title">البحث غير متاح</string>
-    <string name="search_loading_subtitle">فحص التلفزيون المباشر المفهرس والأفلام والمسلسلات.</string>
+    <string name="search_loading_subtitle">فحص البث المباشر المفهرس والأفلام والمسلسلات.</string>
     <string name="search_loading_title">جارٍ البحث في المكتبة...</string>
     <string name="series_detail_play_episode">تشغيل · الموسم %1$d الحلقة %2$d</string>
     <string name="series_detail_resume">استئناف · الموسم %1$d الحلقة %2$d · %3$s</string>
@@ -1343,7 +1343,7 @@
     <string name="settings_live_timeshift_depth_15">15 دقيقة</string>
     <string name="settings_live_timeshift_depth_30">30 دقيقة</string>
     <string name="settings_live_timeshift_depth_60">60 دقيقة</string>
-    <string name="settings_live_timeshift_subtitle">الاحتفاظ بمؤقت محلي مؤقت لإيقاف وإرجاع التلفزيون المباشر حتى عند عدم دعم المزود للحاق بالبث.</string>
+    <string name="settings_live_timeshift_subtitle">الاحتفاظ بمؤقت محلي مؤقت لإيقاف وإرجاع البث المباشر حتى عند عدم دعم المزود للحاق بالبث.</string>
     <plurals name="settings_live_tv_quick_filters_count">
         <item quantity="one">%1$d محفوظ</item>
         <item quantity="other">%1$d محفوظ</item>
@@ -1384,9 +1384,9 @@
     <string name="settings_select_live_timeshift_depth">اختر عمق الإرجاع المحلي للبث المباشر</string>
     <string name="settings_select_time_format">اختر تنسيق الوقت</string>
     <string name="settings_show_all_channels_category">عرض فئة كل القنوات</string>
-    <string name="settings_show_all_channels_category_subtitle">عرض مجموعة كل القنوات الافتراضية في التلفزيون المباشر ودليل EPG.</string>
+    <string name="settings_show_all_channels_category_subtitle">عرض مجموعة كل القنوات الافتراضية في البث المباشر ودليل EPG.</string>
     <string name="settings_show_recent_channels_category">عرض فئة القنوات الأخيرة</string>
-    <string name="settings_show_recent_channels_category_subtitle">عرض القنوات المشاهدة مؤخراً في تصفح التلفزيون المباشر وعلى الشاشة الرئيسية.</string>
+    <string name="settings_show_recent_channels_category_subtitle">عرض القنوات المشاهدة مؤخراً في تصفح البث المباشر وعلى الشاشة الرئيسية.</string>
     <string name="settings_surface_auto">تلقائي</string>
     <string name="settings_surface_mode">سطح الفيديو</string>
     <string name="settings_surface_surface_view">SurfaceView</string>
@@ -1420,7 +1420,7 @@
     <string name="setup_discard_draft_title">تجاهل مسودة الإعداد؟</string>
     <string name="setup_import_backup">استيراد نسخة احتياطية</string>
     <string name="setup_info_stalker_body">رابط البوابة مع عنوان MAC معتمد من المزود.</string>
-    <string name="setup_stalker">Stalker</string>
+    <string name="setup_stalker">بوابة MAC</string>
     <string name="vod_sync_needed_subtitle">حدّث هذا المزود لاستيراد الأفلام والمسلسلات إلى المكتبة.</string>
     <string name="vod_sync_needed_title">المزامنة مطلوبة</string>
     <string name="settings_based_on">مبني على</string>
@@ -1428,4 +1428,13 @@
     <string name="settings_contact_whatsapp">واتساب</string>
     <string name="settings_contact_website">الموقع</string>
     <string name="settings_contact_telegram">تيليغرام</string>
+    <string name="nav_sports">رياضة</string>
+    <string name="sports_yesterday">أمس</string>
+    <string name="sports_today">اليوم</string>
+    <string name="sports_tomorrow">غداً</string>
+    <string name="sports_refresh">تحديث</string>
+    <string name="sports_loading">جارٍ تحميل المباريات…</string>
+    <string name="sports_failed">تعذّر تحميل المباريات. تحقق من الاتصال بالإنترنت واضغط تحديث.</string>
+    <string name="sports_empty">لا توجد مباريات في هذه الدوريات في هذا اليوم.</string>
+    <string name="sports_upcoming">لم تبدأ</string>
 </resources>

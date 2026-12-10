@@ -1420,7 +1420,7 @@
     <string name="setup_discard_draft_title">לבטל את טיוטת ההגדרה?</string>
     <string name="setup_import_backup">ייבא גיבוי</string>
     <string name="setup_info_stalker_body">כתובת URL של פורטל וכתובת MAC מאושרת על ידי הספק.</string>
-    <string name="setup_stalker">Stalker</string>
+    <string name="setup_stalker">MAC Portal</string>
     <string name="vod_sync_needed_subtitle">רענן ספק זה כדי לייבא סרטים וסדרות לספרייה.</string>
     <string name="vod_sync_needed_title">נדרש סנכרון</string>
     <string name="settings_based_on">מבוסס על</string>
@@ -1428,4 +1428,13 @@
     <string name="settings_contact_whatsapp">וואטסאפ</string>
     <string name="settings_contact_website">אתר</string>
     <string name="settings_contact_telegram">טלגרם</string>
+    <string name="nav_sports">ספורט</string>
+    <string name="sports_yesterday">אתמול</string>
+    <string name="sports_today">היום</string>
+    <string name="sports_tomorrow">מחר</string>
+    <string name="sports_refresh">רענון</string>
+    <string name="sports_loading">טוען משחקים…</string>
+    <string name="sports_failed">לא ניתן לטעון משחקים. בדוק את החיבור ולחץ רענון.</string>
+    <string name="sports_empty">אין משחקים בליגות האלה ביום הזה.</string>
+    <string name="sports_upcoming">בקרוב</string>
 </resources>

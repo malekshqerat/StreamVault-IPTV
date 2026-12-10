@@ -508,6 +508,12 @@ private fun SeriesVodContent(
                             ?: heroSeries.genre
                             ?: stringResource(R.string.series_library_lens_subtitle),
                         actionLabel = stringResource(R.string.player_resume).substringBefore(" "),
+                        imageUrl = heroSeries.backdropUrl?.takeIf { it.isNotBlank() } ?: heroSeries.posterUrl,
+                        meta = listOfNotNull(
+                            heroSeries.releaseDate?.take(4)?.takeIf { it.isNotBlank() },
+                            heroSeries.rating.takeIf { it > 0f }?.let { "\u2605 " + String.format(java.util.Locale.US, "%.1f", it) },
+                            heroSeries.genre?.takeIf { it.isNotBlank() }
+                        ).joinToString("  \u00B7  "),
                         onClick = {
                             val isLocked = isSeriesLocked(heroSeries)
                             if (isLocked) onProtectedSeriesClick(heroSeries.id) else onSeriesClick(heroSeries.id)

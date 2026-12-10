@@ -1091,8 +1091,8 @@ class PreferencesRepository @Inject constructor(
     }
 
     val appLanguage: Flow<String> = context.dataStore.data.map { preferences ->
-        // beOUT Streams: Arabic is the language of a new install; "system" stays selectable
-        preferences[PreferencesKeys.APP_LANGUAGE] ?: "ar"
+        // beOUT Streams: English is the language of a new install; "system" and every other language stay selectable
+        preferences[PreferencesKeys.APP_LANGUAGE] ?: "en"
     }
 
     suspend fun setAppLanguage(language: String) {
