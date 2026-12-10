@@ -357,6 +357,12 @@ fun AppNavigation(mainActivity: MainActivity) {
                         )
                     )
                 },
+                onOpenTmdb = { type, id ->
+                    navController.navigateIfResumed(com.streamvault.app.ui.screens.beout.BeoutRoutes.tmdb(type, id))
+                },
+                onOpenPlatform = { id ->
+                    navController.navigateIfResumed(com.streamvault.app.ui.screens.beout.BeoutRoutes.platform(id))
+                },
                 onMovieClick = { movie ->
                     navController.navigateIfResumed(Routes.movieDetail(movie.id, Routes.HOME))
                 },
@@ -452,6 +458,65 @@ fun AppNavigation(mainActivity: MainActivity) {
                 },
                 onNavigate = { route -> tabNavigate(route) },
                 currentRoute = Routes.MOVIES
+            )
+        }
+
+        // beOUT Streams: My list tab, TMDB title and person pages, platform pages
+        composable(com.streamvault.app.ui.screens.beout.BeoutRoutes.MY_LIST) {
+            com.streamvault.app.ui.screens.beout.BeoutMyListScreen(
+                currentRoute = com.streamvault.app.ui.screens.beout.BeoutRoutes.MY_LIST,
+                onNavigate = { route -> tabNavigate(route) },
+                onMovieClick = { movie -> navController.navigateIfResumed(Routes.movieDetail(movie.id, com.streamvault.app.ui.screens.beout.BeoutRoutes.MY_LIST)) },
+                onSeriesClick = { series -> navController.navigateIfResumed(Routes.seriesDetail(series.id, com.streamvault.app.ui.screens.beout.BeoutRoutes.MY_LIST)) }
+            )
+        }
+
+        composable(
+            route = com.streamvault.app.ui.screens.beout.BeoutRoutes.TMDB,
+            arguments = listOf(
+                navArgument("type") { type = NavType.StringType },
+                navArgument("id") { type = NavType.IntType }
+            )
+        ) { backStackEntry ->
+            val type = backStackEntry.arguments?.getString("type") ?: "movie"
+            val id = backStackEntry.arguments?.getInt("id") ?: 0
+            com.streamvault.app.ui.screens.beout.BeoutTmdbDetailScreen(
+                type = type,
+                id = id,
+                currentRoute = Routes.HOME,
+                onNavigate = { route ->
+                    if (route.startsWith("beout_tmdb/") || route.startsWith("beout_person/")) navController.navigateIfResumed(route)
+                    else tabNavigate(route)
+                },
+                onMovieClick = { movie -> navController.navigateIfResumed(Routes.movieDetail(movie.id, Routes.HOME)) },
+                onSeriesClick = { series -> navController.navigateIfResumed(Routes.seriesDetail(series.id, Routes.HOME)) }
+            )
+        }
+
+        composable(
+            route = com.streamvault.app.ui.screens.beout.BeoutRoutes.PERSON,
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) { backStackEntry ->
+            com.streamvault.app.ui.screens.beout.BeoutPersonScreen(
+                id = backStackEntry.arguments?.getInt("id") ?: 0,
+                currentRoute = Routes.HOME,
+                onNavigate = { route ->
+                    if (route.startsWith("beout_tmdb/") || route.startsWith("beout_person/")) navController.navigateIfResumed(route)
+                    else tabNavigate(route)
+                }
+            )
+        }
+
+        composable(
+            route = com.streamvault.app.ui.screens.beout.BeoutRoutes.PLATFORM,
+            arguments = listOf(navArgument("id") { type = NavType.StringType })
+        ) { backStackEntry ->
+            com.streamvault.app.ui.screens.beout.BeoutPlatformScreen(
+                platformId = backStackEntry.arguments?.getString("id").orEmpty(),
+                currentRoute = Routes.HOME,
+                onNavigate = { route -> tabNavigate(route) },
+                onMovieClick = { movie -> navController.navigateIfResumed(Routes.movieDetail(movie.id, Routes.HOME)) },
+                onSeriesClick = { series -> navController.navigateIfResumed(Routes.seriesDetail(series.id, Routes.HOME)) }
             )
         }
 
