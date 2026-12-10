@@ -508,7 +508,7 @@ private fun MoviesVodContent(
             item(key = "hero") {
             if (heroMovie != null) {
                 VodHeroStrip(
-                        title = heroMovie.name,
+                        title = com.streamvault.app.tmdb.TitleText.display(heroMovie.name),
                         subtitle = heroMovie.plot?.takeIf { it.isNotBlank() }
                             ?: heroMovie.year
                             ?: stringResource(R.string.movies_library_lens_subtitle),

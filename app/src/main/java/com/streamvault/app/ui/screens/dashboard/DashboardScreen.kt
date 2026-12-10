@@ -96,8 +96,19 @@ fun DashboardScreen(
     onSeriesClick: (Series) -> Unit,
     onPlaybackHistoryClick: (PlaybackHistory) -> Unit,
     currentRoute: String,
-    viewModel: DashboardViewModel = hiltViewModel()
+    onOpenTmdb: (String, Int) -> Unit = { _, _ -> },
+    onOpenPlatform: (String) -> Unit = {},
+    viewModel: DashboardViewModel = hiltViewModel(),
+    beoutViewModel: com.streamvault.app.ui.screens.beout.BeoutHomeViewModel = hiltViewModel()
 ) {
+    val beout by beoutViewModel.state.collectAsStateWithLifecycle()
+    val openEntry: (com.streamvault.app.ui.screens.beout.BeoutEntry) -> Unit = { e ->
+        when {
+            e.movie != null -> onMovieClick(e.movie)
+            e.series != null -> onSeriesClick(e.series)
+            e.tmdb != null -> onOpenTmdb(e.tmdb.type, e.tmdb.id)
+        }
+    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val recordingChannelIds by viewModel.recordingChannelIds.collectAsStateWithLifecycle()
     val scheduledChannelIds by viewModel.scheduledChannelIds.collectAsStateWithLifecycle()
@@ -163,73 +174,106 @@ fun DashboardScreen(
                         )
                     }
                 }
-                items(orderedSections, key = { it.name }) { section ->
-                    when (section) {
-                    DashboardHomeSection.LIVE_SHORTCUTS -> DashboardShortcutRow(
-                        title = stringResource(R.string.dashboard_live_shortcuts),
-                        subtitle = stringResource(R.string.dashboard_live_shortcuts_subtitle),
-                        shortcuts = uiState.liveShortcuts,
-                        onShortcutClick = { shortcut ->
-                            shortcut.categoryId?.let { categoryId ->
-                                onNavigate(Routes.liveTv(categoryId))
-                            } ?: onNavigate(Routes.LIVE_TV)
-                        }
-                    )
-
-                    DashboardHomeSection.FAVORITE_CHANNELS -> FavoriteChannelsRow(
-                        title = stringResource(R.string.dashboard_favorite_channels),
-                        channels = uiState.favoriteChannels,
-                        onSeeAll = { onNavigate(Routes.liveTv(com.streamvault.domain.model.VirtualCategoryIds.FAVORITES)) },
-                        onChannelClick = { channel ->
-                            onFavoriteChannelClick(channel, uiState.currentCombinedProfileId)
-                        }
-                    )
-
-                    DashboardHomeSection.RECENT_CHANNELS -> CategoryRow(
-                        title = stringResource(R.string.dashboard_recent_channels),
-                        items = uiState.recentChannels,
-                        keySelector = { it.id },
-                        onSeeAll = { onNavigate(Routes.liveTv(com.streamvault.domain.model.VirtualCategoryIds.RECENT)) }
-                    ) { channel ->
-                        ChannelCard(
-                            channel = channel,
-                            isRecording = channel.id in recordingChannelIds,
-                            isScheduledRecording = channel.id in scheduledChannelIds,
-                            onClick = { onRecentChannelClick(channel, uiState.currentCombinedProfileId) }
-                        )
-                    }
-
-                    DashboardHomeSection.CONTINUE_WATCHING -> ContinueWatchingRow(
-                        items = uiState.continueWatching,
-                        onItemClick = onPlaybackHistoryClick
-                    )
-
-                    DashboardHomeSection.RECENT_MOVIES -> CategoryRow(
-                        title = stringResource(R.string.dashboard_recent_movies),
-                        items = uiState.recentMovies,
-                        keySelector = { it.id },
-                        onSeeAll = { onNavigate(Routes.MOVIES) }
-                    ) { movie ->
-                        MovieCard(
-                            movie = movie,
-                            onClick = { onMovieClick(movie) }
-                        )
-                    }
-
-                    DashboardHomeSection.RECENT_SERIES -> CategoryRow(
-                        title = stringResource(R.string.dashboard_recent_series),
-                        items = uiState.recentSeries,
-                        keySelector = { it.id },
-                        onSeeAll = { onNavigate(Routes.SERIES) }
-                    ) { series ->
-                        SeriesCard(
-                            series = series,
-                            subtitle = series.releaseDate ?: stringResource(R.string.dashboard_updated_series_badge),
-                            onClick = { onSeriesClick(series) }
+                // beOUT Streams: home of the web player /connect
+                if (uiState.favoriteChannels.isNotEmpty()) {
+                    item(key = "beout_live_now") {
+                        FavoriteChannelsRow(
+                            title = stringResource(R.string.beout_row_live_now),
+                            channels = uiState.favoriteChannels,
+                            onSeeAll = { onNavigate(Routes.liveTv(com.streamvault.domain.model.VirtualCategoryIds.FAVORITES)) },
+                            onChannelClick = { channel ->
+                                onFavoriteChannelClick(channel, uiState.currentCombinedProfileId)
+                            }
                         )
                     }
                 }
-            }
+                if (beout.hero.isNotEmpty()) {
+                    item(key = "beout_hero") {
+                        com.streamvault.app.ui.screens.beout.BeoutHero(
+                            entries = beout.hero,
+                            onOpen = openEntry,
+                            modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
+                        )
+                    }
+                }
+                beout.rows.firstOrNull { it.id == "top_country" }?.let { row ->
+                    item(key = "beout_row_top_country") {
+                        com.streamvault.app.ui.screens.beout.BeoutRail(
+                            title = com.streamvault.app.ui.screens.beout.beoutRowTitle(row),
+                            entries = row.entries,
+                            ranked = row.ranked,
+                            onOpen = openEntry
+                        )
+                    }
+                }
+                if (beout.platforms.isNotEmpty()) {
+                    item(key = "beout_platforms") {
+                        com.streamvault.app.ui.screens.beout.BeoutPlatformsRail(
+                            tiles = beout.platforms,
+                            onOpen = { tile -> onOpenPlatform(tile.platform.id) }
+                        )
+                    }
+                }
+                if (uiState.continueWatching.isNotEmpty()) {
+                    item(key = "beout_continue") {
+                        ContinueWatchingRow(
+                            items = uiState.continueWatching,
+                            onItemClick = onPlaybackHistoryClick
+                        )
+                    }
+                }
+                beout.rows.filter { it.id == "my_list" || it.id == "new_week" }.forEach { row ->
+                    item(key = "beout_row_" + row.id) {
+                        com.streamvault.app.ui.screens.beout.BeoutRail(
+                            title = com.streamvault.app.ui.screens.beout.beoutRowTitle(row),
+                            entries = row.entries,
+                            ranked = row.ranked,
+                            onOpen = openEntry
+                        )
+                    }
+                }
+                if (uiState.recentMovies.isNotEmpty()) {
+                    item(key = "beout_recent_movies") {
+                        CategoryRow(
+                            title = stringResource(R.string.dashboard_recent_movies),
+                            items = uiState.recentMovies,
+                            keySelector = { it.id },
+                            onSeeAll = { onNavigate(Routes.MOVIES) }
+                        ) { movie ->
+                            MovieCard(
+                                movie = movie,
+                                onClick = { onMovieClick(movie) }
+                            )
+                        }
+                    }
+                }
+                if (uiState.recentSeries.isNotEmpty()) {
+                    item(key = "beout_recent_series") {
+                        CategoryRow(
+                            title = stringResource(R.string.dashboard_recent_series),
+                            items = uiState.recentSeries,
+                            keySelector = { it.id },
+                            onSeeAll = { onNavigate(Routes.SERIES) }
+                        ) { series ->
+                            SeriesCard(
+                                series = series,
+                                subtitle = series.releaseDate ?: stringResource(R.string.dashboard_updated_series_badge),
+                                onClick = { onSeriesClick(series) }
+                            )
+                        }
+                    }
+                }
+                beout.rows.filter { it.id != "top_country" && it.id != "my_list" && it.id != "new_week" }.forEach { row ->
+                    item(key = "beout_row_" + row.id) {
+                        com.streamvault.app.ui.screens.beout.BeoutRail(
+                            title = com.streamvault.app.ui.screens.beout.beoutRowTitle(row),
+                            entries = row.entries,
+                            ranked = row.ranked,
+                            onOpen = openEntry
+                        )
+                    }
+                }
+                item(key = "beout_bottom") { com.streamvault.app.ui.screens.beout.BeoutBottomSpace() }
             }
         }
 

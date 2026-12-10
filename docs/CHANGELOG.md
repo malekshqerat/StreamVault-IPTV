@@ -2,6 +2,23 @@
 
 All notable product changes are recorded in this document.
 
+## [1.3.0] - 2026-12-10
+
+beOUT Streams: home, pages and data of the beouts.com web player.
+
+### Added
+
+- Settings > TMDB: enter your own TMDB API key (v3 key or v4 read token; it is checked before it is saved) and choose the country for Top 10 (automatic by default, detected from the internet connection like the web player).
+- Home in the web player's order: Live now, a hero slide show of today's trending titles in the subscription, Top 10 in your country, Platforms, Continue watching, My list, New this week, latest films and series, Top 10 films and series today, Because you watched, top rated lists, In cinemas now and genre rows.
+- Platform pages (Netflix, Prime Video, Shahid, OSN+, beIN and more): the subscription's groups of that platform.
+- TMDB title page with picture, story, genres, cast, trailer and similar titles; titles outside the subscription say so. Person pages with biography and works.
+- My list tab with saved films and series.
+
+### Changed
+
+- Film and series names are shown without the provider's language tag ("IR - ").
+- The sports section was removed.
+
 ## [1.2.0] - 2026-12-10
 
 beOUT Streams, design stages 2 to 4 and fixes after the first test.

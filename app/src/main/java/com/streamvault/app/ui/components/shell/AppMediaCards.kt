@@ -359,7 +359,8 @@ fun LiveChannelRowSurface(
 fun MoviePosterCard(movie: Movie, modifier: Modifier = Modifier) {
     PosterCard(
         imageUrl = movie.posterUrl,
-        title = movie.name,
+        // beOUT Streams: without the provider's language tag ("IR - ")
+        title = com.streamvault.app.tmdb.TitleText.display(movie.name),
         subtitle = movie.year,
         modifier = modifier
     )
@@ -369,7 +370,7 @@ fun MoviePosterCard(movie: Movie, modifier: Modifier = Modifier) {
 fun SeriesPosterCard(series: Series, modifier: Modifier = Modifier) {
     PosterCard(
         imageUrl = series.posterUrl,
-        title = series.name,
+        title = com.streamvault.app.tmdb.TitleText.display(series.name),
         subtitle = series.releaseDate ?: series.genre,
         modifier = modifier
     )
