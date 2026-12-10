@@ -153,7 +153,7 @@ internal fun EnhancedMultiViewControlHud(
                 TvButton(
                     onClick = onClearPinnedAudio,
                     colors = ButtonDefaults.colors(
-                        containerColor = Color(0xFF203A5C),
+                        containerColor = Color(0xFF3A2366),
                         contentColor = Color.White,
                         focusedContainerColor = Color.White,
                         focusedContentColor = Color.Black
@@ -166,7 +166,7 @@ internal fun EnhancedMultiViewControlHud(
                     onClick = onPinAudioToFocusedSlot,
                     enabled = focused != null && !focused.isEmpty && focused.performanceBlockedReason == null,
                     colors = ButtonDefaults.colors(
-                        containerColor = Color(0xFF203A5C),
+                        containerColor = Color(0xFF3A2366),
                         contentColor = Color.White,
                         focusedContainerColor = Color.White,
                         focusedContentColor = Color.Black

@@ -239,6 +239,24 @@ internal fun LazyListScope.settingsAboutSection(
     item {
         SettingsRow(label = stringResource(R.string.settings_build), value = stringResource(R.string.settings_build_desc))
         SettingsRow(label = stringResource(R.string.settings_build_verification), value = buildVerificationLabel)
+        // beOUT Streams: contact links of the brand
+        ClickableSettingsRow(
+            label = stringResource(R.string.settings_contact_whatsapp),
+            value = stringResource(R.string.settings_contact_whatsapp_value),
+            onClick = { onOpenUri(context.getString(R.string.settings_contact_whatsapp_url)) }
+        )
+        ClickableSettingsRow(
+            label = stringResource(R.string.settings_contact_website),
+            value = stringResource(R.string.settings_contact_website_url),
+            onClick = { onOpenUri(context.getString(R.string.settings_contact_website_url)) }
+        )
+        ClickableSettingsRow(
+            label = stringResource(R.string.settings_contact_telegram),
+            value = stringResource(R.string.settings_contact_telegram_value),
+            onClick = { onOpenUri(context.getString(R.string.settings_contact_telegram_url)) }
+        )
+        // Required by the StreamVault licence: credit, original repository and Ko-fi link stay visible
+        SettingsRow(label = stringResource(R.string.settings_based_on), value = stringResource(R.string.settings_based_on_value))
         SettingsRow(label = stringResource(R.string.settings_developed_by), value = stringResource(R.string.settings_developer_name))
         ClickableSettingsRow(
             label = stringResource(R.string.settings_github),

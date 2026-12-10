@@ -45,7 +45,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.streamvault.app"
+        applicationId = "com.beouts.tv"
         minSdk = 28
         targetSdk = 36
         versionCode = 11
