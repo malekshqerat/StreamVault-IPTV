@@ -1,6 +1,18 @@
-﻿# Changelog
+# Changelog
 
 All notable product changes are recorded in this document.
+
+## [1.1.0] - 2026-12-10
+
+beOUT Streams, design stage 1 (based on StreamVault by David Nashash).
+
+### Changed
+
+- New look taken from the beouts.com web player: dark ink background with a violet glow, glass top bar with the beOUT logo, violet accents.
+- Larger text everywhere for viewing from the sofa.
+- The focused section in the top bar is a white pill, so the remote position is easy to see.
+- Arabic is the app language of a new install (all languages stay selectable in Settings).
+- The start screen shows the beOUT logo.
 
 ## [1.0.10] - 2026-05-11
 
