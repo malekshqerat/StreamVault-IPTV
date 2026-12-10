@@ -2,6 +2,7 @@ package com.streamvault.app.ui.screens.player.overlay
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -174,10 +175,29 @@ fun ChannelInfoOverlay(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // beOUT Streams: receiver-style banner, the channel number in a large violet block first
+                    if (displayChannelNumber > 0) {
+                        Box(
+                            modifier = Modifier
+                                .size(width = 92.dp, height = 72.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(AppColors.BrandMuted)
+                                .border(1.dp, AppColors.Brand.copy(alpha = 0.6f), RoundedCornerShape(16.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = displayChannelNumber.toString(),
+                                style = MaterialTheme.typography.displaySmall,
+                                color = AppColors.TextPrimary,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                        }
+                    }
                     if (currentChannel != null) {
                         Box(
                             modifier = Modifier
-                                .size(44.dp)
+                                .size(72.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .border(1.dp, AppColors.Focus.copy(alpha = 0.05f), RoundedCornerShape(12.dp))
                         ) {
@@ -200,12 +220,6 @@ fun ChannelInfoOverlay(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            if (displayChannelNumber > 0) {
-                                StatusPill(
-                                    label = stringResource(R.string.player_live_channel, displayChannelNumber),
-                                    containerColor = AppColors.BrandMuted
-                                )
-                            }
                             if (showTimeshiftControls) {
                                 StatusPill(
                                     label = stringResource(R.string.player_live_rewind_badge),
@@ -226,7 +240,7 @@ fun ChannelInfoOverlay(
                             if (currentChannel != null) {
                                 Text(
                                     text = currentChannel.name,
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = MaterialTheme.typography.headlineMedium,
                                     color = AppColors.TextPrimary,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
@@ -251,12 +265,19 @@ fun ChannelInfoOverlay(
                                     containerColor = AppColors.Live
                                 )
                             }
+                            Spacer(modifier = Modifier.weight(1f))
+                            Text(
+                                text = timeFormat.format(Date()),
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = AppColors.TextPrimary,
+                                maxLines = 1
+                            )
                         }
 
                         if (currentProgram != null) {
                             Text(
                                 text = currentProgram.title,
-                                style = MaterialTheme.typography.titleSmall,
+                                style = MaterialTheme.typography.titleLarge,
                                 color = AppColors.TextPrimary,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,

@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
@@ -263,35 +264,25 @@ private fun TopNavigationBar(
             .background(AppColors.Glass)
             .border(1.dp, AppColors.GlassLine, RoundedCornerShape(22.dp))
     ) {
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(68.dp)
-                .padding(horizontal = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 18.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.beout_mark),
-                    contentDescription = null,
-                    modifier = Modifier.size(38.dp)
-                )
-                Image(
-                    painter = painterResource(R.drawable.beout_wordmark),
-                    contentDescription = stringResource(R.string.app_name),
-                    modifier = Modifier.height(22.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(24.dp))
+            // the emblem only (no wordmark) at the start, the sections centred in the bar
+            Image(
+                painter = painterResource(R.drawable.beout_mark),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .size(40.dp)
+            )
             Row(
                 modifier = Modifier
-                    .weight(1f)
-                    .horizontalScroll(scrollState)
-                    .padding(horizontal = 8.dp),
+                    .align(Alignment.Center)
+                    .padding(horizontal = 64.dp)
+                    .horizontalScroll(scrollState),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -818,6 +809,7 @@ private fun buildDestinationItems(): List<DestinationItem> = listOf(
     DestinationItem(Routes.LIVE_TV, R.string.nav_live_tv, Icons.Default.PlayArrow),
     DestinationItem(Routes.MOVIES, R.string.nav_movies, Icons.Default.Star),
     DestinationItem(Routes.SERIES, R.string.nav_series, Icons.Default.Menu),
+    DestinationItem(Routes.SPORTS, R.string.nav_sports, Icons.Default.DateRange),
     DestinationItem(Routes.EPG, R.string.nav_epg, Icons.Default.Info),
     DestinationItem(Routes.SEARCH, R.string.search_title, Icons.Default.Search),
     DestinationItem(Routes.SETTINGS, R.string.nav_settings, Icons.Default.Settings)

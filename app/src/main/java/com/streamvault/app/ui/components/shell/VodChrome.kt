@@ -1,6 +1,8 @@
 package com.streamvault.app.ui.components.shell
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -105,63 +107,104 @@ fun VodHeroStrip(
     subtitle: String,
     actionLabel: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    imageUrl: String? = null,
+    meta: String? = null
 ) {
+    // beOUT Streams: large backdrop hero like the web player (picture on the right, text over a dark fade on the left)
     TvClickableSurface(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
-            .height(132.dp),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(22.dp)),
+            .height(360.dp),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(26.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = SurfaceHighlight,
-            focusedContainerColor = Primary.copy(alpha = 0.22f)
+            containerColor = AppColors.SurfaceElevated,
+            focusedContainerColor = AppColors.SurfaceElevated
         ),
         border = ClickableSurfaceDefaults.border(
+            border = Border(
+                border = BorderStroke(1.dp, AppColors.GlassLine),
+                shape = RoundedCornerShape(26.dp)
+            ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusBorder),
-                shape = RoundedCornerShape(22.dp)
+                border = BorderStroke(3.dp, AppColors.Brand),
+                shape = RoundedCornerShape(26.dp)
             )
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (!imageUrl.isNullOrBlank()) {
+                coil3.compose.AsyncImage(
+                    model = imageUrl,
+                    contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            0f to AppColors.Canvas,
+                            0.45f to AppColors.Canvas.copy(alpha = 0.82f),
+                            1f to Color.Transparent
+                        )
+                    )
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            0.55f to Color.Transparent,
+                            1f to AppColors.Canvas.copy(alpha = 0.9f)
+                        )
+                    )
+            )
             Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .fillMaxWidth(0.55f)
+                    .padding(horizontal = 36.dp, vertical = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.displaySmall,
                     color = TextPrimary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (!meta.isNullOrBlank()) {
+                    Text(
+                        text = meta,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = AppColors.BrandStrong,
+                        maxLines = 1
+                    )
+                }
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
-                    maxLines = 2,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = AppColors.TextSecondary,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
-            }
-            Surface(
-                shape = RoundedCornerShape(999.dp),
-                colors = SurfaceDefaults.colors(containerColor = Primary)
-            ) {
-                Text(
-                    text = actionLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = Color.Black,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-                )
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    colors = SurfaceDefaults.colors(containerColor = AppColors.Focus)
+                ) {
+                    Text(
+                        text = "\u25B6  " + actionLabel,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = AppColors.Canvas,
+                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 11.dp)
+                    )
+                }
             }
         }
     }

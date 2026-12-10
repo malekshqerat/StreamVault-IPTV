@@ -1420,7 +1420,7 @@
     <string name="setup_discard_draft_title">Einrichtungsentwurf verwerfen?</string>
     <string name="setup_import_backup">Backup importieren</string>
     <string name="setup_info_stalker_body">Portal-URL und eine vom Anbieter genehmigte MAC-Adresse.</string>
-    <string name="setup_stalker">Stalker</string>
+    <string name="setup_stalker">MAC Portal</string>
     <string name="vod_sync_needed_subtitle">Diesen Anbieter aktualisieren, um Filme und Serien in die Bibliothek zu importieren.</string>
     <string name="vod_sync_needed_title">Synchronisierung erforderlich</string>
     <string name="settings_based_on">Based on</string>
@@ -1428,4 +1428,13 @@
     <string name="settings_contact_whatsapp">WhatsApp</string>
     <string name="settings_contact_website">Website</string>
     <string name="settings_contact_telegram">Telegram</string>
+    <string name="nav_sports">Sports</string>
+    <string name="sports_yesterday">Yesterday</string>
+    <string name="sports_today">Today</string>
+    <string name="sports_tomorrow">Tomorrow</string>
+    <string name="sports_refresh">Refresh</string>
+    <string name="sports_loading">Loading matches…</string>
+    <string name="sports_failed">Matches could not be loaded. Check the internet connection and press Refresh.</string>
+    <string name="sports_empty">No matches in these leagues on this day.</string>
+    <string name="sports_upcoming">Upcoming</string>
 </resources>

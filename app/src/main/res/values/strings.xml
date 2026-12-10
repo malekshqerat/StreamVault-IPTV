@@ -898,7 +898,7 @@
     <string name="setup_import_backup">Import Backup</string>
     <string name="badge_beta">Beta</string>
     <string name="setup_xtream">Xtream Codes</string>
-    <string name="setup_stalker">Stalker</string>
+    <string name="setup_stalker">MAC Portal</string>
     <string name="setup_m3u">M3U Playlist</string>
     <string name="setup_name_hint">Playlist Name (Optional)</string>
     <string name="setup_server_hint">Server URL</string>
@@ -1506,4 +1506,13 @@
     <string name="settings_contact_website_url" translatable="false">https://beouts.com</string>
     <string name="settings_contact_telegram_url" translatable="false">https://t.me/beout_streams</string>
     <string name="settings_contact_telegram_value" translatable="false">@beout_streams</string>
+    <string name="nav_sports">Sports</string>
+    <string name="sports_yesterday">Yesterday</string>
+    <string name="sports_today">Today</string>
+    <string name="sports_tomorrow">Tomorrow</string>
+    <string name="sports_refresh">Refresh</string>
+    <string name="sports_loading">Loading matches…</string>
+    <string name="sports_failed">Matches could not be loaded. Check the internet connection and press Refresh.</string>
+    <string name="sports_empty">No matches in these leagues on this day.</string>
+    <string name="sports_upcoming">Upcoming</string>
 </resources>
