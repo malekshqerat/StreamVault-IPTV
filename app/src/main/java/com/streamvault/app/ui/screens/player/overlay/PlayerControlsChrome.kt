@@ -1421,10 +1421,17 @@ private fun PlayerQuickSettingsButton(
 ) {
     TvClickableSurface(
         onClick = onClick,
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
+        // beOUT Cinema player: glass pills, solid violet with a white ring when focused
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(999.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color.White.copy(alpha = 0.1f),
-            focusedContainerColor = Primary.copy(alpha = 0.9f)
+            containerColor = Color.White.copy(alpha = 0.12f),
+            focusedContainerColor = Primary
+        ),
+        border = ClickableSurfaceDefaults.border(
+            focusedBorder = androidx.tv.material3.Border(
+                androidx.compose.foundation.BorderStroke(2.dp, Color.White),
+                shape = RoundedCornerShape(999.dp)
+            )
         ),
         modifier = modifier
     ) {
@@ -1479,8 +1486,17 @@ private fun PlayerTransportButton(
         onClick = onClick,
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color.White.copy(alpha = 0.1f),
-            focusedContainerColor = Color.White.copy(alpha = 0.3f)
+            containerColor = Color.White.copy(alpha = 0.12f),
+            focusedContainerColor = Primary
+        ),
+        border = ClickableSurfaceDefaults.border(
+            focusedBorder = androidx.tv.material3.Border(
+                androidx.compose.foundation.BorderStroke(3.dp, Color.White),
+                shape = RoundedCornerShape(50)
+            )
+        ),
+        glow = ClickableSurfaceDefaults.glow(
+            focusedGlow = androidx.tv.material3.Glow(elevationColor = Primary.copy(alpha = 0.6f), elevation = 14.dp)
         ),
         modifier = modifier
             .size(buttonSize)

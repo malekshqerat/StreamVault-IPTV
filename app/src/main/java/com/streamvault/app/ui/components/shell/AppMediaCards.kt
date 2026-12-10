@@ -92,8 +92,12 @@ fun LiveChannelRowCard(
     channel: Channel,
     sourceBadgeLabel: String? = null,
     modifier: Modifier = Modifier,
-    rowHeight: Dp = 68.dp
+    rowHeight: Dp = 68.dp,
+    focused: Boolean = false
 ) {
+    // beOUT Cinema (TiviMate style): the focused channel turns white with dark text
+    val nameColor = if (focused) AppColors.Canvas else AppColors.TextPrimary
+    val subColor = if (focused) Color(0xFF57536A) else AppColors.TextSecondary
     val isUltraCompact = rowHeight <= 60.dp
     val isDense = rowHeight <= 56.dp
     val contentPadding = if (isUltraCompact) 5.dp else 6.dp
@@ -106,8 +110,8 @@ fun LiveChannelRowCard(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
-            .background(AppColors.SurfaceElevated)
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (focused) AppColors.Focus else AppColors.Glass)
             .fillMaxWidth()
             .height(rowHeight)
     ) {
@@ -118,6 +122,15 @@ fun LiveChannelRowCard(
             horizontalArrangement = Arrangement.spacedBy(contentSpacing),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Text(
+                text = channel.number.takeIf { it > 0 }?.toString() ?: "",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                color = if (focused) Color(0xFF7C4DDB) else AppColors.TextTertiary,
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                maxLines = 1,
+                modifier = Modifier.width(40.dp)
+            )
             Box(
                 modifier = Modifier
                     .width(logoWidth)
@@ -160,18 +173,10 @@ fun LiveChannelRowCard(
                     }
                 }
                 Text(
-                    text = buildString {
-                        val numberLabel = channel.number.takeIf { it > 0 }?.toString()?.padStart(2, '0')
-                        if (numberLabel != null) {
-                            append(numberLabel)
-                            append("  ")
-                        } else if (channel.number == 0) {
-                            append("--  ")
-                        }
-                        append(channel.name)
-                    },
-                    style = if (isDense) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleSmall,
-                    color = AppColors.TextPrimary,
+                    text = channel.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    color = nameColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -180,23 +185,21 @@ fun LiveChannelRowCard(
                     Text(
                         text = program.title,
                         style = if (isDense) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall,
-                        color = AppColors.TextSecondary,
+                        color = subColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     val totalDuration = (program.endTime - program.startTime).coerceAtLeast(1L)
                     val elapsed = (nowMs - program.startTime).coerceAtLeast(0L)
-                    if (!isDense) {
-                        LinearProgressIndicator(
-                            progress = { (elapsed.toFloat() / totalDuration.toFloat()).coerceIn(0f, 1f) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(2.dp)
-                                .clip(RoundedCornerShape(999.dp)),
-                            color = AppColors.Info,
-                            trackColor = AppColors.SurfaceEmphasis
-                        )
-                    }
+                    LinearProgressIndicator(
+                        progress = { (elapsed.toFloat() / totalDuration.toFloat()).coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(999.dp)),
+                        color = AppColors.Brand,
+                        trackColor = if (focused) AppColors.Canvas.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.12f)
+                    )
                 } else {
                     Text(
                         text = stringResource(R.string.label_no_schedule),
@@ -286,19 +289,22 @@ fun LiveChannelRowSurface(
                 isFocused = it.isFocused
             },
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(16.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = AppColors.SurfaceElevated,
-            focusedContainerColor = AppColors.SurfaceEmphasis
+            containerColor = Color.Transparent,
+            focusedContainerColor = Color.Transparent
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
                 border = BorderStroke(
-                    width = if (isDragging) 4.dp else FocusSpec.BorderWidth,
-                    color = if (isDragging) AppColors.Warning else AppColors.Focus
+                    width = if (isDragging) 4.dp else 2.dp,
+                    color = if (isDragging) AppColors.Warning else AppColors.Brand
                 ),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(14.dp)
             )
+        ),
+        glow = ClickableSurfaceDefaults.glow(
+            focusedGlow = androidx.tv.material3.Glow(elevationColor = AppColors.Brand.copy(alpha = 0.45f), elevation = 12.dp)
         )
     ) {
         Box {
@@ -306,7 +312,8 @@ fun LiveChannelRowSurface(
                 channel = channel,
                 sourceBadgeLabel = sourceBadgeLabel,
                 modifier = Modifier.fillMaxWidth(),
-                rowHeight = rowHeight
+                rowHeight = rowHeight,
+                focused = isFocused
             )
             if (isLocked) {
                 Box(

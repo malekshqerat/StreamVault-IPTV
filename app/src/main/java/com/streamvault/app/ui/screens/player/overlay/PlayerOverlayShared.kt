@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,15 +45,15 @@ internal fun PlayerOverlayPanel(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(22.dp),
         border = Border(
             border = androidx.compose.foundation.BorderStroke(
                 1.dp,
-                AppColors.Focus.copy(alpha = 0.05f)
+                AppColors.GlassLine
             )
         ),
         colors = androidx.tv.material3.SurfaceDefaults.colors(
-            containerColor = AppColors.Canvas.copy(alpha = 0.38f)
+            containerColor = AppColors.Canvas.copy(alpha = 0.72f)
         )
     ) {
         Column(
@@ -125,8 +126,8 @@ internal fun QuickActionButton(
     label: String,
     modifier: Modifier = Modifier,
     colors: androidx.tv.material3.ClickableSurfaceColors = ClickableSurfaceDefaults.colors(
-        containerColor = AppColors.SurfaceEmphasis,
-        focusedContainerColor = Primary.copy(alpha = 0.85f)
+        containerColor = Color.White.copy(alpha = 0.10f),
+        focusedContainerColor = Primary
     ),
     onInteraction: () -> Unit = {},
     onClick: () -> Unit
@@ -141,9 +142,15 @@ internal fun QuickActionButton(
             .onFocusChanged {
                 if (it.isFocused) onInteraction()
             },
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
         colors = colors,
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f)
+        border = ClickableSurfaceDefaults.border(
+            focusedBorder = Border(
+                androidx.compose.foundation.BorderStroke(2.dp, Color.White),
+                shape = RoundedCornerShape(14.dp)
+            )
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
