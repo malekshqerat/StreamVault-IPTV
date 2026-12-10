@@ -206,7 +206,7 @@ internal fun StreamInfo.toCastRequest(
     }
     return CastMediaRequest(
         url = resolvedUrl,
-        title = title.ifBlank { this.title ?: "StreamVault" },
+        title = title.ifBlank { this.title ?: "beOUT Streams" },
         subtitle = subtitle,
         artworkUrl = artworkUrl,
         mimeType = mimeType,

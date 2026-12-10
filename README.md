@@ -1,3 +1,13 @@
+# beOUT Streams
+
+**beOUT Streams is based on StreamVault**, the Android TV IPTV player by David Nashash (Davidona):
+[github.com/Davidona/StreamVault-IPTV](https://github.com/Davidona/StreamVault-IPTV) · support the original developer on [Ko-fi](https://ko-fi.com/davidona).
+This is a non-commercial rebrand (name, logo, colours and contact links) under the StreamVault Source-Available License (Non-Commercial).
+
+Download: [beOUT-Streams.apk](https://github.com/malekshqerat/StreamVault-IPTV/releases/latest/download/beOUT-Streams.apk) · Contact: [beouts.com](https://beouts.com) · WhatsApp +970594257438 · Telegram [@beout_streams](https://t.me/beout_streams)
+
+---
+
 # StreamVault
 
 <p align="center">
