@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- beOUT Cinema: app canvas, shown before the first frame (no black flash) -->
+    <color name="beout_canvas">#08070D</color>
+</resources>
