@@ -512,7 +512,7 @@ private fun MoviesVodContent(
                         subtitle = heroMovie.plot?.takeIf { it.isNotBlank() }
                             ?: heroMovie.year
                             ?: stringResource(R.string.movies_library_lens_subtitle),
-                        actionLabel = stringResource(R.string.player_resume).substringBefore(" "),
+                        actionLabel = stringResource(R.string.beout_hero_details),
                         imageUrl = heroMovie.backdropUrl?.takeIf { it.isNotBlank() } ?: heroMovie.posterUrl,
                         meta = listOfNotNull(
                             heroMovie.year?.takeIf { it.isNotBlank() },

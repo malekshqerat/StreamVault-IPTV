@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -72,10 +73,10 @@ internal fun SettingsRow(label: String, value: String) {
     val focusRequester = remember { FocusRequester() }
     TvClickableSurface(
         onClick = {},
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
-            focusedContainerColor = Primary.copy(alpha = 0.15f)
+            focusedContainerColor = Primary.copy(alpha = 0.24f)
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         modifier = Modifier
@@ -110,10 +111,10 @@ internal fun ClickableSettingsRow(
     val focusRequester = remember { FocusRequester() }
     TvClickableSurface(
         onClick = { if (enabled) onClick() },
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
-            focusedContainerColor = if (enabled) Primary.copy(alpha = 0.15f) else Color.Transparent
+            focusedContainerColor = if (enabled) Primary.copy(alpha = 0.24f) else Color.Transparent
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         modifier = Modifier
@@ -157,10 +158,10 @@ internal fun SwitchSettingsRow(
     val focusRequester = remember { FocusRequester() }
     TvClickableSurface(
         onClick = { if (enabled) onCheckedChange(!checked) },
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
-            focusedContainerColor = if (enabled) Primary.copy(alpha = 0.15f) else Color.Transparent
+            focusedContainerColor = if (enabled) Primary.copy(alpha = 0.24f) else Color.Transparent
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         modifier = Modifier
@@ -296,16 +297,19 @@ internal fun SettingsNavItem(
     onClick: () -> Unit
 ) {
     val focusRequester = remember { FocusRequester() }
+    var navFocused by remember { androidx.compose.runtime.mutableStateOf(false) }
+    // beOUT Cinema: settings sections as pills; chosen in violet, focused white
     TvClickableSurface(
         onClick = onClick,
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(0.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (isSelected) Primary.copy(alpha = 0.11f) else Color.Transparent,
-            focusedContainerColor = Primary.copy(alpha = 0.22f)
+            containerColor = if (isSelected) Primary.copy(alpha = 0.22f) else Color.Transparent,
+            focusedContainerColor = com.streamvault.app.ui.design.AppColors.Focus
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         modifier = modifier
             .fillMaxWidth()
+            .onFocusChanged { navFocused = it.isFocused }
             .focusRequester(focusRequester)
             .mouseClickable(focusRequester = focusRequester, onClick = onClick)
     ) {
@@ -321,7 +325,7 @@ internal fun SettingsNavItem(
                     .width(3.dp)
                     .height(22.dp)
                     .background(
-                        color = if (isSelected) Primary else Color.Transparent,
+                        color = if (isSelected && !navFocused) Primary else Color.Transparent,
                         shape = RoundedCornerShape(2.dp)
                     )
             )
@@ -341,8 +345,8 @@ internal fun SettingsNavItem(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                color = if (isSelected) Primary else OnBackground,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                color = if (navFocused) com.streamvault.app.ui.design.AppColors.Canvas else OnBackground,
+                fontWeight = if (isSelected || navFocused) FontWeight.SemiBold else FontWeight.Normal
             )
         }
     }

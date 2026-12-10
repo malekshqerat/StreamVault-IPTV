@@ -134,7 +134,7 @@ internal fun LivePreviewPane(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(18.dp),
-        colors = SurfaceDefaults.colors(containerColor = SurfaceElevated.copy(alpha = 0.72f))
+        colors = SurfaceDefaults.colors(containerColor = com.streamvault.app.ui.design.AppColors.Glass)
     ) {
         Column(
             modifier = Modifier
@@ -143,9 +143,13 @@ internal fun LivePreviewPane(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = stringResource(R.string.live_preview_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = Primary
+                text = "\u25CF  " + stringResource(R.string.card_live_badge),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                color = Color.White,
+                modifier = Modifier
+                    .background(com.streamvault.app.ui.design.AppColors.Live, RoundedCornerShape(8.dp))
+                    .padding(horizontal = 10.dp, vertical = 3.dp)
             )
 
             Box(
@@ -207,16 +211,22 @@ internal fun LivePreviewPane(
 
             if (channel != null) {
                 Text(
-                    text = channel.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = OnBackground
+                    text = (channel.number.takeIf { it > 0 }?.let { "$it  ·  " } ?: "") + channel.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    color = com.streamvault.app.ui.design.AppColors.BrandStrong,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 channel.currentProgram?.let { program ->
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
                             text = program.title,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = OnBackground
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            color = OnBackground,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                         val appTimeFormat = LocalAppTimeFormat.current
                         val timeFormat = remember(appTimeFormat) { appTimeFormat.createTimeFormat() }
@@ -235,7 +245,7 @@ internal fun LivePreviewPane(
                                 .fillMaxWidth()
                                 .height(4.dp),
                             color = Primary,
-                            trackColor = SurfaceHighlight
+                            trackColor = Color.White.copy(alpha = 0.12f)
                         )
                         if (program.description.isNotBlank()) {
                             Text(
@@ -299,16 +309,17 @@ internal fun CategoryItem(
                 } else false
             },
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
+        // beOUT Cinema: chosen group in violet, focused group white
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (isSelected) Primary.copy(alpha = 0.15f) else Color.Transparent,
-            focusedContainerColor = SurfaceHighlight.copy(alpha = 0.82f),
-            contentColor = if (isSelected) Primary else OnSurface
+            containerColor = if (isSelected) Primary.copy(alpha = 0.22f) else Color.Transparent,
+            focusedContainerColor = com.streamvault.app.ui.design.AppColors.Focus,
+            contentColor = OnSurface
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
-                border = BorderStroke(2.dp, Primary.copy(alpha = 0.85f)),
-                shape = RoundedCornerShape(10.dp)
+                border = BorderStroke(2.dp, Primary),
+                shape = RoundedCornerShape(12.dp)
             )
         )
     ) {
@@ -319,23 +330,23 @@ internal fun CategoryItem(
         ) {
             if (isPinned) {
                 PinnedCategoryGlyph(
-                    tint = if (isFocused) OnBackground else if (isSelected) Primary else OnSurfaceDim,
+                    tint = if (isFocused) com.streamvault.app.ui.design.AppColors.Canvas else if (isSelected) Primary else OnSurfaceDim,
                     modifier = Modifier.padding(end = 8.dp)
                 )
             }
             FocusedMarqueeText(
                 text = category.name,
                 isFocused = isFocused,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
-                color = if (isFocused) OnBackground else if (isSelected) Primary else OnSurface,
+                color = if (isFocused) com.streamvault.app.ui.design.AppColors.Canvas else OnSurface,
                 modifier = Modifier.weight(1f)
             )
 
             Text(
                 text = category.count.toString(),
                 style = MaterialTheme.typography.labelMedium,
-                color = if (isFocused) OnBackground else OnSurfaceDim,
+                color = if (isFocused) com.streamvault.app.ui.design.AppColors.Canvas.copy(alpha = 0.7f) else OnSurfaceDim,
                 modifier = Modifier.padding(start = 10.dp)
             )
 
@@ -343,7 +354,7 @@ internal fun CategoryItem(
                 Text(
                     text = stringResource(R.string.home_locked_short),
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (isFocused) OnBackground else OnSurfaceDim,
+                    color = if (isFocused) com.streamvault.app.ui.design.AppColors.Canvas else OnSurfaceDim,
                     modifier = Modifier.padding(start = 8.dp)
                 )
             }

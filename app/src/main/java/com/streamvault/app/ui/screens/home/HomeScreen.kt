@@ -171,13 +171,13 @@ fun HomeScreen(
     }
     val channelRowHeight = when (uiState.liveTvChannelMode) {
         LiveTvChannelMode.COMFORTABLE -> 92.dp
-        LiveTvChannelMode.COMPACT -> 54.dp
-        LiveTvChannelMode.PRO -> 52.dp
+        LiveTvChannelMode.COMPACT -> 58.dp
+        LiveTvChannelMode.PRO -> 62.dp
     }
     val channelListSpacing = when (uiState.liveTvChannelMode) {
         LiveTvChannelMode.COMFORTABLE -> 8.dp
-        LiveTvChannelMode.COMPACT -> 2.dp
-        LiveTvChannelMode.PRO -> 2.dp
+        LiveTvChannelMode.COMPACT -> 6.dp
+        LiveTvChannelMode.PRO -> 6.dp
     }
     val previewChannel = remember(uiState.filteredChannels, uiState.previewChannelId) {
         uiState.filteredChannels.firstOrNull { it.id == uiState.previewChannelId }

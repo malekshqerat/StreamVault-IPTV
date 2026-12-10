@@ -119,20 +119,25 @@ fun ChipRowSection(
                             }
                             wasFocused = it.isFocused
                         },
+                    // beOUT Cinema chips: glass, violet when chosen, white when focused
                     colors = ClickableSurfaceDefaults.colors(
-                        containerColor = if (isSelected) Primary.copy(alpha = 0.18f) else SurfaceElevated,
-                        focusedContainerColor = if (isSelected && focusedContainerBoostWhenSelected) Primary.copy(alpha = 0.28f) else SurfaceHighlight,
-                        contentColor = if (isSelected) Primary else OnSurface,
-                        focusedContentColor = OnSurface
+                        containerColor = if (isSelected) Primary else com.streamvault.app.ui.design.AppColors.Glass,
+                        focusedContainerColor = com.streamvault.app.ui.design.AppColors.Focus,
+                        contentColor = if (isSelected) com.streamvault.app.ui.design.AppColors.Canvas else OnSurface,
+                        focusedContentColor = com.streamvault.app.ui.design.AppColors.Canvas
                     ),
                     shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(999.dp)),
                     border = ClickableSurfaceDefaults.border(
+                        border = Border(
+                            border = BorderStroke(1.dp, if (isSelected) androidx.compose.ui.graphics.Color.Transparent else com.streamvault.app.ui.design.AppColors.GlassLine),
+                            shape = RoundedCornerShape(999.dp)
+                        ),
                         focusedBorder = Border(
-                            border = BorderStroke(2.dp, FocusBorder),
+                            border = BorderStroke(2.dp, Primary),
                             shape = RoundedCornerShape(999.dp)
                         )
                     ),
-                    scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
+                    scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f)
                 ) {
                     Column(
                         modifier = Modifier.padding(horizontal = chipHorizontalPadding.dp, vertical = 10.dp),

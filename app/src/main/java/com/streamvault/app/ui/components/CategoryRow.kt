@@ -53,7 +53,7 @@ fun <T : Any> CategoryRow(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp),
+                    .padding(start = 28.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 AppSectionHeader(title = title)
@@ -66,10 +66,10 @@ fun <T : Any> CategoryRow(
                             onClick = onSeeAll
                         ),
                     colors = ClickableSurfaceDefaults.colors(
-                        containerColor = SurfaceElevated,
-                        focusedContainerColor = SurfaceHighlight,
-                        contentColor = Primary,
-                        focusedContentColor = OnSurface
+                        containerColor = com.streamvault.app.ui.design.AppColors.Glass,
+                        focusedContainerColor = com.streamvault.app.ui.design.AppColors.Focus,
+                        contentColor = com.streamvault.app.ui.design.AppColors.BrandStrong,
+                        focusedContentColor = com.streamvault.app.ui.design.AppColors.Canvas
                     ),
                     shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(999.dp)),
                     border = ClickableSurfaceDefaults.border(
@@ -91,14 +91,14 @@ fun <T : Any> CategoryRow(
                 title = title,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp)
+                    .padding(start = 28.dp, end = 20.dp, top = 16.dp, bottom = 4.dp)
             )
         }
 
         LazyRow(
             modifier = Modifier.focusRestorer(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             items(
                 items = items,

@@ -2,6 +2,20 @@
 
 All notable product changes are recorded in this document.
 
+## [1.5.0] - 2026-12-11
+
+beOUT Cinema, stages B to E: the new look on every screen.
+
+### Changed
+
+- One details page for films, series and TMDB titles: the title's picture fills the screen, with rating, year, length, story and pill buttons (Play or Resume, Trailer, My list). Series show seasons as chips and episodes as wide cards with their picture, length and how much you watched.
+- Movies and Series: the featured title has no frame and sits on the full-screen backdrop; chips are glass pills (violet when chosen, white when focused); cards glow violet on focus; Continue watching uses wide cards with a violet progress bar.
+- Search fields are large glass pills.
+- Live TV in TiviMate style: channel number, logo, name, current programme and its progress on each row; the focused channel turns white; groups and the live preview use the new look with a LIVE badge.
+- Player: glass pill buttons that turn violet with a white ring on focus; darker, clearer panels.
+- Settings: sections as pills (violet when chosen, white when focused).
+- Animated start screen: the emblem grows in over a violet glow, then the wordmark rises in. The app opens on the dark canvas colour instead of black.
+
 ## [1.4.0] - 2026-12-10
 
 beOUT Cinema, stage A: new look for the app shell and the home.

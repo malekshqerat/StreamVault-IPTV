@@ -147,18 +147,19 @@ fun SearchInput(
         pendingInputActivation = false
     }
 
-    val borderColor = if (isFocused) FocusBorder else OnSurfaceDim.copy(alpha = 0.5f)
-    val backgroundColor = if (isFocused) SurfaceHighlight else SurfaceElevated
+    // beOUT Cinema: a large glass pill; violet frame when focused
+    val borderColor = if (isFocused) Primary else com.streamvault.app.ui.design.AppColors.GlassLine
+    val backgroundColor = if (isFocused) SurfaceElevated else com.streamvault.app.ui.design.AppColors.Glass
     val borderWidth = if (isFocused) 2.dp else 1.dp
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(40.dp)
+            .height(52.dp)
             .focusRequester(focusRequester)
             .bringIntoViewRequester(bringIntoViewRequester)
-            .background(backgroundColor, RoundedCornerShape(8.dp))
-            .border(borderWidth, borderColor, RoundedCornerShape(8.dp))
+            .background(backgroundColor, RoundedCornerShape(26.dp))
+            .border(borderWidth, borderColor, RoundedCornerShape(26.dp))
             .semantics(mergeDescendants = true) {
                 contentDescription = placeholder
                 stateDescription = value.ifBlank { placeholder }
@@ -176,7 +177,7 @@ fun SearchInput(
                 activateInput()
             }
             .focusable(enabled = enabled)
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 22.dp),
         contentAlignment = Alignment.CenterStart
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -184,7 +185,7 @@ fun SearchInput(
                 if (value.isEmpty() && !isFocused) {
                     Text(
                         text = placeholder,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = OnSurfaceDim
                     )
                 }
@@ -237,7 +238,7 @@ fun SearchInput(
                                 else -> false
                             }
                         },
-                    textStyle = MaterialTheme.typography.bodySmall.copy(color = OnSurface),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = OnSurface),
                     singleLine = true,
                     cursorBrush = SolidColor(Primary),
                     enabled = enabled,

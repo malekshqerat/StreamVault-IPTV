@@ -20,6 +20,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -67,7 +69,25 @@ fun WelcomeScreen(
 ) {
     val hasProviders by viewModel.hasProviders.collectAsStateWithLifecycle()
 
+    // beOUT Cinema splash: the emblem grows in over a violet glow, then the wordmark rises in.
+    // It stays at least 1.1 s so the animation is seen, then goes on as before.
+    val appear = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
+    val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "splashPulse")
+    val glow by pulse.animateFloat(
+        initialValue = 0.55f,
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(1200),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "splashGlow"
+    )
+    LaunchedEffect(Unit) {
+        appear.animateTo(1f, androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+    }
     LaunchedEffect(hasProviders) {
+        if (hasProviders == null) return@LaunchedEffect
+        kotlinx.coroutines.delay(1100)
         when (hasProviders) {
             true -> onNavigateToHome()
             false -> onNavigateToSetup()
@@ -75,57 +95,58 @@ fun WelcomeScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(AppColors.Canvas),
+        contentAlignment = Alignment.Center
+    ) {
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .size(520.dp)
+                .graphicsLayer { alpha = appear.value * glow }
                 .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Black.copy(alpha = 0.22f),
-                            AppColors.HeroTop,
-                            AppColors.HeroBottom
-                        )
+                    Brush.radialGradient(
+                        colors = listOf(AppColors.Brand.copy(alpha = 0.42f), AppColors.VioletDeep.copy(alpha = 0.25f), Color.Transparent)
                     )
                 )
         )
-
-        Surface(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(32.dp),
-            shape = RoundedCornerShape(28.dp),
-            colors = SurfaceDefaults.colors(containerColor = Color.Transparent)
-        ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 36.dp, vertical = 28.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.beout_mark),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(150.dp)
+                    .graphicsLayer {
+                        val v = appear.value
+                        alpha = v
+                        scaleX = 0.7f + 0.3f * v
+                        scaleY = 0.7f + 0.3f * v
+                    }
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.beout_wordmark),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier
+                    .height(46.dp)
+                    .graphicsLayer {
+                        val v = ((appear.value - 0.35f) / 0.65f).coerceIn(0f, 1f)
+                        alpha = v
+                        translationY = (1f - v) * 40f
+                    }
+            )
+            Spacer(modifier = Modifier.height(34.dp))
+            // thin loading bar
+            Box(
+                modifier = Modifier
+                    .size(width = 180.dp, height = 4.dp)
+                    .background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(99.dp))
             ) {
-                // beOUT Streams: start picture with the logo (emblem and wordmark, no box behind it)
-                androidx.compose.foundation.Image(
-                    painter = androidx.compose.ui.res.painterResource(R.drawable.beout_mark),
-                    contentDescription = null,
-                    modifier = Modifier.size(140.dp)
-                )
-                Spacer(modifier = Modifier.height(14.dp))
-                androidx.compose.foundation.Image(
-                    painter = androidx.compose.ui.res.painterResource(R.drawable.beout_wordmark),
-                    contentDescription = stringResource(R.string.app_name),
-                    modifier = Modifier.height(44.dp)
-                )
-                Spacer(modifier = Modifier.height(18.dp))
-                CircularProgressIndicator(color = AppColors.Brand)
-                Spacer(modifier = Modifier.height(18.dp))
-                Text(
-                    text = stringResource(R.string.welcome_loading_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = AppColors.TextPrimary
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = stringResource(R.string.welcome_loading_subtitle),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = AppColors.TextSecondary
+                Box(
+                    modifier = Modifier
+                        .size(width = (180 * glow).dp, height = 4.dp)
+                        .background(AppColors.Brand, RoundedCornerShape(99.dp))
                 )
             }
         }

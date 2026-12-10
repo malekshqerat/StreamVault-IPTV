@@ -507,7 +507,7 @@ private fun SeriesVodContent(
                         subtitle = heroSeries.plot?.takeIf { it.isNotBlank() }
                             ?: heroSeries.genre
                             ?: stringResource(R.string.series_library_lens_subtitle),
-                        actionLabel = stringResource(R.string.player_resume).substringBefore(" "),
+                        actionLabel = stringResource(R.string.beout_hero_details),
                         imageUrl = heroSeries.backdropUrl?.takeIf { it.isNotBlank() } ?: heroSeries.posterUrl,
                         meta = listOfNotNull(
                             heroSeries.releaseDate?.take(4)?.takeIf { it.isNotBlank() },

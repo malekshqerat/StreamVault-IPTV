@@ -62,6 +62,16 @@ import com.streamvault.domain.model.Series
 import com.streamvault.app.ui.interaction.TvClickableSurface
 import com.streamvault.app.ui.interaction.TvButton
 import com.streamvault.app.ui.interaction.TvIconButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import com.streamvault.app.ui.design.requestFocusSafely
+import com.streamvault.app.ui.screens.beout.BeoutChip
+import com.streamvault.app.ui.screens.beout.BeoutDetailFrame
+import com.streamvault.app.ui.screens.beout.BeoutDetailHero
+import com.streamvault.app.ui.screens.beout.BeoutEpisodeCard
+import com.streamvault.app.ui.screens.beout.BeoutPill
+import com.streamvault.app.ui.screens.beout.BeoutSectionTitle
 
 private const val EPISODE_DETAIL_PAGE_SIZE = 100
 
@@ -129,319 +139,93 @@ private fun SeriesDetailContent(
     onResumeClick: (Episode) -> Unit,
     onBack: () -> Unit
 ) {
-    val isTelevisionDevice = rememberIsTelevisionDevice()
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(AppColors.Canvas)
-    ) {
-        val compactLayout = !isTelevisionDevice && maxWidth < 900.dp
-        val heroHeight = when {
-            maxWidth < 700.dp -> 220.dp
-            !isTelevisionDevice && maxWidth < 900.dp -> 280.dp
-            else -> 420.dp
-        }
-        val contentPadding = if (compactLayout) {
-            PaddingValues(horizontal = 16.dp, vertical = 20.dp)
-        } else {
-            PaddingValues(horizontal = 56.dp, vertical = 36.dp)
-        }
-        val posterWidth = if (compactLayout) 132.dp else 220.dp
-        var visibleEpisodeLimit by remember(selectedSeason?.seasonNumber) {
-            mutableStateOf(EPISODE_DETAIL_PAGE_SIZE)
-        }
-        val visibleEpisodes = selectedSeason?.episodes.orEmpty().take(visibleEpisodeLimit)
+    var visibleEpisodeLimit by remember(selectedSeason?.seasonNumber) {
+        mutableStateOf(EPISODE_DETAIL_PAGE_SIZE)
+    }
+    val visibleEpisodes = selectedSeason?.episodes.orEmpty().take(visibleEpisodeLimit)
+    val playRequester = remember { FocusRequester() }
+    val firstEpisode = series.seasons.firstOrNull()?.episodes?.firstOrNull()
+    val mainEpisode = resumeEpisode ?: firstEpisode
+    LaunchedEffect(series.id, mainEpisode != null) {
+        if (mainEpisode != null) playRequester.requestFocusSafely(tag = "SeriesDetailScreen", target = "Play button")
+    }
 
-        AsyncImage(
-            model = rememberCrossfadeImageModel(series.backdropUrl ?: series.posterUrl),
-            contentDescription = series.name,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(heroHeight)
-                .align(Alignment.TopCenter),
-            contentScale = ContentScale.Crop
-        )
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(heroHeight)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            AppColors.HeroTop,
-                            AppColors.HeroBottom
-                        )
+    // beOUT Cinema: the same details page as films, with seasons and episode cards
+    BeoutDetailFrame(backdropUrl = series.backdropUrl ?: series.posterUrl) {
+        item(key = "hero") {
+            BeoutDetailHero(
+                label = stringResource(R.string.badge_series),
+                title = series.name,
+                rating = series.rating,
+                meta = listOf(
+                    series.releaseDate.orEmpty().take(4),
+                    if (series.seasons.isNotEmpty()) stringResource(R.string.beout_seasons, series.seasons.size) else "",
+                    series.genre.orEmpty(),
+                    if (unwatchedEpisodeCount > 0) stringResource(R.string.series_unwatched_badge, unwatchedEpisodeCount) else ""
+                ),
+                overview = series.plot?.ifBlank { null } ?: stringResource(R.string.series_plot_fallback),
+                extra = {
+                    ExternalRatingsStrip(ratings = externalRatings, isLoading = isLoadingExternalRatings)
+                }
+            ) {
+                mainEpisode?.let { ep ->
+                    val hasProgress = ep.watchProgress > 5000L
+                    BeoutPill(
+                        text = "▶  " + if (hasProgress) {
+                            stringResource(R.string.series_detail_resume, ep.seasonNumber, ep.episodeNumber, formatPositionMs(ep.watchProgress))
+                        } else {
+                            stringResource(R.string.series_detail_play_episode, ep.seasonNumber, ep.episodeNumber)
+                        },
+                        main = true,
+                        modifier = Modifier.focusRequester(playRequester),
+                        onClick = { onResumeClick(ep) }
                     )
-                )
-        )
+                }
+            }
+        }
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = contentPadding,
-            verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            item {
-                TvButton(
-                    onClick = onBack,
-                    colors = ButtonDefaults.colors(
-                        containerColor = AppColors.Surface.copy(alpha = 0.72f),
-                        contentColor = AppColors.TextPrimary
-                    ),
-                    border = ButtonDefaults.border(
-                        border = Border(border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Outline))
-                    )
+        if (series.seasons.size > 1) {
+            item(key = "seasons") {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(vertical = 4.dp)
                 ) {
-                    Text(stringResource(R.string.series_detail_back))
-                }
-            }
-
-            item {
-                if (compactLayout) {
-                    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                        Box(
-                            modifier = Modifier
-                                .width(posterWidth)
-                                .aspectRatio(2f / 3f)
-                                .clip(RoundedCornerShape(24.dp))
-                                .background(AppColors.SurfaceElevated)
-                        ) {
-                            AsyncImage(
-                                model = rememberCrossfadeImageModel(series.posterUrl ?: series.backdropUrl),
-                                contentDescription = series.name,
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
-                        }
-
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                StatusPill(label = stringResource(R.string.nav_series), containerColor = AppColors.BrandMuted)
-                                series.rating.takeIf { it > 0f }?.let {
-                                    StatusPill(
-                                        label = formatVodRatingLabel(it),
-                                        containerColor = AppColors.Warning,
-                                        contentColor = Color.Black
-                                    )
-                                }
-                                if (unwatchedEpisodeCount > 0) {
-                                    StatusPill(
-                                        label = stringResource(R.string.series_unwatched_badge, unwatchedEpisodeCount),
-                                        containerColor = AppColors.SurfaceEmphasis
-                                    )
-                                }
-                            }
-                            Text(
-                                text = series.name,
-                                style = MaterialTheme.typography.displayMedium,
-                                color = AppColors.TextPrimary,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            ContentMetadataStrip(
-                                values = listOf(
-                                    series.releaseDate.orEmpty(),
-                                    series.genre.orEmpty(),
-                                    selectedSeason?.name.orEmpty()
-                                )
-                            )
-                            ExternalRatingsStrip(
-                                ratings = externalRatings,
-                                isLoading = isLoadingExternalRatings
-                            )
-                            Text(
-                                text = series.plot ?: stringResource(R.string.series_plot_fallback),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = AppColors.TextSecondary,
-                                maxLines = 5,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            resumeEpisode?.let { ep ->
-                                val hasProgress = ep.watchProgress > 5000L
-                                TvButton(
-                                    onClick = { onResumeClick(ep) },
-                                    colors = ButtonDefaults.colors(
-                                        containerColor = AppColors.Brand,
-                                        contentColor = Color.White
-                                    )
-                                ) {
-                                    Text(
-                                        text = if (hasProgress) {
-                                            stringResource(
-                                                R.string.series_detail_resume,
-                                                ep.seasonNumber,
-                                                ep.episodeNumber,
-                                                formatPositionMs(ep.watchProgress)
-                                            )
-                                        } else {
-                                            stringResource(
-                                                R.string.series_detail_play_episode,
-                                                ep.seasonNumber,
-                                                ep.episodeNumber
-                                            )
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(24.dp),
-                        verticalAlignment = Alignment.Bottom
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .width(posterWidth)
-                                .aspectRatio(2f / 3f)
-                                .clip(RoundedCornerShape(24.dp))
-                                .background(AppColors.SurfaceElevated)
-                        ) {
-                            AsyncImage(
-                                model = rememberCrossfadeImageModel(series.posterUrl ?: series.backdropUrl),
-                                contentDescription = series.name,
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
-                        }
-
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(18.dp)
-                        ) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                StatusPill(label = stringResource(R.string.nav_series), containerColor = AppColors.BrandMuted)
-                                series.rating.takeIf { it > 0f }?.let {
-                                    StatusPill(
-                                        label = formatVodRatingLabel(it),
-                                        containerColor = AppColors.Warning,
-                                        contentColor = Color.Black
-                                    )
-                                }
-                                if (unwatchedEpisodeCount > 0) {
-                                    StatusPill(
-                                        label = stringResource(R.string.series_unwatched_badge, unwatchedEpisodeCount),
-                                        containerColor = AppColors.SurfaceEmphasis
-                                    )
-                                }
-                            }
-                            Text(
-                                text = series.name,
-                                style = MaterialTheme.typography.displayMedium,
-                                color = AppColors.TextPrimary,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            ContentMetadataStrip(
-                                values = listOf(
-                                    series.releaseDate.orEmpty(),
-                                    series.genre.orEmpty(),
-                                    selectedSeason?.name.orEmpty()
-                                )
-                            )
-                            ExternalRatingsStrip(
-                                ratings = externalRatings,
-                                isLoading = isLoadingExternalRatings
-                            )
-                            Text(
-                                text = series.plot ?: stringResource(R.string.series_plot_fallback),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = AppColors.TextSecondary,
-                                maxLines = 5,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            resumeEpisode?.let { ep ->
-                                val hasProgress = ep.watchProgress > 5000L
-                                TvButton(
-                                    onClick = { onResumeClick(ep) },
-                                    colors = ButtonDefaults.colors(
-                                        containerColor = AppColors.Brand,
-                                        contentColor = Color.White
-                                    )
-                                ) {
-                                    Text(
-                                        text = if (hasProgress) {
-                                            stringResource(
-                                                R.string.series_detail_resume,
-                                                ep.seasonNumber,
-                                                ep.episodeNumber,
-                                                formatPositionMs(ep.watchProgress)
-                                            )
-                                        } else {
-                                            stringResource(
-                                                R.string.series_detail_play_episode,
-                                                ep.seasonNumber,
-                                                ep.episodeNumber
-                                            )
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (series.seasons.isNotEmpty()) {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(
-                            text = stringResource(R.string.series_seasons),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = AppColors.TextPrimary
-                        )
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            contentPadding = PaddingValues(vertical = 2.dp)
-                        ) {
-                            items(series.seasons, key = { it.seasonNumber }) { season ->
-                                SeasonChip(
-                                    season = season,
-                                    isSelected = season == selectedSeason,
-                                    onClick = { onSeasonSelected(season) }
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            selectedSeason?.let { season ->
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            text = stringResource(R.string.series_episodes, season.episodes.size),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = AppColors.TextPrimary
-                        )
-                        Text(
+                    items(series.seasons, key = { it.seasonNumber }) { season ->
+                        BeoutChip(
                             text = season.name,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = AppColors.TextTertiary
+                            selected = season == selectedSeason,
+                            onClick = { onSeasonSelected(season) }
                         )
                     }
                 }
-                items(visibleEpisodes, key = { it.id }) { episode ->
-                    EpisodeItem(episode = episode, onClick = { onEpisodeClick(episode) })
-                }
-                if (visibleEpisodes.size < season.episodes.size) {
-                    item {
-                        TvButton(
-                            onClick = {
-                                visibleEpisodeLimit = (visibleEpisodeLimit + EPISODE_DETAIL_PAGE_SIZE)
-                                    .coerceAtMost(season.episodes.size)
-                            }
-                        ) {
-                            Text(
-                                text = stringResource(
-                                    R.string.library_load_more,
-                                    visibleEpisodes.size,
-                                    season.episodes.size
-                                )
+            }
+        }
+
+        selectedSeason?.let { season ->
+            item(key = "episodes_title") {
+                BeoutSectionTitle(stringResource(R.string.series_episodes, season.episodes.size))
+            }
+            item(key = "episodes_" + season.seasonNumber) {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(18.dp),
+                    contentPadding = PaddingValues(vertical = 10.dp)
+                ) {
+                    items(visibleEpisodes, key = { it.id }) { episode ->
+                        BeoutEpisodeCard(
+                            episode = episode,
+                            fallbackImage = series.backdropUrl ?: series.posterUrl,
+                            onClick = { onEpisodeClick(episode) }
+                        )
+                    }
+                    if (visibleEpisodes.size < season.episodes.size) {
+                        item(key = "more") {
+                            BeoutPill(
+                                text = stringResource(R.string.library_load_more, visibleEpisodes.size, season.episodes.size),
+                                main = false,
+                                onClick = {
+                                    visibleEpisodeLimit = (visibleEpisodeLimit + EPISODE_DETAIL_PAGE_SIZE)
+                                        .coerceAtMost(season.episodes.size)
+                                }
                             )
                         }
                     }
