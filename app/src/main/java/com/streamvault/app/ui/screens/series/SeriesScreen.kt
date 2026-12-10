@@ -503,7 +503,7 @@ private fun SeriesVodContent(
             item(key = "hero") {
             if (heroSeries != null) {
                 VodHeroStrip(
-                        title = heroSeries.name,
+                        title = com.streamvault.app.tmdb.TitleText.display(heroSeries.name),
                         subtitle = heroSeries.plot?.takeIf { it.isNotBlank() }
                             ?: heroSeries.genre
                             ?: stringResource(R.string.series_library_lens_subtitle),

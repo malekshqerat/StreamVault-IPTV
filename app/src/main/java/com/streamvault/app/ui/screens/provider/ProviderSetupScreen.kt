@@ -755,12 +755,8 @@ private fun AdvancedProviderOptionsSection(
     onStalkerDeviceLocaleChange: (String) -> Unit
 ) {
     var showAdvancedOptions by rememberSaveable(sourceType) { mutableStateOf(false) }
-    val defaultEpgSyncMode = when (sourceType) {
-        SourceType.STALKER -> ProviderEpgSyncMode.BACKGROUND
-        SourceType.XTREAM,
-        SourceType.M3U_URL,
-        SourceType.M3U_FILE -> ProviderEpgSyncMode.UPFRONT
-    }
+    // same default as ProviderSetupViewModel.defaultEpgSyncModeFor: the guide loads in the background for every type
+    val defaultEpgSyncMode = ProviderEpgSyncMode.BACKGROUND
 
     LaunchedEffect(uiState.isEditing, uiState.epgSyncMode, uiState.xtreamLiveSyncMode, sourceType) {
         val hasNonDefaultSelection = ((sourceType == SourceType.XTREAM || sourceType == SourceType.STALKER) && uiState.epgSyncMode != defaultEpgSyncMode) ||

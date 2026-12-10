@@ -1,0 +1,50 @@
+package com.streamvault.app.tmdb
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TitleTextTest {
+    @Test
+    fun display_removesProviderTags() {
+        assertEquals("I'm Game (2026)", TitleText.display("IR - I'm Game (2026)"))
+        assertEquals("Zanox (2022)", TitleText.display("GR - Zanox (2022)"))
+        assertEquals("The Movie", TitleText.display("|AR| The Movie"))
+        assertEquals("Show", TitleText.display("EN: Show"))
+        assertEquals("Film", TitleText.display("[4K] Film"))
+    }
+
+    @Test
+    fun display_keepsNormalTitles() {
+        assertEquals("Spider-Man: No Way Home", TitleText.display("Spider-Man: No Way Home"))
+        assertEquals("Up", TitleText.display("Up"))
+        assertEquals("1917", TitleText.display("1917"))
+        assertEquals("Mission: Impossible", TitleText.display("Mission: Impossible"))
+        assertEquals("Thor: Ragnarok", TitleText.display("Thor: Ragnarok"))
+        assertEquals("CSI: Miami", TitleText.display("CSI: Miami"))
+        assertEquals("Mad Max: Fury Road", TitleText.display("Mad Max: Fury Road"))
+    }
+
+    @Test
+    fun display_neverEmpty() {
+        assertEquals("AR -", TitleText.display("AR -"))
+    }
+
+    @Test
+    fun yearAndSearchTitle() {
+        assertEquals(2026, TitleText.yearOf("IR - I'm Game (2026)"))
+        assertEquals(2019, TitleText.yearOf("6 Underground 2019"))
+        assertNull(TitleText.yearOf("Up"))
+        assertEquals("I'm Game", TitleText.searchTitle("IR - I'm Game (2026)"))
+    }
+
+    @Test
+    fun same_comparesKeyAndYear() {
+        assertTrue(TitleText.same("EN - Fast & Furious (2001)", 2001, "Fast and Furious", 2001))
+        assertTrue(TitleText.same("Dune", null, "Dune", 2021))
+        assertFalse(TitleText.same("Dune (1984)", 1984, "Dune", 2021))
+        assertFalse(TitleText.same("Dune", 2021, "Dune: Part Two", 2024))
+    }
+}

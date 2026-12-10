@@ -1428,13 +1428,16 @@
     <string name="settings_contact_whatsapp">واتساب</string>
     <string name="settings_contact_website">الموقع</string>
     <string name="settings_contact_telegram">تيليغرام</string>
-    <string name="nav_sports">رياضة</string>
-    <string name="sports_yesterday">أمس</string>
-    <string name="sports_today">اليوم</string>
-    <string name="sports_tomorrow">غداً</string>
-    <string name="sports_refresh">تحديث</string>
-    <string name="sports_loading">جارٍ تحميل المباريات…</string>
-    <string name="sports_failed">تعذّر تحميل المباريات. تحقق من الاتصال بالإنترنت واضغط تحديث.</string>
-    <string name="sports_empty">لا توجد مباريات في هذه الدوريات في هذا اليوم.</string>
-    <string name="sports_upcoming">لم تبدأ</string>
+    <string name="settings_tmdb_title">TMDB</string>
+    <string name="settings_tmdb_subtitle">البوسترات والقصص والممثلون والإعلانات وقوائم أفضل 10 تأتي من TMDB. أدخل مفتاح TMDB API الخاص بك (مفتاح v3 أو رمز v4) من موقع themoviedb.org.</string>
+    <string name="settings_tmdb_key">مفتاح TMDB API</string>
+    <string name="settings_tmdb_key_none">غير مُدخل</string>
+    <string name="settings_tmdb_key_hint">الصق المفتاح من themoviedb.org > Settings > API. اتركه فارغاً واحفظ لحذفه.</string>
+    <string name="settings_tmdb_status">حالة المفتاح</string>
+    <string name="settings_tmdb_checking">جارٍ التحقق…</string>
+    <string name="settings_tmdb_key_ok">المفتاح يعمل وتم حفظه.</string>
+    <string name="settings_tmdb_key_bad">لم يقبل TMDB هذا المفتاح، ولم يُحفظ.</string>
+    <string name="settings_tmdb_key_removed">تم حذف المفتاح.</string>
+    <string name="settings_tmdb_region">بلد قائمة أفضل 10</string>
+    <string name="settings_tmdb_region_auto">تلقائي</string>
 </resources>

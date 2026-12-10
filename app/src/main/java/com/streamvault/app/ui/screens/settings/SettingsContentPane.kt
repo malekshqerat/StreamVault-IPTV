@@ -145,6 +145,9 @@ internal fun SettingsContentPane(
                 viewModel = viewModel
             )
         } else if (dialogState.selectedCategory == 7) {
+            // beOUT Streams: TMDB key and country
+            settingsTmdbSection()
+        } else if (dialogState.selectedCategory == 8) {
             settingsAboutSection(
                 uiState = uiState,
                 context = context,

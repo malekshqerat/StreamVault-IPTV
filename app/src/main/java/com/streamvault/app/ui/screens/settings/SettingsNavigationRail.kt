@@ -66,6 +66,11 @@ internal fun SettingsNavigationRail(
             accent = Color(0xFF66BB6A)
         ),
         SettingsNavEntry(
+            label = stringResource(R.string.settings_tmdb_title),
+            icon = "T",
+            accent = Color(0xFFAA75FF)
+        ),
+        SettingsNavEntry(
             label = stringResource(R.string.settings_about),
             icon = "i",
             accent = Color(0xFF78909C)

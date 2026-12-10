@@ -1428,13 +1428,16 @@
     <string name="settings_contact_whatsapp">WhatsApp</string>
     <string name="settings_contact_website">Website</string>
     <string name="settings_contact_telegram">Telegram</string>
-    <string name="nav_sports">Sports</string>
-    <string name="sports_yesterday">Yesterday</string>
-    <string name="sports_today">Today</string>
-    <string name="sports_tomorrow">Tomorrow</string>
-    <string name="sports_refresh">Refresh</string>
-    <string name="sports_loading">Loading matches…</string>
-    <string name="sports_failed">Matches could not be loaded. Check the internet connection and press Refresh.</string>
-    <string name="sports_empty">No matches in these leagues on this day.</string>
-    <string name="sports_upcoming">Upcoming</string>
+    <string name="settings_tmdb_title">TMDB</string>
+    <string name="settings_tmdb_subtitle">Posters, stories, cast, trailers and the Top 10 lists come from TMDB. Enter your own TMDB API key (v3 key or v4 read token) from themoviedb.org.</string>
+    <string name="settings_tmdb_key">TMDB API key</string>
+    <string name="settings_tmdb_key_none">Not set</string>
+    <string name="settings_tmdb_key_hint">Paste the key from themoviedb.org > Settings > API. Leave empty and save to remove it.</string>
+    <string name="settings_tmdb_status">Key status</string>
+    <string name="settings_tmdb_checking">Checking…</string>
+    <string name="settings_tmdb_key_ok">The key works and was saved.</string>
+    <string name="settings_tmdb_key_bad">TMDB did not accept this key. It was not saved.</string>
+    <string name="settings_tmdb_key_removed">The key was removed.</string>
+    <string name="settings_tmdb_region">Country for Top 10</string>
+    <string name="settings_tmdb_region_auto">Automatic</string>
 </resources>

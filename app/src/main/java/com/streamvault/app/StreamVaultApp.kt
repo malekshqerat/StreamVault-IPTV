@@ -46,6 +46,7 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         CrashReportStore.install(this)
+        com.streamvault.app.tmdb.TmdbSettings.init(this)
         runtimeDiagnosticsManager.start()
         applicationScope.launch {
             // Clean up any timeshift temp directories left behind by crashes, OOM kills, or
