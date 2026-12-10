@@ -58,6 +58,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.border
+import androidx.compose.foundation.Image
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Icon
@@ -100,13 +103,12 @@ fun AppScreenScaffold(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .background(AppColors.Canvas)
             .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        AppColors.Canvas,
-                        AppColors.CanvasElevated,
-                        AppColors.Surface
-                    )
+                Brush.radialGradient(
+                    colors = listOf(AppColors.VioletDeep.copy(alpha = 0.55f), Color.Transparent),
+                    center = androidx.compose.ui.geometry.Offset(0f, 0f),
+                    radius = 1400f
                 )
             )
     ) {
@@ -248,37 +250,50 @@ private fun TopNavigationBar(
 
     val focusRequesters = remember { mutableMapOf<String, FocusRequester>() }
     
-    Surface(
-        modifier = modifier.focusProperties {
-            onEnter = {
-                val activeItem = findActiveDestinationItem(items, currentRoute)
-                focusRequesters[activeItem?.route] ?: FocusRequester.Default
+    // beOUT Streams: glass top bar like the web player /connect (logo, then the sections)
+    Box(
+        modifier = modifier
+            .focusProperties {
+                onEnter = {
+                    val activeItem = findActiveDestinationItem(items, currentRoute)
+                    focusRequesters[activeItem?.route] ?: FocusRequester.Default
+                }
             }
-        },
-        shape = RoundedCornerShape(18.dp),
-        colors = SurfaceDefaults.colors(containerColor = AppColors.Surface.copy(alpha = 0.9f))
+            .clip(RoundedCornerShape(22.dp))
+            .background(AppColors.Glass)
+            .border(1.dp, AppColors.GlassLine, RoundedCornerShape(22.dp))
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
-                .padding(horizontal = 10.dp),
+                .height(68.dp)
+                .padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.titleSmall,
-                color = AppColors.TextPrimary,
-                modifier = Modifier.wrapContentWidth(Alignment.Start)
-            )
-            Spacer(modifier = Modifier.width(32.dp)) // Increased spacing to prevent overlap
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.beout_mark),
+                    contentDescription = null,
+                    modifier = Modifier.size(38.dp)
+                )
+                Image(
+                    painter = painterResource(R.drawable.beout_wordmark),
+                    contentDescription = stringResource(R.string.app_name),
+                    modifier = Modifier.height(22.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(24.dp))
             Row(
                 modifier = Modifier
                     .weight(1f)
                     .horizontalScroll(scrollState)
-                    .padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    .padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 items.forEach { item ->
                     val requester = focusRequesters.getOrPut(item.route) { FocusRequester() }
@@ -341,33 +356,43 @@ private fun TopNavigationButton(
                 }
                 isFocused = it.isFocused
             },
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
+        // Focus: a white pill with dark text (easy to see from the sofa); the open section: violet text with a bar under it
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(999.dp)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (selected) AppColors.BrandMuted else Color.Transparent,
-            focusedContainerColor = AppColors.SurfaceEmphasis
+            focusedContainerColor = AppColors.Focus
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
-                border = BorderStroke(FocusSpec.BorderWidth, AppColors.Focus),
-                shape = RoundedCornerShape(14.dp)
+                border = BorderStroke(2.dp, AppColors.Brand),
+                shape = RoundedCornerShape(999.dp)
             )
         )
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val tint = when {
+                isFocused -> AppColors.Canvas
+                selected -> AppColors.BrandStrong
+                else -> AppColors.TextSecondary
+            }
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = if (selected) AppColors.Brand else AppColors.TextSecondary,
-                modifier = Modifier.size(14.dp)
+                tint = tint,
+                modifier = Modifier.size(20.dp)
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (selected) AppColors.TextPrimary else AppColors.TextSecondary
+                style = MaterialTheme.typography.titleSmall,
+                color = when {
+                    isFocused -> AppColors.Canvas
+                    selected -> AppColors.TextPrimary
+                    else -> AppColors.TextSecondary
+                }
             )
         }
     }

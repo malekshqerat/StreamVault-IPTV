@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,7 +32,6 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.app.R
-import com.streamvault.app.ui.components.shell.StatusPill
 import com.streamvault.app.ui.design.AppColors
 import com.streamvault.domain.repository.ProviderRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -95,15 +95,23 @@ fun WelcomeScreen(
                 .align(Alignment.Center)
                 .padding(32.dp),
             shape = RoundedCornerShape(28.dp),
-            colors = SurfaceDefaults.colors(containerColor = AppColors.Surface.copy(alpha = 0.9f))
+            colors = SurfaceDefaults.colors(containerColor = Color.Transparent)
         ) {
             Column(
                 modifier = Modifier.padding(horizontal = 36.dp, vertical = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                StatusPill(
-                    label = stringResource(R.string.app_name),
-                    containerColor = AppColors.BrandMuted
+                // beOUT Streams: start picture with the logo (emblem and wordmark, no box behind it)
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(R.drawable.beout_mark),
+                    contentDescription = null,
+                    modifier = Modifier.size(140.dp)
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(R.drawable.beout_wordmark),
+                    contentDescription = stringResource(R.string.app_name),
+                    modifier = Modifier.height(44.dp)
                 )
                 Spacer(modifier = Modifier.height(18.dp))
                 CircularProgressIndicator(color = AppColors.Brand)
