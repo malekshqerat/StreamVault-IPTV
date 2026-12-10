@@ -63,6 +63,11 @@ import com.streamvault.domain.model.Movie
 import com.streamvault.app.ui.interaction.TvClickableSurface
 import com.streamvault.app.ui.interaction.TvButton
 import com.streamvault.app.ui.interaction.TvIconButton
+import com.streamvault.app.ui.components.MovieCard
+import com.streamvault.app.ui.screens.beout.BeoutDetailFrame
+import com.streamvault.app.ui.screens.beout.BeoutDetailHero
+import com.streamvault.app.ui.screens.beout.BeoutPill
+import com.streamvault.app.ui.screens.beout.BeoutSectionTitle
 
 @Composable
 fun MovieDetailScreen(
@@ -130,8 +135,8 @@ private fun MovieDetailContent(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val isTelevisionDevice = rememberIsTelevisionDevice()
     val playButtonFocusRequester = remember { FocusRequester() }
+    val myList = stringResource(R.string.beout_row_my_list)
 
     LaunchedEffect(movie.id) {
         playButtonFocusRequester.requestFocusSafely(
@@ -140,292 +145,64 @@ private fun MovieDetailContent(
         )
     }
 
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(AppColors.Canvas)
-    ) {
-        val compactLayout = !isTelevisionDevice && maxWidth < 900.dp
-        val heroHeight = when {
-            maxWidth < 700.dp -> 240.dp
-            !isTelevisionDevice && maxWidth < 900.dp -> 300.dp
-            else -> 440.dp
-        }
-        val contentPadding = if (compactLayout) {
-            PaddingValues(horizontal = 16.dp, vertical = 20.dp)
-        } else {
-            PaddingValues(horizontal = 56.dp, vertical = 36.dp)
-        }
-        val posterWidth = if (compactLayout) 148.dp else 240.dp
-
-        AsyncImage(
-            model = rememberCrossfadeImageModel(movie.backdropUrl ?: movie.posterUrl),
-            contentDescription = movie.name,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(heroHeight)
-                .align(Alignment.TopCenter),
-            contentScale = ContentScale.Crop
-        )
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(heroHeight)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, AppColors.HeroTop, AppColors.HeroBottom)
-                    )
+    // beOUT Cinema: one details page for every title, on the full-screen picture
+    BeoutDetailFrame(backdropUrl = movie.backdropUrl ?: movie.posterUrl) {
+        item(key = "hero") {
+            BeoutDetailHero(
+                label = stringResource(R.string.badge_movie),
+                title = movie.name,
+                rating = movie.rating,
+                meta = listOf(movie.year.orEmpty(), movie.duration.orEmpty(), movie.genre.orEmpty()),
+                overview = movie.plot?.ifBlank { null } ?: stringResource(R.string.movie_plot_fallback),
+                extra = {
+                    ExternalRatingsStrip(ratings = externalRatings, isLoading = isLoadingExternalRatings)
+                }
+            ) {
+                BeoutPill(
+                    text = "▶  " + if (hasResume) {
+                        stringResource(R.string.movie_detail_resume_from, formatPositionMs(resumePositionMs))
+                    } else {
+                        stringResource(R.string.movie_detail_play)
+                    },
+                    main = true,
+                    modifier = Modifier.focusRequester(playButtonFocusRequester),
+                    onClick = onPlay
                 )
-        )
-
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = contentPadding,
-            verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            item {
-                TvButton(
-                    onClick = onBack,
-                    colors = ButtonDefaults.colors(
-                        containerColor = AppColors.Surface.copy(alpha = 0.72f),
-                        contentColor = AppColors.TextPrimary
-                    ),
-                    border = ButtonDefaults.border(
-                        border = Border(border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Outline))
-                    )
-                ) {
-                    Text(stringResource(R.string.movie_detail_back))
-                }
-            }
-
-            item {
-                if (compactLayout) {
-                    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                        MoviePoster(movie = movie, posterWidth = posterWidth)
-                        MovieDetailHeroText(
-                            movie = movie,
-                            hasResume = hasResume,
-                            resumePositionMs = resumePositionMs,
-                            externalRatings = externalRatings,
-                            isLoadingExternalRatings = isLoadingExternalRatings,
-                            onPlay = onPlay,
-                            onToggleFavorite = onToggleFavorite,
-                            playButtonFocusRequester = playButtonFocusRequester,
-                            onPlayTrailer = {
-                                resolveTrailerUrl(movie.youtubeTrailer)?.let { trailerUrl ->
-                                    runCatching {
-                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(trailerUrl)))
-                                    }
-                                }
-                            }
-                        )
-                    }
-                } else {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(28.dp),
-                        verticalAlignment = Alignment.Bottom
-                    ) {
-                        MoviePoster(movie = movie, posterWidth = posterWidth)
-                        MovieDetailHeroText(
-                            movie = movie,
-                            hasResume = hasResume,
-                            resumePositionMs = resumePositionMs,
-                            externalRatings = externalRatings,
-                            isLoadingExternalRatings = isLoadingExternalRatings,
-                            onPlay = onPlay,
-                            onToggleFavorite = onToggleFavorite,
-                            playButtonFocusRequester = playButtonFocusRequester,
-                            onPlayTrailer = {
-                                resolveTrailerUrl(movie.youtubeTrailer)?.let { trailerUrl ->
-                                    runCatching {
-                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(trailerUrl)))
-                                    }
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
-            }
-
-            if (relatedContent.isNotEmpty()) {
-                item {
-                    Text(
-                        text = stringResource(R.string.movie_detail_related),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = AppColors.TextPrimary
-                    )
-                }
-                item {
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(relatedContent, key = { it.id }) { related ->
-                            TvClickableSurface(
-                                onClick = { onRelatedClick(related) },
-                                modifier = Modifier.width(120.dp)
-                            ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .aspectRatio(2f / 3f)
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(AppColors.SurfaceElevated)
-                                    ) {
-                                        AsyncImage(
-                                            model = rememberCrossfadeImageModel(related.posterUrl ?: related.backdropUrl),
-                                            contentDescription = related.name,
-                                            modifier = Modifier.fillMaxSize(),
-                                            contentScale = ContentScale.Crop
-                                        )
-                                    }
-                                    Text(
-                                        text = related.name,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = AppColors.TextPrimary,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
+                if (!movie.youtubeTrailer.isNullOrBlank()) {
+                    BeoutPill(text = stringResource(R.string.movie_detail_trailer), main = false) {
+                        resolveTrailerUrl(movie.youtubeTrailer)?.let { trailerUrl ->
+                            runCatching {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(trailerUrl)))
                             }
                         }
                     }
                 }
+                BeoutPill(
+                    text = (if (movie.isFavorite) "✓  " else "+  ") + myList,
+                    main = false,
+                    onClick = onToggleFavorite
+                )
             }
         }
-    }
-}
-
-@Composable
-private fun MoviePoster(
-    movie: Movie,
-    posterWidth: androidx.compose.ui.unit.Dp
-) {
-    Box(
-        modifier = Modifier
-            .width(posterWidth)
-            .aspectRatio(2f / 3f)
-            .clip(RoundedCornerShape(24.dp))
-            .background(AppColors.SurfaceElevated)
-    ) {
-        AsyncImage(
-            model = rememberCrossfadeImageModel(movie.posterUrl ?: movie.backdropUrl),
-            contentDescription = movie.name,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-    }
-}
-
-@Composable
-private fun MovieDetailHeroText(
-    movie: Movie,
-    hasResume: Boolean,
-    resumePositionMs: Long,
-    externalRatings: ExternalRatings,
-    isLoadingExternalRatings: Boolean,
-    onPlay: () -> Unit,
-    onToggleFavorite: () -> Unit,
-    playButtonFocusRequester: FocusRequester,
-    onPlayTrailer: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val hasTrailer = !movie.youtubeTrailer.isNullOrBlank()
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(18.dp)
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatusPill(label = stringResource(R.string.nav_movies), containerColor = AppColors.BrandMuted)
-            movie.rating.takeIf { it > 0f }?.let {
-                StatusPill(
-                    label = formatVodRatingLabel(it),
-                    containerColor = AppColors.Warning,
-                    contentColor = Color.Black
-                )
-            }
-            movie.year?.takeIf { it.isNotBlank() }?.let {
-                StatusPill(label = it, containerColor = AppColors.SurfaceEmphasis)
-            }
-        }
-
-        Text(
-            text = movie.name,
-            style = MaterialTheme.typography.displayMedium,
-            color = AppColors.TextPrimary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-
-        ContentMetadataStrip(
-            values = listOf(
-                movie.releaseDate.orEmpty(),
-                movie.duration.orEmpty(),
-                movie.genre.orEmpty()
-            )
-        )
-
-        ExternalRatingsStrip(
-            ratings = externalRatings,
-            isLoading = isLoadingExternalRatings
-        )
-
-        MovieFactGrid(movie = movie)
-
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            TvButton(
-                onClick = onPlay,
-                modifier = Modifier.focusRequester(playButtonFocusRequester),
-                colors = ButtonDefaults.colors(
-                    containerColor = AppColors.Brand,
-                    contentColor = Color.White
-                )
-            ) {
-                Text(
-                    text = if (hasResume) {
-                        stringResource(R.string.movie_detail_resume_from, formatPositionMs(resumePositionMs))
-                    } else {
-                        stringResource(R.string.movie_detail_play)
-                    }
-                )
-            }
-            if (hasTrailer) {
-                TvButton(
-                    onClick = onPlayTrailer,
-                    colors = ButtonDefaults.colors(
-                        containerColor = AppColors.SurfaceEmphasis,
-                        contentColor = AppColors.TextPrimary
-                    )
+        item(key = "facts") { MovieFactGrid(movie = movie) }
+        if (relatedContent.isNotEmpty()) {
+            item(key = "related_title") { BeoutSectionTitle(stringResource(R.string.movie_detail_related)) }
+            item(key = "related") {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(vertical = 8.dp)
                 ) {
-                    Text(stringResource(R.string.movie_detail_trailer))
+                    items(relatedContent, key = { it.id }) { related ->
+                        MovieCard(
+                            movie = related,
+                            onClick = { onRelatedClick(related) },
+                            width = 140.dp,
+                            height = 210.dp
+                        )
+                    }
                 }
             }
-            TvIconButton(
-                onClick = onToggleFavorite,
-                colors = ButtonDefaults.colors(
-                    containerColor = if (movie.isFavorite) AppColors.Brand else AppColors.SurfaceEmphasis,
-                    contentColor = if (movie.isFavorite) Color.White else AppColors.TextSecondary
-                )
-            ) {
-                Icon(
-                    imageVector = if (movie.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                    contentDescription = stringResource(
-                        if (movie.isFavorite) R.string.favorites_remove else R.string.favorites_add
-                    )
-                )
-            }
         }
-
-        Text(
-            text = movie.plot?.ifBlank { stringResource(R.string.movie_plot_fallback) }
-                ?: stringResource(R.string.movie_plot_fallback),
-            style = MaterialTheme.typography.bodyLarge,
-            color = AppColors.TextSecondary,
-            maxLines = 6,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }
 
@@ -445,8 +222,6 @@ private fun MovieFactGrid(movie: Movie) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         MovieFactRow(label = stringResource(R.string.movie_detail_director), value = movie.director)
         MovieFactRow(label = stringResource(R.string.movie_detail_release_date), value = movie.releaseDate)
-        MovieFactRow(label = stringResource(R.string.movie_detail_duration), value = movie.duration)
-        MovieFactRow(label = stringResource(R.string.movie_detail_genre), value = movie.genre)
         MovieFactRow(label = stringResource(R.string.movie_detail_cast), value = movie.cast)
     }
 }
@@ -456,13 +231,13 @@ private fun MovieFactRow(
     label: String,
     value: String?
 ) {
-    val resolvedValue = value?.takeIf { it.isNotBlank() } ?: stringResource(R.string.movie_detail_unknown)
+    val resolvedValue = value?.takeIf { it.isNotBlank() } ?: return
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(
             text = label,
-            style = MaterialTheme.typography.titleMedium,
-            color = AppColors.TextPrimary,
-            modifier = Modifier.width(180.dp)
+            style = MaterialTheme.typography.titleSmall,
+            color = AppColors.TextTertiary,
+            modifier = Modifier.width(150.dp)
         )
         Text(
             text = resolvedValue,

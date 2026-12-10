@@ -130,55 +130,47 @@ fun BeoutTmdbDetailScreen(
             state.loading -> CenterNote(stringResource(R.string.beout_loading))
             d == null -> CenterNote(stringResource(R.string.beout_tmdb_failed))
             else -> Box(Modifier.fillMaxSize()) {
-                AsyncImage(
-                    model = d.title.backdrop ?: d.title.poster,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().height(520.dp)
-                )
-                Box(
-                    Modifier.fillMaxWidth().height(520.dp).background(
-                        Brush.verticalGradient(0f to AppColors.Canvas.copy(alpha = 0.35f), 0.7f to AppColors.Canvas.copy(alpha = 0.85f), 1f to AppColors.Canvas)
-                    )
-                )
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
+                // beOUT Cinema: the title's picture fills the whole screen behind the page
+                val ambient = com.streamvault.app.ui.components.shell.LocalAmbientBackdrop.current
+                LaunchedEffect(d.title.id) { ambient?.show(d.title.backdrop ?: d.title.poster, "detail") }
+                LaunchedEffect(state.movie, state.series) {
+                    if (state.movie != null || state.series != null) runCatching { firstFocus.requestFocus() }
+                }
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                     item(key = "head") {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(0.62f).padding(start = 40.dp, end = 40.dp, top = 90.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Text(d.title.title, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, color = AppColors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            val meta = listOfNotNull(
+                        BeoutDetailHero(
+                            label = stringResource(if (type == "tv") R.string.badge_series else R.string.badge_movie),
+                            title = d.title.title,
+                            rating = d.title.vote.toFloat(),
+                            meta = listOfNotNull(
                                 d.title.year?.toString(),
-                                d.title.vote.takeIf { it > 0 }?.let { "★ " + ratingText(it) },
                                 d.runtimeMinutes?.let { stringResource(R.string.beout_minutes, it) },
-                                d.seasons?.let { stringResource(R.string.beout_seasons, it) }
-                            ).joinToString("  ·  ")
-                            if (meta.isNotBlank()) Text(meta, style = MaterialTheme.typography.titleMedium, color = AppColors.BrandStrong)
-                            if (d.genres.isNotEmpty()) Text(d.genres.joinToString(" • "), style = MaterialTheme.typography.bodyLarge, color = AppColors.TextSecondary)
-                            if (d.title.overview.isNotBlank()) Text(d.title.overview, style = MaterialTheme.typography.bodyLarge, color = AppColors.TextSecondary, maxLines = 6, overflow = TextOverflow.Ellipsis)
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                val movie = state.movie
-                                val series = state.series
-                                when {
-                                    movie != null -> BeoutActionPill(stringResource(R.string.beout_play), main = true, modifier = Modifier.focusRequester(firstFocus)) { onMovieClick(movie) }
-                                    series != null -> BeoutActionPill(stringResource(R.string.beout_open_series), main = true, modifier = Modifier.focusRequester(firstFocus)) { onSeriesClick(series) }
+                                d.seasons?.let { stringResource(R.string.beout_seasons, it) },
+                                d.genres.take(3).joinToString(" · ").ifBlank { null }
+                            ),
+                            overview = d.title.overview,
+                            modifier = Modifier.padding(start = 28.dp)
+                        ) {
+                            val movie = state.movie
+                            val series = state.series
+                            when {
+                                movie != null -> BeoutPill("▶  " + stringResource(R.string.beout_play), main = true, modifier = Modifier.focusRequester(firstFocus)) { onMovieClick(movie) }
+                                series != null -> BeoutPill("▶  " + stringResource(R.string.beout_open_series), main = true, modifier = Modifier.focusRequester(firstFocus)) { onSeriesClick(series) }
+                            }
+                            d.trailerKey?.let { key ->
+                                BeoutPill(stringResource(R.string.beout_trailer), main = false) {
+                                    val app = Intent(Intent.ACTION_VIEW, Uri.parse("vnd.youtube:$key")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=$key")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    if (runCatching { context.startActivity(app) }.isFailure) runCatching { context.startActivity(web) }
                                 }
-                                d.trailerKey?.let { key ->
-                                    BeoutActionPill(stringResource(R.string.beout_trailer), main = false) {
-                                        val app = Intent(Intent.ACTION_VIEW, Uri.parse("vnd.youtube:$key")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=$key")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        if (runCatching { context.startActivity(app) }.isFailure) runCatching { context.startActivity(web) }
-                                    }
-                                }
-                                if (movie == null && series == null) {
-                                    Text(
-                                        text = stringResource(R.string.beout_not_in_subscription),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = AppColors.TextPrimary,
-                                        modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(AppColors.Live.copy(alpha = 0.25f)).padding(horizontal = 18.dp, vertical = 10.dp)
-                                    )
-                                }
+                            }
+                            if (movie == null && series == null) {
+                                Text(
+                                    text = stringResource(R.string.beout_not_in_subscription),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = AppColors.TextPrimary,
+                                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(AppColors.Live.copy(alpha = 0.25f)).padding(horizontal = 18.dp, vertical = 10.dp)
+                                )
                             }
                         }
                     }
