@@ -158,44 +158,50 @@ fun AppScreenScaffold(
                 }
             }
         } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        horizontal = 14.dp,
-                        vertical = 10.dp
-                    )
-            ) {
-                if (topBarVisible) {
-                    TopNavigationBar(
-                        currentRoute = currentRoute,
-                        onNavigate = onNavigate,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                }
-                if (showScreenHeader) {
-                    AppScreenHeader(
-                        title = title,
-                        subtitle = subtitle,
-                        modifier = Modifier.fillMaxWidth(),
-                        compact = true
-                    )
-                    if (header != null) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        header()
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                } else if (header != null) {
-                    header()
-                }
+            // beOUT Cinema: the live backdrop behind everything, the side rail over the content
+            val backdrop = remember { AmbientBackdrop() }
+            AmbientBackdropLayer(state = backdrop)
+            androidx.compose.runtime.CompositionLocalProvider(LocalAmbientBackdrop provides backdrop) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(contentPadding)
+                        .padding(
+                            start = if (topBarVisible) BeoutRailWidth + 8.dp else 14.dp,
+                            end = 14.dp,
+                            top = 10.dp,
+                            bottom = 10.dp
+                        )
                 ) {
-                    content()
+                    if (showScreenHeader) {
+                        AppScreenHeader(
+                            title = title,
+                            subtitle = subtitle,
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                            compact = true
+                        )
+                        if (header != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            header()
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                    } else if (header != null) {
+                        header()
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(contentPadding)
+                    ) {
+                        content()
+                    }
                 }
+            }
+            if (topBarVisible) {
+                BeoutSideRail(
+                    currentRoute = currentRoute,
+                    onNavigate = onNavigate,
+                    modifier = Modifier.align(Alignment.CenterStart)
+                )
             }
         }
     }
@@ -234,156 +240,6 @@ fun AppScreenHeader(
                 color = AppColors.TextSecondary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
-@Composable
-private fun TopNavigationBar(
-    currentRoute: String,
-    onNavigate: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val items = remember { buildDestinationItems() }
-    val scrollState = rememberScrollState()
-
-    val focusRequesters = remember { mutableMapOf<String, FocusRequester>() }
-    
-    // beOUT Streams: glass top bar like the web player /connect (logo, then the sections)
-    Box(
-        modifier = modifier
-            .focusProperties {
-                onEnter = {
-                    val activeItem = findActiveDestinationItem(items, currentRoute)
-                    focusRequesters[activeItem?.route] ?: FocusRequester.Default
-                }
-            }
-            .clip(RoundedCornerShape(22.dp))
-            .background(AppColors.Glass)
-            .border(1.dp, AppColors.GlassLine, RoundedCornerShape(22.dp))
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(68.dp)
-                .padding(horizontal = 18.dp)
-        ) {
-            // the emblem only (no wordmark) at the start, the sections centred in the bar
-            Image(
-                painter = painterResource(R.drawable.beout_mark),
-                contentDescription = stringResource(R.string.app_name),
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .size(40.dp)
-            )
-            Row(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = 64.dp)
-                    .horizontalScroll(scrollState),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                items.forEach { item ->
-                    val requester = focusRequesters.getOrPut(item.route) { FocusRequester() }
-                    TopNavigationButton(
-                        label = stringResource(item.labelRes),
-                        icon = item.icon,
-                        selected = currentRoute.startsWith(item.route),
-                        focusRequester = requester,
-                        onClick = {
-                            if (!currentRoute.startsWith(item.route)) {
-                                onNavigate(item.route)
-                            }
-                        }
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun TopNavigationButton(
-    label: String,
-    icon: ImageVector,
-    selected: Boolean,
-    focusRequester: FocusRequester,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    var isFocused by remember { mutableStateOf(false) }
-    val sounds = rememberTvInteractionSounds()
-    val scale by animateFloatAsState(
-        targetValue = if (isFocused) FocusSpec.FocusedScale else 1f,
-        animationSpec = AppMotion.FocusSpec,
-        label = "topNavScale"
-    )
-
-    Surface(
-        onClick = {
-            sounds.playSelect()
-            onClick()
-        },
-        modifier = modifier
-            .focusRequester(focusRequester)
-            .mouseClickable(
-                focusRequester = focusRequester,
-                onClick = {
-                    sounds.playSelect()
-                    onClick()
-                }
-            )
-            .zIndex(if (isFocused) 1f else 0f) // Keep focused button on top
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .onFocusChanged {
-                if (it.isFocused && !isFocused) {
-                    sounds.playNavigate()
-                }
-                isFocused = it.isFocused
-            },
-        // Focus: a white pill with dark text (easy to see from the sofa); the open section: violet text with a bar under it
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(999.dp)),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) AppColors.BrandMuted else Color.Transparent,
-            focusedContainerColor = AppColors.Focus
-        ),
-        border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(
-                border = BorderStroke(2.dp, AppColors.Brand),
-                shape = RoundedCornerShape(999.dp)
-            )
-        )
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val tint = when {
-                isFocused -> AppColors.Canvas
-                selected -> AppColors.BrandStrong
-                else -> AppColors.TextSecondary
-            }
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = tint,
-                modifier = Modifier.size(20.dp)
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.titleSmall,
-                color = when {
-                    isFocused -> AppColors.Canvas
-                    selected -> AppColors.TextPrimary
-                    else -> AppColors.TextSecondary
-                }
             )
         }
     }

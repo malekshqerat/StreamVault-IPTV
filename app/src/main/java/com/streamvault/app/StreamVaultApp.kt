@@ -121,13 +121,13 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
         return ImageLoader.Builder(context)
             .memoryCache {
                 MemoryCache.Builder()
-                    .maxSizePercent(context, 0.15) // Conservative TV memory cache
+                    .maxSizePercent(context, 0.20) // beOUT: a bit more room so posters are not decoded again
                     .build()
             }
             .diskCache {
                 DiskCache.Builder()
                     .directory(this.cacheDir.resolve("image_cache").toOkioPath())
-                    .maxSizeBytes(1024L * 1024L * 100L) // 100MB disk cache
+                    .maxSizeBytes(1024L * 1024L * 250L) // beOUT: 250MB disk cache, images are not downloaded again
                     .build()
             }
             // Limit concurrent decoding and fetching to 6 for TV hardware constraints

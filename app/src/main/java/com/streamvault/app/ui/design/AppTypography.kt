@@ -20,6 +20,16 @@ val InterFamily = FontFamily(
     Font(R.font.inter_bold, FontWeight.Bold)
 )
 
+/** beOUT Streams: one bundled font for English and Arabic (IBM Plex Sans Arabic also holds the Latin letters). */
+val PlexFamily = FontFamily(
+    Font(R.font.plex_sans_arabic_regular, FontWeight.Normal),
+    Font(R.font.plex_sans_arabic_medium, FontWeight.Medium),
+    Font(R.font.plex_sans_arabic_semibold, FontWeight.SemiBold),
+    Font(R.font.plex_sans_arabic_bold, FontWeight.Bold),
+    Font(R.font.plex_sans_arabic_bold, FontWeight.ExtraBold),
+    Font(R.font.plex_sans_arabic_bold, FontWeight.Black)
+)
+
 private val LocaleSafeSansFamily = FontFamily.SansSerif
 
 @Composable
@@ -39,8 +49,8 @@ fun rememberAppTypography(): Typography {
 }
 
 private fun appTypographyFor(locale: Locale): Typography {
-    val fontFamily = if (locale.language.equals("en", ignoreCase = true)) {
-        InterFamily
+    val fontFamily = if (locale.language.equals("en", ignoreCase = true) || locale.language.equals("ar", ignoreCase = true)) {
+        PlexFamily
     } else {
         LocaleSafeSansFamily
     }

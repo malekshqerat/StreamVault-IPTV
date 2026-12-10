@@ -365,10 +365,12 @@ fun MovieCard(
             append(stringResource(R.string.a11y_favorite))
         }
     }
+    val ambientBackdrop = com.streamvault.app.ui.components.shell.LocalAmbientBackdrop.current
     FocusableCard(
         onClick = onClick,
         onLongClick = onLongClick,
-        modifier = modifier,
+        // beOUT Cinema: the card you stand on paints the screen backdrop
+        modifier = modifier.onFocusChanged { if (it.hasFocus && !isLocked) ambientBackdrop?.show(movie.backdropUrl ?: movie.posterUrl, "card") },
         width = width,
         height = height,
         isReorderMode = isReorderMode,
@@ -475,10 +477,12 @@ fun SeriesCard(
             append(stringResource(R.string.a11y_favorite))
         }
     }
+    val ambientBackdrop = com.streamvault.app.ui.components.shell.LocalAmbientBackdrop.current
     FocusableCard(
         onClick = onClick,
         onLongClick = onLongClick,
-        modifier = modifier,
+        // beOUT Cinema: the card you stand on paints the screen backdrop
+        modifier = modifier.onFocusChanged { if (it.hasFocus && !isLocked) ambientBackdrop?.show(series.backdropUrl ?: series.posterUrl, "card") },
         width = width,
         height = height,
         isReorderMode = isReorderMode,
