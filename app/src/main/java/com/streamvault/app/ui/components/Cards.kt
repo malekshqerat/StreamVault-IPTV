@@ -161,6 +161,13 @@ fun FocusableCard(
             focusedScale = 1f,
             pressedScale = FocusSpec.PressedScale
         ),
+        // beOUT Cinema: violet glow around the card you stand on
+        glow = ClickableSurfaceDefaults.glow(
+            focusedGlow = androidx.tv.material3.Glow(
+                elevationColor = com.streamvault.app.ui.design.AppColors.Brand.copy(alpha = 0.6f),
+                elevation = 16.dp
+            )
+        ),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Surface,
             focusedContainerColor = SurfaceHighlight

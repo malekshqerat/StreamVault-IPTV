@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Brush
@@ -54,21 +55,21 @@ fun ContinueWatchingRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp),
+                .padding(start = 28.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = stringResource(R.string.continue_watching_title),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
                 color = TextPrimary
             )
         }
 
         LazyRow(
             modifier = Modifier.focusRestorer(),
-            contentPadding = PaddingValues(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             items(
                 items = items,
@@ -92,10 +93,13 @@ private fun ContinueWatchingTile(
         0f
     }
 
+    // beOUT Cinema: wide cards with a violet progress bar; the focused one paints the backdrop
+    val ambientBackdrop = com.streamvault.app.ui.components.shell.LocalAmbientBackdrop.current
     FocusableCard(
         onClick = onClick,
-        width = 208.dp,
-        height = 117.dp
+        width = 256.dp,
+        height = 144.dp,
+        modifier = Modifier.onFocusChanged { if (it.hasFocus) ambientBackdrop?.show(history.posterUrl, "card") }
     ) {
         Box(
             modifier = Modifier
@@ -171,8 +175,8 @@ private fun ContinueWatchingTile(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .height(3.dp),
-                color = AccentCyan,
+                    .height(4.dp),
+                color = com.streamvault.app.ui.design.AppColors.Brand,
                 trackColor = Color.Transparent
             )
         }

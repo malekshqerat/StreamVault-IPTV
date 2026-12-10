@@ -27,6 +27,9 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -111,100 +114,79 @@ fun VodHeroStrip(
     imageUrl: String? = null,
     meta: String? = null
 ) {
-    // beOUT Streams: large backdrop hero like the web player (picture on the right, text over a dark fade on the left)
-    TvClickableSurface(
-        onClick = onClick,
-        modifier = modifier
+    // beOUT Cinema: no frame; the featured title sits on the full-screen backdrop of the shell.
+    // The height follows the screen, so the first row always shows under it.
+    val backdrop = LocalAmbientBackdrop.current
+    val screenHeight = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
+    var focused by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(imageUrl) {
+        if (backdrop != null && backdrop.owner != "card") backdrop.show(imageUrl, "hero")
+    }
+    Box(
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .height(360.dp),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(26.dp)),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = AppColors.SurfaceElevated,
-            focusedContainerColor = AppColors.SurfaceElevated
-        ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(
-                border = BorderStroke(1.dp, AppColors.GlassLine),
-                shape = RoundedCornerShape(26.dp)
-            ),
-            focusedBorder = Border(
-                border = BorderStroke(3.dp, AppColors.Brand),
-                shape = RoundedCornerShape(26.dp)
-            )
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
+            .height((screenHeight * 0.56f).coerceAtLeast(240f).dp)
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            if (!imageUrl.isNullOrBlank()) {
-                coil3.compose.AsyncImage(
-                    model = imageUrl,
-                    contentDescription = null,
-                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth(0.56f)
+                .padding(start = 28.dp, end = 12.dp, bottom = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = title,
+                fontSize = 40.sp,
+                lineHeight = 44.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (!meta.isNullOrBlank()) {
+                Text(
+                    text = meta,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = AppColors.BrandStrong,
+                    maxLines = 1
                 )
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        androidx.compose.ui.graphics.Brush.horizontalGradient(
-                            0f to AppColors.Canvas,
-                            0.45f to AppColors.Canvas.copy(alpha = 0.82f),
-                            1f to Color.Transparent
-                        )
-                    )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyLarge,
+                color = AppColors.TextSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        androidx.compose.ui.graphics.Brush.verticalGradient(
-                            0.55f to Color.Transparent,
-                            1f to AppColors.Canvas.copy(alpha = 0.9f)
-                        )
-                    )
-            )
-            Column(
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .fillMaxWidth(0.55f)
-                    .padding(horizontal = 36.dp, vertical = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+            val shape = RoundedCornerShape(999.dp)
+            TvClickableSurface(
+                onClick = onClick,
+                modifier = modifier
+                    .padding(top = 4.dp)
+                    .onFocusChanged {
+                        focused = it.isFocused
+                        if (it.isFocused) backdrop?.show(imageUrl, "hero")
+                    },
+                shape = ClickableSurfaceDefaults.shape(shape),
+                colors = ClickableSurfaceDefaults.colors(
+                    containerColor = AppColors.Glass,
+                    focusedContainerColor = AppColors.Focus
+                ),
+                border = ClickableSurfaceDefaults.border(
+                    border = Border(BorderStroke(1.dp, AppColors.GlassLine), shape = shape),
+                    focusedBorder = Border(BorderStroke(3.dp, AppColors.Brand), shape = shape)
+                ),
+                glow = ClickableSurfaceDefaults.glow(focusedGlow = androidx.tv.material3.Glow(elevationColor = AppColors.Brand.copy(alpha = 0.55f), elevation = 14.dp)),
+                scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f)
             ) {
                 Text(
-                    text = title,
-                    style = MaterialTheme.typography.displaySmall,
-                    color = TextPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    text = "\u25B6  " + actionLabel,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = if (focused) AppColors.Canvas else TextPrimary,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 11.dp)
                 )
-                if (!meta.isNullOrBlank()) {
-                    Text(
-                        text = meta,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = AppColors.BrandStrong,
-                        maxLines = 1
-                    )
-                }
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = AppColors.TextSecondary,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    colors = SurfaceDefaults.colors(containerColor = AppColors.Focus)
-                ) {
-                    Text(
-                        text = "\u25B6  " + actionLabel,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = AppColors.Canvas,
-                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 11.dp)
-                    )
-                }
             }
         }
     }
