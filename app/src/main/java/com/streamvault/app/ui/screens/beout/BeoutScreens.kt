@@ -79,7 +79,7 @@ fun BeoutActionPill(text: String, main: Boolean, modifier: Modifier = Modifier, 
     TvClickableSurface(
         onClick = onClick,
         modifier = modifier,
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(99.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (main) AppColors.Focus else AppColors.Glass,
             focusedContainerColor = if (main) Color.White else AppColors.BrandMuted,
@@ -87,8 +87,8 @@ fun BeoutActionPill(text: String, main: Boolean, modifier: Modifier = Modifier, 
             focusedContentColor = if (main) AppColors.Canvas else AppColors.TextPrimary
         ),
         border = ClickableSurfaceDefaults.border(
-            border = Border(BorderStroke(1.dp, AppColors.GlassLine), shape = RoundedCornerShape(99.dp)),
-            focusedBorder = Border(BorderStroke(3.dp, AppColors.Brand), shape = RoundedCornerShape(99.dp))
+            border = Border(BorderStroke(1.dp, AppColors.GlassLine), shape = com.streamvault.app.ui.design.BeoutShapes.Button),
+            focusedBorder = Border(BorderStroke(3.dp, AppColors.FocusRing), shape = com.streamvault.app.ui.design.BeoutShapes.Button)
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f)
     ) {
@@ -170,7 +170,7 @@ fun BeoutTmdbDetailScreen(
                                     text = stringResource(R.string.beout_not_in_subscription),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = AppColors.TextPrimary,
-                                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(AppColors.Live.copy(alpha = 0.25f)).padding(horizontal = 18.dp, vertical = 10.dp)
+                                    modifier = Modifier.clip(com.streamvault.app.ui.design.BeoutShapes.Button).background(AppColors.Live.copy(alpha = 0.25f)).padding(horizontal = 18.dp, vertical = 10.dp)
                                 )
                             }
                         }
@@ -187,7 +187,7 @@ fun BeoutTmdbDetailScreen(
                                                 modifier = Modifier.size(110.dp),
                                                 shape = ClickableSurfaceDefaults.shape(CircleShape),
                                                 colors = ClickableSurfaceDefaults.colors(containerColor = AppColors.SurfaceElevated, focusedContainerColor = AppColors.SurfaceElevated),
-                                                border = ClickableSurfaceDefaults.border(focusedBorder = Border(BorderStroke(3.dp, AppColors.Brand), shape = CircleShape)),
+                                                border = ClickableSurfaceDefaults.border(focusedBorder = Border(BorderStroke(3.dp, AppColors.FocusRing), shape = CircleShape)),
                                                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f)
                                             ) {
                                                 AsyncImage(model = c.photo, contentDescription = c.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -244,7 +244,7 @@ fun BeoutPersonScreen(
                             model = p.photo,
                             contentDescription = p.name,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(width = 200.dp, height = 290.dp).clip(RoundedCornerShape(20.dp)).background(AppColors.SurfaceElevated)
+                            modifier = Modifier.size(width = 200.dp, height = 290.dp).clip(com.streamvault.app.ui.design.BeoutShapes.Card).background(AppColors.SurfaceElevated)
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(p.name, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = AppColors.TextPrimary)
@@ -254,7 +254,7 @@ fun BeoutPersonScreen(
                                 // focusable so the remote can reach the text and scroll on
                                 TvClickableSurface(
                                     onClick = {},
-                                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
+                                    shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Card),
                                     colors = ClickableSurfaceDefaults.colors(containerColor = Color.Transparent, focusedContainerColor = AppColors.Glass),
                                     scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
                                 ) {
@@ -303,7 +303,7 @@ fun BeoutPlatformScreen(
             item(key = "logo") {
                 Box(
                     Modifier.padding(start = 28.dp, top = 12.dp).size(width = 260.dp, height = 110.dp)
-                        .clip(RoundedCornerShape(18.dp)).background(Color(0xF2F5F2FB)).padding(18.dp),
+                        .clip(com.streamvault.app.ui.design.BeoutShapes.Card).background(Color(0xF2F5F2FB)).padding(18.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     val logo = platform?.logo

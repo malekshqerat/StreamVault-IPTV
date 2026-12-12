@@ -159,14 +159,14 @@ fun BeoutHero(entries: List<BeoutEntry>, onOpen: (BeoutEntry) -> Unit, modifier:
                     fontWeight = FontWeight.Bold,
                     color = AppColors.BrandStrong,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(com.streamvault.app.ui.design.BeoutShapes.Small)
                         .background(AppColors.BrandMuted)
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 )
             }
             BeoutTitleArt(title = e.title, logoUrl = art?.logo, fontSize = 44)
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (e.rating > 0) Text("★ " + ratingText(e.rating), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = Color(0xFFFFD166))
+                if (e.rating > 0) Text("★ " + ratingText(e.rating), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = AppColors.Gold)
                 e.year?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = AppColors.TextSecondary) }
                 if (!e.available) Text(stringResource(R.string.beout_not_in_subscription), style = MaterialTheme.typography.titleSmall, color = AppColors.TextTertiary)
             }
@@ -194,16 +194,16 @@ fun BeoutHero(entries: List<BeoutEntry>, onOpen: (BeoutEntry) -> Unit, modifier:
                                 else -> false
                             }
                         },
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(99.dp)),
+                    shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
                     colors = ClickableSurfaceDefaults.colors(
-                        containerColor = AppColors.Glass,
+                        containerColor = AppColors.Focus,
                         focusedContainerColor = AppColors.Focus,
-                        contentColor = AppColors.TextPrimary,
+                        contentColor = AppColors.Canvas,
                         focusedContentColor = AppColors.Canvas
                     ),
                     border = ClickableSurfaceDefaults.border(
-                        border = Border(BorderStroke(1.dp, AppColors.GlassLine), shape = RoundedCornerShape(99.dp)),
-                        focusedBorder = Border(BorderStroke(3.dp, AppColors.Brand), shape = RoundedCornerShape(99.dp))
+                        border = Border(BorderStroke(1.dp, AppColors.GlassLine), shape = com.streamvault.app.ui.design.BeoutShapes.Button),
+                        focusedBorder = Border(BorderStroke(3.dp, AppColors.FocusRing), shape = com.streamvault.app.ui.design.BeoutShapes.Button)
                     ),
                     glow = ClickableSurfaceDefaults.glow(focusedGlow = Glow(elevationColor = AppColors.Brand.copy(alpha = 0.6f), elevation = 14.dp)),
                     scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f)
@@ -212,7 +212,7 @@ fun BeoutHero(entries: List<BeoutEntry>, onOpen: (BeoutEntry) -> Unit, modifier:
                         text = (if (e.available) "▶  " else "") + stringResource(R.string.beout_hero_details),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = if (focused) AppColors.Canvas else AppColors.TextPrimary,
+                        color = AppColors.Canvas,
                         modifier = Modifier.padding(horizontal = 28.dp, vertical = 12.dp)
                     )
                 }
@@ -222,8 +222,8 @@ fun BeoutHero(entries: List<BeoutEntry>, onOpen: (BeoutEntry) -> Unit, modifier:
                         Box(
                             Modifier
                                 .size(width = if (i == index) 24.dp else 6.dp, height = 6.dp)
-                                .clip(RoundedCornerShape(99.dp))
-                                .background(if (i == index) AppColors.Brand else Color.White.copy(alpha = 0.35f))
+                                .clip(com.streamvault.app.ui.design.BeoutShapes.Small)
+                                .then(if (i == index) Modifier.background(AppColors.Ribbon) else Modifier.background(Color.White.copy(alpha = 0.35f)))
                         )
                     }
                 }
@@ -247,13 +247,15 @@ fun BeoutRail(title: String, entries: List<BeoutEntry>, ranked: Boolean, onOpen:
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             text = e.rank.toString(),
+                            // beOUT Signature: outlined Kufi numbers in the logo ribbon colours
                             style = TextStyle(
+                                fontFamily = com.streamvault.app.ui.design.KufiFamily,
                                 fontSize = 120.sp,
                                 lineHeight = 120.sp,
                                 fontWeight = FontWeight.Bold,
+                                brush = Brush.verticalGradient(listOf(AppColors.BrandStrong, AppColors.BrandViolet)),
                                 drawStyle = Stroke(width = 5f, join = StrokeJoin.Round)
                             ),
-                            color = AppColors.TextPrimary.copy(alpha = 0.55f),
                             modifier = Modifier.padding(bottom = 22.dp)
                         )
                         BeoutPosterCard(e, onOpen, Modifier.offset(x = (-14).dp))
@@ -283,10 +285,10 @@ fun BeoutPosterCard(e: BeoutEntry, onOpen: (BeoutEntry) -> Unit, modifier: Modif
                     focused = it.isFocused
                     if (it.isFocused) backdrop?.show(e.backdrop ?: e.poster, "card")
                 },
-            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
+            shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Card),
             colors = ClickableSurfaceDefaults.colors(containerColor = AppColors.SurfaceElevated, focusedContainerColor = AppColors.SurfaceElevated),
             border = ClickableSurfaceDefaults.border(
-                focusedBorder = Border(BorderStroke(3.dp, AppColors.Focus), shape = RoundedCornerShape(14.dp))
+                focusedBorder = Border(BorderStroke(3.dp, AppColors.FocusRing), shape = com.streamvault.app.ui.design.BeoutShapes.Card)
             ),
             glow = ClickableSurfaceDefaults.glow(focusedGlow = Glow(elevationColor = AppColors.Brand.copy(alpha = 0.7f), elevation = 18.dp)),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f)
@@ -307,6 +309,7 @@ fun BeoutPosterCard(e: BeoutEntry, onOpen: (BeoutEntry) -> Unit, modifier: Modif
                         modifier = Modifier.align(Alignment.Center).padding(10.dp)
                     )
                 }
+                if (focused) com.streamvault.app.ui.design.BeoutLightSweep()
                 if (!e.available) {
                     Text(
                         text = stringResource(R.string.beout_not_in_subscription),
@@ -346,10 +349,10 @@ fun BeoutPlatformsRail(tiles: List<BeoutPlatformTile>, onOpen: (BeoutPlatformTil
                 TvClickableSurface(
                     onClick = { onOpen(tile) },
                     modifier = Modifier.size(width = 196.dp, height = 98.dp),
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(18.dp)),
+                    shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Card),
                     colors = ClickableSurfaceDefaults.colors(containerColor = Color(0xF2F5F2FB), focusedContainerColor = Color.White),
                     border = ClickableSurfaceDefaults.border(
-                        focusedBorder = Border(BorderStroke(3.dp, AppColors.Brand), shape = RoundedCornerShape(18.dp))
+                        focusedBorder = Border(BorderStroke(3.dp, AppColors.FocusRing), shape = com.streamvault.app.ui.design.BeoutShapes.Card)
                     ),
                     glow = ClickableSurfaceDefaults.glow(focusedGlow = Glow(elevationColor = AppColors.Brand.copy(alpha = 0.6f), elevation = 16.dp)),
                     scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f)

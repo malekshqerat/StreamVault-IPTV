@@ -136,6 +136,7 @@ fun VodHeroStrip(
         ) {
             Text(
                 text = title,
+                fontFamily = com.streamvault.app.ui.design.KufiFamily,
                 fontSize = 40.sp,
                 lineHeight = 44.sp,
                 fontWeight = FontWeight.Bold,
@@ -159,7 +160,7 @@ fun VodHeroStrip(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            val shape = RoundedCornerShape(999.dp)
+            val shape = com.streamvault.app.ui.design.BeoutShapes.Button
             TvClickableSurface(
                 onClick = onClick,
                 modifier = modifier
@@ -175,7 +176,7 @@ fun VodHeroStrip(
                 ),
                 border = ClickableSurfaceDefaults.border(
                     border = Border(BorderStroke(1.dp, AppColors.GlassLine), shape = shape),
-                    focusedBorder = Border(BorderStroke(3.dp, AppColors.Brand), shape = shape)
+                    focusedBorder = Border(BorderStroke(3.dp, AppColors.FocusRing), shape = shape)
                 ),
                 glow = ClickableSurfaceDefaults.glow(focusedGlow = androidx.tv.material3.Glow(elevationColor = AppColors.Brand.copy(alpha = 0.55f), elevation = 14.dp)),
                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f)
@@ -274,7 +275,7 @@ fun VodCategoryPickerDialog(
                                         onDismiss()
                                     }
                                 },
-                                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
+                                shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Card),
                                 colors = ClickableSurfaceDefaults.colors(
                                     containerColor = SurfaceElevated,
                                     focusedContainerColor = SurfaceHighlight
@@ -282,7 +283,7 @@ fun VodCategoryPickerDialog(
                                 border = ClickableSurfaceDefaults.border(
                                     focusedBorder = Border(
                                         border = BorderStroke(2.dp, FocusBorder),
-                                        shape = RoundedCornerShape(14.dp)
+                                        shape = com.streamvault.app.ui.design.BeoutShapes.Card
                                     )
                                 ),
                                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)

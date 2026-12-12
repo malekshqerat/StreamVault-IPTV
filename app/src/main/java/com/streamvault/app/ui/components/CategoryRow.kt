@@ -71,11 +71,11 @@ fun <T : Any> CategoryRow(
                         contentColor = com.streamvault.app.ui.design.AppColors.BrandStrong,
                         focusedContentColor = com.streamvault.app.ui.design.AppColors.Canvas
                     ),
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(999.dp)),
+                    shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
                     border = ClickableSurfaceDefaults.border(
                         focusedBorder = Border(
                             border = BorderStroke(2.dp, FocusBorder),
-                            shape = RoundedCornerShape(999.dp)
+                            shape = com.streamvault.app.ui.design.BeoutShapes.Button
                         )
                     )
                 ) {

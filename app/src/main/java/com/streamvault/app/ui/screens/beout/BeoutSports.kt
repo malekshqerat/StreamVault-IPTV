@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -283,7 +284,7 @@ fun BeoutSportsScreen(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 28.dp)
-                        .clip(RoundedCornerShape(99.dp))
+                        .clip(com.streamvault.app.ui.design.BeoutShapes.Button)
                         .background(AppColors.SurfaceEmphasis)
                         .padding(horizontal = 22.dp, vertical = 12.dp)
                 )
@@ -306,7 +307,7 @@ private fun SportsNote(text: String) {
 @Composable
 private fun MatchRow(m: BeoutMatch, timeFormat: SimpleDateFormat, onWatch: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(18.dp)
+    val shape = com.streamvault.app.ui.design.BeoutShapes.Card
     TvClickableSurface(
         onClick = onWatch,
         modifier = Modifier
@@ -322,10 +323,28 @@ private fun MatchRow(m: BeoutMatch, timeFormat: SimpleDateFormat, onWatch: () ->
         glow = ClickableSurfaceDefaults.glow(focusedGlow = Glow(elevationColor = AppColors.Brand.copy(alpha = 0.45f), elevation = 12.dp)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f)
     ) {
+        // beOUT Signature: a match is a cinema ticket (notches on both sides, a dashed tear line before Watch)
+        Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .align(Alignment.CenterStart)
+                .offset(x = (-11).dp)
+                .size(22.dp)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(AppColors.Canvas)
+        )
+        Box(
+            Modifier
+                .align(Alignment.CenterEnd)
+                .offset(x = 11.dp)
+                .size(22.dp)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(AppColors.Canvas)
+        )
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 22.dp),
+                .padding(horizontal = 26.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Team(name = m.home, crest = m.homeCrest, alignEnd = true, modifier = Modifier.weight(1f))
@@ -344,13 +363,22 @@ private fun MatchRow(m: BeoutMatch, timeFormat: SimpleDateFormat, onWatch: () ->
                         text = stringResource(R.string.beout_sports_live),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(AppColors.Live).padding(horizontal = 8.dp, vertical = 1.dp)
+                        color = AppColors.Canvas,
+                        modifier = Modifier.clip(com.streamvault.app.ui.design.BeoutShapes.Small).background(AppColors.Gold).padding(horizontal = 8.dp, vertical = 1.dp)
                     )
                     m.finished -> Text(stringResource(R.string.beout_sports_finished), style = MaterialTheme.typography.labelMedium, color = AppColors.TextTertiary)
                 }
             }
             Team(name = m.away, crest = m.awayCrest, alignEnd = false, modifier = Modifier.weight(1f))
+            androidx.compose.foundation.Canvas(Modifier.padding(start = 16.dp).width(2.dp).height(52.dp)) {
+                drawLine(
+                    color = Color.White.copy(alpha = 0.22f),
+                    start = androidx.compose.ui.geometry.Offset(size.width / 2, 0f),
+                    end = androidx.compose.ui.geometry.Offset(size.width / 2, size.height),
+                    strokeWidth = size.width,
+                    pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 6f))
+                )
+            }
             Text(
                 text = "▶  " + stringResource(R.string.beout_sports_watch),
                 style = MaterialTheme.typography.labelLarge,
@@ -358,10 +386,11 @@ private fun MatchRow(m: BeoutMatch, timeFormat: SimpleDateFormat, onWatch: () ->
                 color = if (focused) AppColors.Canvas else AppColors.TextPrimary,
                 modifier = Modifier
                     .padding(start = 16.dp)
-                    .clip(RoundedCornerShape(99.dp))
+                    .clip(com.streamvault.app.ui.design.BeoutShapes.Button)
                     .background(if (focused) AppColors.Focus else AppColors.BrandMuted)
                     .padding(horizontal = 18.dp, vertical = 9.dp)
             )
+        }
         }
     }
 }

@@ -399,7 +399,7 @@ fun AppMessageState(
     subtitle: String,
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
-    shape: RoundedCornerShape? = null,
+    shape: androidx.compose.ui.graphics.Shape? = null,
     containerBrush: Brush? = null,
     borderColor: Color? = null,
     titleStyle: TextStyle = MaterialTheme.typography.titleLarge,

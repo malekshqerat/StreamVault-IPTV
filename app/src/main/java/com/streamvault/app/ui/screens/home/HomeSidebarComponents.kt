@@ -85,7 +85,7 @@ internal fun CompactSplitLauncherButton(
         modifier = modifier
             .widthIn(min = 112.dp)
             .height(34.dp),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(999.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Primary.copy(alpha = 0.18f),
             focusedContainerColor = Primary.copy(alpha = 0.3f),
@@ -133,7 +133,7 @@ internal fun LivePreviewPane(
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
+        shape = com.streamvault.app.ui.design.BeoutShapes.Card,
         colors = SurfaceDefaults.colors(containerColor = com.streamvault.app.ui.design.AppColors.Glass)
     ) {
         Column(
@@ -146,9 +146,9 @@ internal fun LivePreviewPane(
                 text = "\u25CF  " + stringResource(R.string.card_live_badge),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                color = Color.White,
+                color = com.streamvault.app.ui.design.AppColors.Canvas,
                 modifier = Modifier
-                    .background(com.streamvault.app.ui.design.AppColors.Live, RoundedCornerShape(8.dp))
+                    .background(com.streamvault.app.ui.design.AppColors.Gold, com.streamvault.app.ui.design.BeoutShapes.Small)
                     .padding(horizontal = 10.dp, vertical = 3.dp)
             )
 
@@ -156,7 +156,7 @@ internal fun LivePreviewPane(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
-                    .background(Color.Black, RoundedCornerShape(16.dp)),
+                    .background(Color.Black, com.streamvault.app.ui.design.BeoutShapes.Card),
                 contentAlignment = Alignment.Center
             ) {
                 if (channel != null && playerEngine != null && errorMessage == null) {
@@ -190,7 +190,7 @@ internal fun LivePreviewPane(
                 if (isLoading && channel != null) {
                     Row(
                         modifier = Modifier
-                            .background(Color.Black.copy(alpha = 0.62f), RoundedCornerShape(12.dp))
+                            .background(Color.Black.copy(alpha = 0.62f), com.streamvault.app.ui.design.BeoutShapes.Card)
                             .padding(horizontal = 14.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -310,7 +310,7 @@ internal fun CategoryItem(
             },
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         // beOUT Cinema: chosen group in violet, focused group white
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Card),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (isSelected) Primary.copy(alpha = 0.22f) else Color.Transparent,
             focusedContainerColor = com.streamvault.app.ui.design.AppColors.Focus,
@@ -319,7 +319,7 @@ internal fun CategoryItem(
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
                 border = BorderStroke(2.dp, Primary),
-                shape = RoundedCornerShape(12.dp)
+                shape = com.streamvault.app.ui.design.BeoutShapes.Card
             )
         )
     ) {
@@ -496,7 +496,7 @@ internal fun ReorderSidePanel(
                                     }
                                 } else false
                             },
-                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
+                        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Small),
                         colors = ClickableSurfaceDefaults.colors(
                             focusedContainerColor = if (isDraggingThis) Primary else Primary.copy(alpha = 0.2f),
                             containerColor = if (isDraggingThis) Primary.copy(alpha = 0.5f) else Color.Transparent
@@ -504,7 +504,7 @@ internal fun ReorderSidePanel(
                         border = ClickableSurfaceDefaults.border(
                             focusedBorder = Border(
                                 border = BorderStroke(2.dp, FocusBorder),
-                                shape = RoundedCornerShape(8.dp)
+                                shape = com.streamvault.app.ui.design.BeoutShapes.Small
                             )
                         )
                     ) {

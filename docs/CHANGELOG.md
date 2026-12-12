@@ -2,6 +2,20 @@
 
 All notable product changes are recorded in this document.
 
+## [1.7.0] - 2026-12-12
+
+beOUT Signature: a look of its own.
+
+### Changed
+
+- New identity: cards, buttons, chips and panels have one corner cut on a slant (the fold of the logo ribbon) instead of round corners.
+- The logo's violet-to-fuchsia ribbon is the brand colour: the focused card gets a white-fuchsia-violet ring, a soft glow and a band of light crossing it; progress bars and Top 10 numbers use the same ribbon.
+- Warm black background; gold for ratings, LIVE badges and 4K.
+- The side menu is written in words with a Kufi font (Reem Kufi, SIL Open Font License) instead of icons; Search and Settings are two small buttons at its bottom.
+- Big headings use Reem Kufi.
+- Live TV channel rows are compact (40-44 high instead of 58-62): number, small logo, name, programme now, quality badge and a thin progress line on one line, so about twice as many channels fit.
+- Sports matches look like cinema tickets; the channel banner is a slanted ribbon with the channel number in the ribbon colours.
+
 ## [1.6.0] - 2026-12-12
 
 ### Added

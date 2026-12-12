@@ -3,6 +3,7 @@ package com.streamvault.app.ui.components.shell
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -95,6 +96,10 @@ fun LiveChannelRowCard(
     rowHeight: Dp = 68.dp,
     focused: Boolean = false
 ) {
+    if (rowHeight <= 48.dp) {
+        CompactLiveChannelRow(channel = channel, modifier = modifier, rowHeight = rowHeight, focused = focused)
+        return
+    }
     // beOUT Cinema (TiviMate style): the focused channel turns white with dark text
     val nameColor = if (focused) AppColors.Canvas else AppColors.TextPrimary
     val subColor = if (focused) Color(0xFF57536A) else AppColors.TextSecondary
@@ -110,7 +115,7 @@ fun LiveChannelRowCard(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(com.streamvault.app.ui.design.BeoutShapes.Card)
             .background(if (focused) AppColors.Focus else AppColors.Glass)
             .fillMaxWidth()
             .height(rowHeight)
@@ -135,7 +140,7 @@ fun LiveChannelRowCard(
                 modifier = Modifier
                     .width(logoWidth)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(com.streamvault.app.ui.design.BeoutShapes.Card)
             ) {
                 ChannelLogoBadge(
                     channelName = channel.name,
@@ -196,7 +201,7 @@ fun LiveChannelRowCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(3.dp)
-                            .clip(RoundedCornerShape(999.dp)),
+                            .clip(com.streamvault.app.ui.design.BeoutShapes.Button),
                         color = AppColors.Brand,
                         trackColor = if (focused) AppColors.Canvas.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.12f)
                     )
@@ -289,7 +294,7 @@ fun LiveChannelRowSurface(
                 isFocused = it.isFocused
             },
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Small),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
             focusedContainerColor = Color.Transparent
@@ -298,9 +303,9 @@ fun LiveChannelRowSurface(
             focusedBorder = Border(
                 border = BorderStroke(
                     width = if (isDragging) 4.dp else 2.dp,
-                    color = if (isDragging) AppColors.Warning else AppColors.Brand
+                    brush = if (isDragging) androidx.compose.ui.graphics.SolidColor(AppColors.Warning) else AppColors.FocusRing
                 ),
-                shape = RoundedCornerShape(14.dp)
+                shape = com.streamvault.app.ui.design.BeoutShapes.Small
             )
         ),
         glow = ClickableSurfaceDefaults.glow(
@@ -347,7 +352,7 @@ fun LiveChannelRowSurface(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(10.dp)
-                        .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
+                        .background(Color.Black.copy(alpha = 0.55f), com.streamvault.app.ui.design.BeoutShapes.Small)
                         .padding(4.dp)
                 ) {
                     Icon(
@@ -393,7 +398,7 @@ fun EpisodeRowCard(episode: Episode, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(com.streamvault.app.ui.design.BeoutShapes.Card)
             .background(AppColors.SurfaceElevated)
             .padding(16.dp)
     ) {
@@ -403,7 +408,7 @@ fun EpisodeRowCard(episode: Episode, modifier: Modifier = Modifier) {
                     modifier = Modifier
                         .width(previewWidth)
                         .aspectRatio(16f / 9f)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(com.streamvault.app.ui.design.BeoutShapes.Card)
                         .background(AppColors.SurfaceEmphasis),
                     contentAlignment = Alignment.Center
                 ) {
@@ -466,7 +471,7 @@ private fun PosterCard(
     subtitle: String?,
     modifier: Modifier = Modifier
 ) {
-    val posterShape = RoundedCornerShape(12.dp)
+    val posterShape = com.streamvault.app.ui.design.BeoutShapes.Card
     var imageLoaded by remember(imageUrl) { mutableStateOf(false) }
     var imageFailed by remember(imageUrl) { mutableStateOf(false) }
     val showFallback = imageUrl.isNullOrBlank() || imageFailed || !imageLoaded
@@ -534,6 +539,118 @@ private fun PosterCard(
                     color = AppColors.TextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+
+/** "4K", "FHD", "HD" or "SD" read from a channel name, for the small quality badge. */
+internal fun channelQualityLabel(name: String): String? {
+    val n = name.uppercase()
+    return when {
+        Regex("""\b(8K|4K|UHD|2160P?)\b""").containsMatchIn(n) -> "4K"
+        Regex("""\b(FHD|FULL ?HD|1080P?)\b""").containsMatchIn(n) -> "FHD"
+        Regex("""\b(HD|720P?)\b""").containsMatchIn(n) -> "HD"
+        Regex("""\bSD\b""").containsMatchIn(n) -> "SD"
+        else -> null
+    }
+}
+
+/**
+ * beOUT Signature compact channel row (about 40-44 high): number, small logo, name and the programme now on one
+ * line, a quality badge, and a thin ribbon progress line. About twice as many channels fit on the screen.
+ */
+@Composable
+private fun CompactLiveChannelRow(
+    channel: Channel,
+    modifier: Modifier,
+    rowHeight: Dp,
+    focused: Boolean
+) {
+    val nowMs by LiveChannelRowTicker.nowMs.collectAsStateWithLifecycle()
+    val quality = remember(channel.name) { channelQualityLabel(channel.name) }
+    val program = channel.currentProgram
+    Box(
+        modifier = modifier
+            .clip(com.streamvault.app.ui.design.BeoutShapes.Small)
+            .background(if (focused) AppColors.Focus else AppColors.Glass)
+            .fillMaxWidth()
+            .height(rowHeight)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = channel.number.takeIf { it > 0 }?.toString() ?: "",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                color = if (focused) Color(0xFFA21CAF) else AppColors.TextTertiary,
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                maxLines = 1,
+                modifier = Modifier.width(36.dp)
+            )
+            ChannelLogoBadge(
+                channelName = channel.name,
+                logoUrl = channel.logoUrl,
+                backgroundColor = if (focused) Color(0xFFF1EAF0) else AppColors.SurfaceElevated,
+                contentPadding = PaddingValues(3.dp),
+                textStyle = MaterialTheme.typography.labelSmall,
+                textColor = if (focused) AppColors.Canvas else AppColors.TextSecondary,
+                modifier = Modifier
+                    .size(width = 34.dp, height = 28.dp)
+                    .clip(com.streamvault.app.ui.design.BeoutShapes.Small)
+            )
+            Text(
+                text = channel.name,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                color = if (focused) AppColors.Canvas else AppColors.TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(0.45f)
+            )
+            Text(
+                text = program?.title.orEmpty(),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (focused) Color(0xFF5A4F5C) else AppColors.TextTertiary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(0.55f)
+            )
+            if (quality != null) {
+                val gold = quality == "4K"
+                Text(
+                    text = quality,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    color = if (gold) (if (focused) Color(0xFFA86A00) else AppColors.Gold) else if (focused) Color(0xFF5A4F5C) else AppColors.TextTertiary,
+                    modifier = Modifier
+                        .border(1.dp, if (gold) AppColors.Gold else AppColors.GlassLine)
+                        .padding(horizontal = 4.dp)
+                )
+            }
+        }
+        if (program != null && program.endTime > program.startTime) {
+            val progress = ((nowMs - program.startTime).toFloat() / (program.endTime - program.startTime)).coerceIn(0f, 1f)
+            Box(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(horizontal = 10.dp, vertical = 3.dp)
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .background(if (focused) AppColors.Canvas.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.08f))
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(progress)
+                        .background(AppColors.Ribbon)
                 )
             }
         }

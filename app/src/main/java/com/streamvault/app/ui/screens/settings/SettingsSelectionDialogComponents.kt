@@ -57,10 +57,10 @@ internal fun PremiumSelectionDialog(
     Dialog(onDismissRequest = { if (canInteract) onDismiss() }) {
         val dialogContent: @Composable (Modifier) -> Unit = { resolvedModifier ->
             androidx.compose.material3.Surface(
-                shape = RoundedCornerShape(22.dp),
+                shape = com.streamvault.app.ui.design.BeoutShapes.Card,
                 color = SurfaceElevated,
                 modifier = resolvedModifier
-                    .border(1.dp, com.streamvault.app.ui.design.AppColors.GlassLine, RoundedCornerShape(22.dp))
+                    .border(1.dp, com.streamvault.app.ui.design.AppColors.GlassLine, com.streamvault.app.ui.design.BeoutShapes.Card)
                     .onPreviewKeyEvent(blockOpenGesture)
             ) {
                 Column(
@@ -90,7 +90,7 @@ internal fun PremiumSelectionDialog(
                     ) {
                         TvClickableSurface(
                             onClick = { if (canInteract) onDismiss() },
-                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(99.dp)),
+                            shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
                             colors = ClickableSurfaceDefaults.colors(
                                 containerColor = Primary.copy(alpha = 0.2f),
                                 focusedContainerColor = Primary.copy(alpha = 0.55f)

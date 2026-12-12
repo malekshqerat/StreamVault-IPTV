@@ -126,15 +126,15 @@ fun ChipRowSection(
                         contentColor = if (isSelected) com.streamvault.app.ui.design.AppColors.Canvas else OnSurface,
                         focusedContentColor = com.streamvault.app.ui.design.AppColors.Canvas
                     ),
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(999.dp)),
+                    shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
                     border = ClickableSurfaceDefaults.border(
                         border = Border(
                             border = BorderStroke(1.dp, if (isSelected) androidx.compose.ui.graphics.Color.Transparent else com.streamvault.app.ui.design.AppColors.GlassLine),
-                            shape = RoundedCornerShape(999.dp)
+                            shape = com.streamvault.app.ui.design.BeoutShapes.Button
                         ),
                         focusedBorder = Border(
                             border = BorderStroke(2.dp, Primary),
-                            shape = RoundedCornerShape(999.dp)
+                            shape = com.streamvault.app.ui.design.BeoutShapes.Button
                         )
                     ),
                     scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f)

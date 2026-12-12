@@ -41,6 +41,26 @@ import java.util.Date
  * Number, logo and name, the programme now with its times and progress, what comes next, and the clock.
  * It takes no focus, so Up/Down keep changing channels; OK opens the full channel menu.
  */
+/** A box whose far end is cut on a slant (the logo's angle); mirrored in right-to-left. */
+private val SlantEndShape = object : androidx.compose.ui.graphics.Shape {
+    override fun createOutline(
+        size: androidx.compose.ui.geometry.Size,
+        layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+        density: androidx.compose.ui.unit.Density
+    ): androidx.compose.ui.graphics.Outline {
+        val slant = with(density) { 46.dp.toPx() }.coerceAtMost(size.width / 3f)
+        val path = androidx.compose.ui.graphics.Path().apply {
+            if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Ltr) {
+                moveTo(0f, 0f); lineTo(size.width - slant, 0f); lineTo(size.width, size.height); lineTo(0f, size.height)
+            } else {
+                moveTo(slant, 0f); lineTo(size.width, 0f); lineTo(size.width, size.height); lineTo(0f, size.height)
+            }
+            close()
+        }
+        return androidx.compose.ui.graphics.Outline.Generic(path)
+    }
+}
+
 @Composable
 fun ChannelZapBanner(
     channel: Channel?,
@@ -55,14 +75,15 @@ fun ChannelZapBanner(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            // beOUT Signature: a ribbon across the bottom, warm black into plum, with the logo's slant on its end
+            .padding(bottom = 34.dp, end = 120.dp)
+            .clip(SlantEndShape)
             .background(
-                Brush.verticalGradient(
-                    0f to Color.Transparent,
-                    0.35f to AppColors.Canvas.copy(alpha = 0.78f),
-                    1f to AppColors.Canvas.copy(alpha = 0.96f)
+                Brush.horizontalGradient(
+                    listOf(AppColors.Canvas.copy(alpha = 0.96f), Color(0xF21E0E22), Color(0xF2461652))
                 )
             )
-            .padding(start = 48.dp, end = 48.dp, top = 56.dp, bottom = 30.dp)
+            .padding(start = 40.dp, end = 90.dp, top = 18.dp, bottom = 18.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -72,9 +93,12 @@ fun ChannelZapBanner(
             if (channelNumber > 0) {
                 Text(
                     text = channelNumber.toString(),
-                    fontSize = 46.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = AppColors.BrandStrong,
+                    style = androidx.compose.ui.text.TextStyle(
+                        fontFamily = com.streamvault.app.ui.design.KufiFamily,
+                        fontSize = 54.sp,
+                        fontWeight = FontWeight.Bold,
+                        brush = Brush.verticalGradient(listOf(AppColors.BrandStrong, AppColors.BrandViolet))
+                    ),
                     maxLines = 1
                 )
                 Box(
@@ -93,7 +117,7 @@ fun ChannelZapBanner(
                 textColor = AppColors.Canvas,
                 modifier = Modifier
                     .size(width = 96.dp, height = 64.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(com.streamvault.app.ui.design.BeoutShapes.Card)
             )
             Column(
                 modifier = Modifier.weight(1f),
@@ -113,10 +137,10 @@ fun ChannelZapBanner(
                         text = "● " + stringResource(R.string.card_live_badge),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = AppColors.Canvas,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(AppColors.Live)
+                            .clip(com.streamvault.app.ui.design.BeoutShapes.Small)
+                            .background(AppColors.Gold)
                             .padding(horizontal = 8.dp, vertical = 2.dp)
                     )
                 }
@@ -146,7 +170,7 @@ fun ChannelZapBanner(
                             Modifier
                                 .fillMaxWidth(0.7f)
                                 .height(4.dp)
-                                .clip(RoundedCornerShape(99.dp))
+                                .clip(com.streamvault.app.ui.design.BeoutShapes.Button)
                                 .background(Color.White.copy(alpha = 0.14f))
                         ) {
                             Box(

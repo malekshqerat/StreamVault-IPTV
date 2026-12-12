@@ -518,8 +518,8 @@ private fun ProviderFormContent(
     Surface(
         modifier = modifier,
         // beOUT Cinema: glass panel
-        shape = RoundedCornerShape(26.dp),
-        border = Border(border = BorderStroke(1.dp, com.streamvault.app.ui.design.AppColors.GlassLine), shape = RoundedCornerShape(26.dp)),
+        shape = com.streamvault.app.ui.design.BeoutShapes.Card,
+        border = Border(border = BorderStroke(1.dp, com.streamvault.app.ui.design.AppColors.GlassLine), shape = com.streamvault.app.ui.design.BeoutShapes.Card),
         colors = SurfaceDefaults.colors(containerColor = com.streamvault.app.ui.design.AppColors.CanvasElevated.copy(alpha = 0.92f))
     ) {
         Column(
@@ -777,7 +777,7 @@ private fun AdvancedProviderOptionsSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .mouseClickable(onClick = { showAdvancedOptions = !showAdvancedOptions }),
-            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+            shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Card),
             colors = ClickableSurfaceDefaults.colors(
                 containerColor = if (showAdvancedOptions) Primary.copy(alpha = 0.12f) else Surface,
                 focusedContainerColor = Primary.copy(alpha = 0.24f)
@@ -833,7 +833,7 @@ private fun AdvancedProviderOptionsSection(
                         modifier = Modifier
                             .fillMaxWidth()
                             .mouseClickable(onClick = onToggleM3uVodClassification),
-                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+                        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Card),
                         colors = ClickableSurfaceDefaults.colors(
                             containerColor = if (uiState.m3uVodClassificationEnabled) Primary.copy(alpha = 0.1f) else Surface,
                             focusedContainerColor = Primary.copy(alpha = 0.22f)
@@ -904,8 +904,8 @@ private fun AdvancedProviderOptionsSection(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Surface, RoundedCornerShape(12.dp))
-                                .border(1.dp, SurfaceHighlight, RoundedCornerShape(12.dp))
+                                .background(Surface, com.streamvault.app.ui.design.BeoutShapes.Card)
+                                .border(1.dp, SurfaceHighlight, com.streamvault.app.ui.design.BeoutShapes.Card)
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
@@ -932,8 +932,8 @@ private fun AdvancedProviderOptionsSection(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Surface, RoundedCornerShape(12.dp))
-                            .border(1.dp, SurfaceHighlight, RoundedCornerShape(12.dp))
+                            .background(Surface, com.streamvault.app.ui.design.BeoutShapes.Card)
+                            .border(1.dp, SurfaceHighlight, com.streamvault.app.ui.design.BeoutShapes.Card)
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
@@ -1007,7 +1007,7 @@ private fun XtreamLiveSyncModeOptionRow(
         modifier = Modifier
             .fillMaxWidth()
             .mouseClickable(onClick = onSelect),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Small),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (selected) Primary.copy(alpha = 0.12f) else Color.Transparent,
             focusedContainerColor = if (selected) Primary.copy(alpha = 0.26f) else SurfaceHighlight.copy(alpha = 0.9f)
@@ -1082,7 +1082,7 @@ private fun EpgSyncModeOptionRow(
         modifier = Modifier
             .fillMaxWidth()
             .mouseClickable(onClick = onSelect),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Small),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (selected) Primary.copy(alpha = 0.12f) else Color.Transparent,
             focusedContainerColor = if (selected) Primary.copy(alpha = 0.26f) else SurfaceHighlight.copy(alpha = 0.9f)
@@ -1145,7 +1145,7 @@ private fun SourceTypeSelectorPanel(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
+        shape = com.streamvault.app.ui.design.BeoutShapes.Card,
         colors = SurfaceDefaults.colors(containerColor = Surface.copy(alpha = 0.92f))
     ) {
         Column(
@@ -1232,7 +1232,7 @@ private fun SourceTypeCard(
     Surface(
         onClick = { if (enabled) onClick() },
         modifier = Modifier.fillMaxWidth().mouseClickable(enabled = enabled, onClick = onClick),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(18.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Card),
         colors = ClickableSurfaceDefaults.colors(
             containerColor  = if (selected) Primary.copy(alpha = 0.30f) else com.streamvault.app.ui.design.AppColors.Glass,
             focusedContainerColor = if (selected) Primary.copy(alpha = 0.50f) else Primary.copy(alpha = 0.26f)
@@ -1537,8 +1537,8 @@ private fun ProviderTextField(
             decorationBox = { innerTextField ->
                 Row(
                     modifier = Modifier
-                        .background(bgColor, RoundedCornerShape(14.dp))
-                        .border(if (isFocused) 2.dp else 1.dp, borderColor, RoundedCornerShape(14.dp))
+                        .background(bgColor, com.streamvault.app.ui.design.BeoutShapes.Card)
+                        .border(if (isFocused) 2.dp else 1.dp, borderColor, com.streamvault.app.ui.design.BeoutShapes.Card)
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1704,7 +1704,7 @@ private fun ProviderActionButton(
             .scale(scale)
             .onFocusEvent { isFocused = it.hasFocus }
             .mouseClickable(enabled = !isLoading, onClick = onClick),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(99.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (!isLoading) Primary else SurfaceHighlight,
             focusedContainerColor = if (!isLoading) PrimaryLight else SurfaceHighlight
@@ -1745,7 +1745,7 @@ private fun FileSelectorCard(
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().height(80.dp).onFocusEvent { isFocused = it.hasFocus }.mouseClickable(onClick = onClick),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Card),
         border = ClickableSurfaceDefaults.border(
             border = Border(BorderStroke(1.dp, borderColor)),
             focusedBorder = Border(BorderStroke(2.dp, FocusBorder))
@@ -1776,7 +1776,7 @@ private fun TabButton(text: String, isSelected: Boolean, onClick: () -> Unit, ba
     Surface(
         onClick = onClick,
         modifier = Modifier.onFocusEvent { isFocused = it.hasFocus }.mouseClickable(onClick = onClick),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(99.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (isSelected) Primary.copy(alpha = 0.30f) else com.streamvault.app.ui.design.AppColors.Glass,
             focusedContainerColor = Primary.copy(alpha = 0.50f)

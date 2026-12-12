@@ -158,8 +158,8 @@ fun SearchInput(
             .height(52.dp)
             .focusRequester(focusRequester)
             .bringIntoViewRequester(bringIntoViewRequester)
-            .background(backgroundColor, RoundedCornerShape(26.dp))
-            .border(borderWidth, borderColor, RoundedCornerShape(26.dp))
+            .background(backgroundColor, com.streamvault.app.ui.design.BeoutShapes.Card)
+            .border(borderWidth, borderColor, com.streamvault.app.ui.design.BeoutShapes.Card)
             .semantics(mergeDescendants = true) {
                 contentDescription = placeholder
                 stateDescription = value.ifBlank { placeholder }
