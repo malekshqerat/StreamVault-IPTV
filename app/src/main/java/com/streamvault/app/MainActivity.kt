@@ -50,6 +50,7 @@ import android.speech.RecognizerIntent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -84,6 +85,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var castManager: CastManager
 
+    @Inject
+    lateinit var providerRepository: com.streamvault.domain.repository.ProviderRepository
+
     private val _pictureInPictureModeFlow = MutableStateFlow(false)
     val pictureInPictureModeFlow: StateFlow<Boolean> = _pictureInPictureModeFlow.asStateFlow()
 
@@ -92,6 +96,35 @@ class MainActivity : ComponentActivity() {
         _externalNavigationRequestFlow.asStateFlow()
 
     private var playerPictureInPictureState = PlayerPictureInPictureState()
+
+    /**
+     * beOUT: on a new install (no subscription added yet) take the channel row size and the language chosen in
+     * the beOUT panel. Runs once; what the user changes afterwards stays theirs.
+     */
+    private suspend fun applyBeoutDefaults() {
+        val prefs = getSharedPreferences("beout_config", MODE_PRIVATE)
+        if (prefs.getBoolean("defaults_applied", false)) return
+        kotlinx.coroutines.withTimeoutOrNull(8_000) {
+            androidx.compose.runtime.snapshotFlow { com.streamvault.app.beout.BeoutConfig.fetched }.first { it }
+        }
+        val hasProvider = runCatching { providerRepository.getActiveProvider().first() != null }.getOrDefault(true)
+        if (!hasProvider) {
+            if (preferencesRepository.liveTvChannelMode.first() == null) {
+                val mode = when (com.streamvault.app.beout.BeoutConfig.defaultChannelSize) {
+                    "large" -> "COMFORTABLE"
+                    "medium" -> "COMPACT"
+                    else -> "PRO"
+                }
+                preferencesRepository.setLiveTvChannelMode(mode)
+            }
+            when (com.streamvault.app.beout.BeoutConfig.defaultLanguage) {
+                "ar" -> preferencesRepository.setAppLanguage("ar")
+                "en" -> preferencesRepository.setAppLanguage("en")
+                "auto" -> preferencesRepository.setAppLanguage("system")
+            }
+        }
+        prefs.edit().putBoolean("defaults_applied", true).apply()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         if (BuildConfig.DEBUG) {
@@ -109,6 +142,7 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         _pictureInPictureModeFlow.value = isInPictureInPictureMode
         handleExternalIntent(intent)
+        lifecycleScope.launch { applyBeoutDefaults() }
         if (isTelevisionDevice()) {
             lifecycleScope.launch {
                 watchNextManager.refreshWatchNext()

@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.animateFloat
 import androidx.tv.material3.ClickableSurfaceDefaults
@@ -106,10 +108,9 @@ class BeoutIdleState {
     }
 }
 
-private const val SCREENSAVER_DELAY_MS = 5 * 60_000L
 
 /**
- * beOUT Cinema screensaver: after 5 minutes without a key press, the pictures of the titles you looked at
+ * beOUT Cinema screensaver: after some minutes without a key press (5 unless the panel says otherwise), the pictures of the titles you looked at
  * drift slowly across the screen with the beOUT emblem and the clock (like Apple TV). Any key closes it.
  * Not used on Live TV, where the preview may be playing.
  */
@@ -117,7 +118,9 @@ private const val SCREENSAVER_DELAY_MS = 5 * 60_000L
 fun BeoutScreensaver(backdrop: AmbientBackdrop, idle: BeoutIdleState) {
     LaunchedEffect(idle.lastInput) {
         idle.active = false
-        delay(SCREENSAVER_DELAY_MS)
+        // the delay and the switch come from the beOUT panel
+        if (!com.streamvault.app.beout.BeoutConfig.screensaver) return@LaunchedEffect
+        delay(com.streamvault.app.beout.BeoutConfig.screensaverMinutes * 60_000L)
         idle.active = true
     }
     if (!idle.active) return
@@ -507,6 +510,64 @@ fun BeoutNoticeHost() {
                     style = MaterialTheme.typography.titleSmall,
                     color = AppColors.Canvas,
                     modifier = Modifier.padding(horizontal = 28.dp, vertical = 11.dp)
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Forced update from the beOUT panel (update.minVersionCode): an older app shows only this screen,
+ * with a button that downloads the newest version.
+ */
+@Composable
+fun BeoutForceUpdateHost() {
+    val min = com.streamvault.app.beout.BeoutConfig.minVersionCode
+    if (min <= 0 || com.streamvault.app.BuildConfig.VERSION_CODE >= min) return
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val buttonRequester = remember { FocusRequester() }
+    LaunchedEffect(min) { runCatching { buttonRequester.requestFocus() } }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .zIndex(20f)
+            .background(AppColors.Canvas)
+            .onPreviewKeyEvent { it.key != androidx.compose.ui.input.key.Key.DirectionCenter && it.key != androidx.compose.ui.input.key.Key.Enter },
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Image(painter = painterResource(R.drawable.beout_mark), contentDescription = null, modifier = Modifier.size(width = 64.dp, height = 68.dp))
+            Text(stringResource(R.string.beout_update_required_title), style = MaterialTheme.typography.headlineMedium, color = AppColors.TextPrimary)
+            Text(
+                stringResource(R.string.beout_update_required_text),
+                style = MaterialTheme.typography.bodyLarge,
+                color = AppColors.TextSecondary,
+                modifier = Modifier.width(520.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            TvClickableSurface(
+                onClick = {
+                    runCatching {
+                        context.startActivity(
+                            android.content.Intent(
+                                android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse("https://github.com/malekshqerat/StreamVault-IPTV/releases/latest/download/beOUT-Streams.apk")
+                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
+                },
+                modifier = Modifier.focusRequester(buttonRequester),
+                shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
+                colors = ClickableSurfaceDefaults.colors(containerColor = AppColors.Focus, focusedContainerColor = AppColors.Focus),
+                border = ClickableSurfaceDefaults.border(
+                    focusedBorder = androidx.tv.material3.Border(androidx.compose.foundation.BorderStroke(3.dp, AppColors.FocusRing), shape = com.streamvault.app.ui.design.BeoutShapes.Button)
+                )
+            ) {
+                Text(
+                    stringResource(R.string.beout_update_required_button),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = AppColors.Canvas,
+                    modifier = Modifier.padding(horizontal = 30.dp, vertical = 12.dp)
                 )
             }
         }

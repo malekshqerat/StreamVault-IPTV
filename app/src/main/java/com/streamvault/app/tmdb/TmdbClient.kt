@@ -88,6 +88,8 @@ object TmdbClient {
      * which answers with the owner's key (set in the site's admin panel), so TMDB works with nothing to type.
      */
     private fun get(path: String, query: Map<String, String>, key: String = activeKey()): JSONObject? {
+        // the beOUT panel can switch TMDB off for every app (a key being tested in Settings still works)
+        if (!com.streamvault.app.beout.BeoutConfig.tmdbEnabled && path != "/configuration") return null
         if (key.isBlank()) return viaSite(path, query)
         return runCatching {
             val url = (API + path).toHttpUrl().newBuilder().apply {
@@ -122,7 +124,8 @@ object TmdbClient {
     }
 
     /** Whether TMDB can be used now (own key, panel key, or the site's proxy). */
-    fun available(): Boolean = activeKey().isNotBlank() || com.streamvault.app.beout.BeoutConfig.tmdbProxy.isNotBlank()
+    fun available(): Boolean = com.streamvault.app.beout.BeoutConfig.tmdbEnabled &&
+        (activeKey().isNotBlank() || com.streamvault.app.beout.BeoutConfig.tmdbProxy.isNotBlank())
 
     @Suppress("UNCHECKED_CAST")
     private suspend fun <T : Any> cached(name: String, load: () -> T?): T? = withContext(Dispatchers.IO) {

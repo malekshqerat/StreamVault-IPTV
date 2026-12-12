@@ -1485,4 +1485,7 @@
     <string name="beout_sports_error">تعذّر تحميل المباريات. تحقق من الاتصال وحاول مجدداً.</string>
     <string name="beout_notice_ok">حسناً</string>
     <string name="beout_pick_for_me">اختر لي</string>
+    <string name="beout_update_required_title">التحديث مطلوب</string>
+    <string name="beout_update_required_text">هذه النسخة من beOUT Streams لم تعد مدعومة. ثبّت أحدث نسخة للمتابعة.</string>
+    <string name="beout_update_required_button">تحميل التحديث</string>
 </resources>

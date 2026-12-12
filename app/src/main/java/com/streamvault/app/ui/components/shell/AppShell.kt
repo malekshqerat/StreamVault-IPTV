@@ -206,6 +206,7 @@ fun AppScreenScaffold(
                 }
             }
             BeoutNoticeHost()
+            BeoutForceUpdateHost()
             if (!currentRoute.startsWith(com.streamvault.app.navigation.Routes.LIVE_TV)) {
                 BeoutScreensaver(backdrop = backdrop, idle = idle)
             }

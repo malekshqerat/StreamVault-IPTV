@@ -2,9 +2,9 @@
 
 The app reads its settings at every start, in this order (the first answer wins):
 
-1. The beOUT website's function `app-config` (to be added with the admin panel):
-   `https://c--16083894-581f-45d8-93ee-35979e76e216-prod.lovable.cloud/functions/v1/app-config`.
-   It may answer with the settings object itself or with `{"config": {...}}`.
+1. The beOUT website's admin panel, section "TV app" (Player group). It saves the public setting `tvApp`
+   in `panel_settings`; the app reads it with the site's public key from
+   `/rest/v1/panel_settings?key=eq.tvApp&select=value`.
 2. The file `beout/app-config.json` in this repository (branch `master`). Editing it on GitHub changes the
    app on its next start, without a new release.
 3. The last copy saved on the device.
@@ -24,9 +24,13 @@ Missing or unknown values keep the defaults. The file must contain `"version"`.
 | `home.heroSlides` | Number of hero slides (1 to 12). |
 | `contact.whatsapp`, `contact.website`, `contact.telegram` | Links shown in Settings > About (must start with `https://`). |
 | `notice` | A message shown once over the app: `enabled`, `id` (change it to show a new message), `title`, `text`. |
-| `update.minVersionCode` | Reserved for a forced update. |
+| `features.sports`, `features.pickForMe`, `features.tmdb`, `features.platforms`, `features.screensaver` | Switch these features off for every app. |
+| `features.screensaverMinutes` | Minutes without a key press before the screensaver (1 to 60). |
+| `defaults.channelSize` | Channel row size on a new install: `small`, `medium` or `large`. |
+| `defaults.language` | Language on a new install: `auto` (device), `en` or `ar`. |
+| `update.minVersionCode` | Apps older than this versionCode show only an "Update required" screen with a download button. 0 = off. |
 
-## For the admin panel (later)
+## The panel
 
-The panel can store the same object in `panel_settings` (key `app`) and a small function `app-config` can return
-it with CORS open and the public key accepted, like `football-matches` does. Nothing else in the app has to change.
+The panel section lives in the website repository: `src/components/admin/sections/TvApp.tsx` and the type
+`src/lib/tvApp.ts`. It stores the whole object, so every value above is set there.
