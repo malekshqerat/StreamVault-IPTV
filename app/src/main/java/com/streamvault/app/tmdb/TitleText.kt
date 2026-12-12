@@ -68,4 +68,35 @@ object TitleText {
         if (libraryYear == null || tmdbYear == null) return true
         return kotlin.math.abs(libraryYear - tmdbYear) <= 1
     }
+
+    private const val SUPER_FROM = "\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079\u1D2C\u1D2E\u1D30\u1D31\u1D33\u1D34\u1D35\u1D36\u1D37\u1D38\u1D39\u1D3A\u1D3C\u1D3E\u1D3F\u1D40\u1D41\u2C7D\u1D42\u1D43\u1D47\u1D48\u1D49\u1D4D\u02B0\u2071\u02B2\u1D4F\u02E1\u1D50\u207F\u1D52\u1D56\u02B3\u02E2\u1D57\u1D58\u1D5B\u02B7\u02E3\u02B8\u1DBB"
+    private const val SUPER_TO = "0123456789ABDEGHIJKLMNOPRTUVWabdeghijklmnoprstuvwxyz"
+
+    /**
+     * A group or row name for display: small raised letters become normal ("⁴ᴷ" → "4K"), and a leading country
+     * code keeps its place with a dot ("AR| BEIN SPORTS" → "AR · BEIN SPORTS"), so groups of different countries
+     * stay apart.
+     */
+    fun group(name: String): String {
+        val sb = StringBuilder(name.length)
+        var lastWasSuper = false
+        for (ch in name) {
+            val i = SUPER_FROM.indexOf(ch)
+            if (i >= 0) {
+                if (!lastWasSuper && sb.isNotEmpty() && sb.last() != ' ') sb.append(' ')
+                sb.append(SUPER_TO[i])
+                lastWasSuper = true
+            } else {
+                if (lastWasSuper && ch != ' ') sb.append(' ')
+                sb.append(ch)
+                lastWasSuper = false
+            }
+        }
+        val t = sb.toString()
+            .replace(Regex("""^\s*([A-Za-z]{2,3})\s*[|:]\s*"""), "$1 · ")
+            .replace(Regex("""^\s*([A-Z]{2,3})\s+-\s+"""), "$1 · ")
+            .replace(Regex("""\s+"""), " ")
+            .trim()
+        return t.ifEmpty { name.trim() }
+    }
 }

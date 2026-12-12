@@ -205,6 +205,20 @@ fun AppScreenScaffold(
                     }
                 }
             }
+            val searchRoutes = listOf(
+                com.streamvault.app.navigation.Routes.HOME,
+                com.streamvault.app.navigation.Routes.MOVIES,
+                com.streamvault.app.navigation.Routes.SERIES,
+                com.streamvault.app.navigation.Routes.LIVE_TV
+            )
+            if (topBarVisible && searchRoutes.any { currentRoute.startsWith(it) } && com.streamvault.app.beout.BeoutConfig.isVisible("search")) {
+                BeoutSearchButton(
+                    onClick = { onNavigate(com.streamvault.app.navigation.Routes.SEARCH) },
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 14.dp, end = 20.dp)
+                )
+            }
             BeoutNoticeHost()
             BeoutForceUpdateHost()
             if (!currentRoute.startsWith(com.streamvault.app.navigation.Routes.LIVE_TV)) {

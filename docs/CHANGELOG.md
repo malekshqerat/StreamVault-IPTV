@@ -2,6 +2,22 @@
 
 All notable product changes are recorded in this document.
 
+## [1.7.1] - 2026-12-12
+
+### Changed
+
+- The side menu folds to icons so the screen keeps its space; moving onto it opens it over the page with the section names, and it folds again when you leave it.
+- Search button in the top corner of Home, Movies, Series and Live TV.
+- Row titles on Movies and Series are cleaner ("TOP MOVIES ⁴ᴷ" reads "TOP MOVIES 4K", "AR| …" reads "AR · …"), and "See all" sits small beside the title.
+- Posters stay clean: the name shows only on the card you stand on. Ratings use one format ("★ 7.2").
+- Live TV group names are cleaned the same way, and the groups column is a little narrower.
+
+### Fixed
+
+- The Home hero is never empty: when TMDB gives nothing, it shows the newest titles of your list.
+- The background picture no longer mixes with the cards when you scroll down; it comes back at the top.
+- Live TV opened on an empty Favorites group that kept saying "Loading channels…"; it now opens All channels when Favorites is empty.
+
 ## [1.7.0] - 2026-12-12
 
 beOUT Signature: a look of its own.

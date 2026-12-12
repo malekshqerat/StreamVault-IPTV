@@ -134,11 +134,13 @@ class BeoutHomeViewModel @Inject constructor(
             runCatching { loadBecause(providerId) }
             for ((id, section) in CHARTS) runCatching { addRow(availableRow(providerId, id, section)) }
             for ((id, section) in GENRES) runCatching { addRow(availableRow(providerId, id, section)) }
-        } else {
-            // without a key the hero shows the newest titles with a picture
+        }
+        // the hero never stays empty: without TMDB (or when TMDB gives nothing) it shows the newest titles
+        if (_state.value.hero.isEmpty()) {
             runCatching {
                 val fresh = withTimeoutOrNull(8000) { movieRepository.getFreshPreview(providerId, 30).first() }.orEmpty()
-                _state.update { s -> s.copy(hero = fresh.filter { !it.backdropUrl.isNullOrBlank() || !it.posterUrl.isNullOrBlank() }.take(com.streamvault.app.beout.BeoutConfig.heroSlides).map { BeoutEntry(movie = it) }) }
+                val withArt = fresh.filter { !it.backdropUrl.isNullOrBlank() } + fresh.filter { it.backdropUrl.isNullOrBlank() && !it.posterUrl.isNullOrBlank() }
+                _state.update { st -> st.copy(hero = withArt.take(com.streamvault.app.beout.BeoutConfig.heroSlides).map { BeoutEntry(movie = it) }) }
             }
         }
         _state.update { it.copy(loading = false) }
@@ -211,7 +213,8 @@ class BeoutHomeViewModel @Inject constructor(
         }
         if (slides.size < 3) {
             val fresh = withTimeoutOrNull(8000) { movieRepository.getFreshPreview(providerId, 30).first() }.orEmpty()
-            val extra = fresh.filter { !it.backdropUrl.isNullOrBlank() }.map { BeoutEntry(movie = it) }
+            val extra = (fresh.filter { !it.backdropUrl.isNullOrBlank() } + fresh.filter { it.backdropUrl.isNullOrBlank() && !it.posterUrl.isNullOrBlank() })
+                .map { BeoutEntry(movie = it) }
             _state.update { it.copy(hero = (slides + extra).distinctBy { e -> e.key }.take(com.streamvault.app.beout.BeoutConfig.heroSlides)) }
         }
     }

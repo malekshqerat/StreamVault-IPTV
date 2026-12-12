@@ -525,11 +525,14 @@ class HomeViewModel @Inject constructor(
 
                     if (currentSelected == null && categories.isNotEmpty()) {
                         val defaultCat = defaultId?.let { id -> categories.find { it.id == id } }
-                        val favoritesCat = categories.find { it.id == VirtualCategoryIds.FAVORITES }
+                        // beOUT: an empty Favorites group is not a start page; open All channels instead
+                        val favoritesCat = categories.find { it.id == VirtualCategoryIds.FAVORITES }?.takeIf { it.count > 0 }
+                        val allCat = categories.find { it.id == ChannelRepository.ALL_CHANNELS_ID }
 
                         if (defaultCat != null) selectCategory(defaultCat)
                         else if (favoritesCat != null) selectCategory(favoritesCat)
-                        else selectCategory(categories.first())
+                        else if (allCat != null) selectCategory(allCat)
+                        else selectCategory(categories.first { it.id != VirtualCategoryIds.FAVORITES || categories.size == 1 })
                     } else if (currentSelected != null) {
                         val reselectedCat = categories.find { it.id == currentSelected.id }
 
@@ -539,10 +542,12 @@ class HomeViewModel @Inject constructor(
                             }
                         } else {
                             val defaultCat = defaultId?.let { id -> categories.find { it.id == id } }
-                            val favoritesCat = categories.find { it.id == VirtualCategoryIds.FAVORITES }
+                            val favoritesCat = categories.find { it.id == VirtualCategoryIds.FAVORITES }?.takeIf { it.count > 0 }
+                            val allCat = categories.find { it.id == ChannelRepository.ALL_CHANNELS_ID }
 
                             if (defaultCat != null) selectCategory(defaultCat)
                             else if (favoritesCat != null) selectCategory(favoritesCat)
+                            else if (allCat != null) selectCategory(allCat)
                             else if (categories.isNotEmpty()) selectCategory(categories.first())
                         }
                     }

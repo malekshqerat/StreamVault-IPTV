@@ -33,6 +33,15 @@ class TitleTextTest {
     }
 
     @Test
+    fun group_turnsRaisedLettersNormalAndKeepsTheCountry() {
+        assertEquals("AR · BEIN SPORTS NM ⚽", TitleText.group("AR| BEIN SPORTS ᴺᴹ ⚽"))
+        assertEquals("AR · FOOTBALL 8K PPV ⚽", TitleText.group("AR| FOOTBALL ⁸ᴷ ᴾᴾⱽ⚽"))
+        assertEquals("IR · PERSIAN SUB/DUB", TitleText.group("IR - PERSIAN SUB/DUB"))
+        assertEquals("TOP MOVIES 4K 3840P DOLBy AUDIO", TitleText.group("TOP MOVIES ⁴ᴷ ³⁸⁴⁰ᴾ DOLBy AUDIO"))
+        assertEquals("Action", TitleText.group("Action"))
+    }
+
+    @Test
     fun display_keepsNormalTitles() {
         assertEquals("Spider-Man: No Way Home", TitleText.display("Spider-Man: No Way Home"))
         assertEquals("Up", TitleText.display("Up"))

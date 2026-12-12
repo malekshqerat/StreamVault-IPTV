@@ -50,13 +50,15 @@ fun <T : Any> CategoryRow(
     ) {
         if (onSeeAll != null) {
             val seeAllFocusRequester = remember { FocusRequester() }
-            Column(
+            // beOUT: "See all" is a small button on the title's line, not a line of its own
+            androidx.compose.foundation.layout.Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 28.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(start = 28.dp, end = 28.dp, top = 16.dp, bottom = 2.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                AppSectionHeader(title = title)
+                AppSectionHeader(title = com.streamvault.app.tmdb.TitleText.group(title), modifier = Modifier.weight(1f, fill = false))
                 Surface(
                     onClick = onSeeAll,
                     modifier = Modifier
@@ -81,14 +83,14 @@ fun <T : Any> CategoryRow(
                 ) {
                     Text(
                         text = stringResource(R.string.category_see_all),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
             }
         } else {
             AppSectionHeader(
-                title = title,
+                title = com.streamvault.app.tmdb.TitleText.group(title),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 28.dp, end = 20.dp, top = 16.dp, bottom = 4.dp)
