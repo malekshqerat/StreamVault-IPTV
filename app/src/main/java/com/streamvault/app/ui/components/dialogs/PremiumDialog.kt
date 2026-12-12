@@ -108,9 +108,9 @@ fun PremiumDialog(
                                 .background(
                                     Brush.verticalGradient(
                                         colors = listOf(
-                                            AppColors.BrandMuted.copy(alpha = 0.18f),
+                                            AppColors.VioletDeep.copy(alpha = 0.55f),
                                             AppColors.SurfaceElevated,
-                                            AppColors.Surface
+                                            AppColors.CanvasElevated
                                         )
                                     )
                                 )
@@ -177,9 +177,9 @@ fun PremiumDialog(
                                 .background(
                                     Brush.verticalGradient(
                                         colors = listOf(
-                                            AppColors.BrandMuted.copy(alpha = 0.18f),
+                                            AppColors.VioletDeep.copy(alpha = 0.55f),
                                             AppColors.SurfaceElevated,
-                                            AppColors.Surface
+                                            AppColors.CanvasElevated
                                         )
                                     )
                                 )
@@ -251,14 +251,15 @@ fun PremiumDialogActionButton(
         colors = ButtonDefaults.colors(
             containerColor = containerColor,
             contentColor = contentColor,
-            focusedContainerColor = if (destructive) AppColors.Live else AppColors.SurfaceEmphasis,
-            focusedContentColor = AppColors.Focus,
+            // beOUT Cinema: the focused button turns white with dark text
+            focusedContainerColor = if (destructive) AppColors.Live else AppColors.Focus,
+            focusedContentColor = if (destructive) AppColors.Focus else AppColors.Canvas,
             disabledContainerColor = AppColors.Surface.copy(alpha = 0.85f),
             disabledContentColor = AppColors.TextDisabled
         ),
         border = ButtonDefaults.border(
             focusedBorder = androidx.tv.material3.Border(
-                border = BorderStroke(FocusSpec.BorderWidth, AppColors.Focus)
+                border = BorderStroke(2.dp, AppColors.Brand)
             )
         ),
         scale = ButtonDefaults.scale(focusedScale = FocusSpec.FocusedScale)
@@ -293,14 +294,15 @@ fun PremiumDialogFooterButton(
         colors = ButtonDefaults.colors(
             containerColor = containerColor,
             contentColor = contentColor,
-            focusedContainerColor = if (destructive) AppColors.Live else AppColors.SurfaceEmphasis,
-            focusedContentColor = AppColors.Focus,
+            // beOUT Cinema: the focused button turns white with dark text
+            focusedContainerColor = if (destructive) AppColors.Live else AppColors.Focus,
+            focusedContentColor = if (destructive) AppColors.Focus else AppColors.Canvas,
             disabledContainerColor = AppColors.Surface.copy(alpha = 0.85f),
             disabledContentColor = AppColors.TextDisabled
         ),
         border = ButtonDefaults.border(
             focusedBorder = androidx.tv.material3.Border(
-                border = BorderStroke(FocusSpec.BorderWidth, AppColors.Focus)
+                border = BorderStroke(2.dp, AppColors.Brand)
             )
         ),
         scale = ButtonDefaults.scale(focusedScale = FocusSpec.FocusedScale)

@@ -374,10 +374,10 @@ fun EpgRow(
                     isFocused = it.isFocused
                 },
             colors = ClickableSurfaceDefaults.colors(
-                containerColor = SurfaceElevated,
-                focusedContainerColor = SurfaceHighlight
+                containerColor = com.streamvault.app.ui.design.AppColors.Glass,
+                focusedContainerColor = Primary.copy(alpha = 0.45f)
             ),
-            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
+            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
             border = ClickableSurfaceDefaults.border(
                 focusedBorder = Border(
                     border = BorderStroke(2.dp, FocusBorder),
@@ -586,11 +586,12 @@ fun ProgramItem(
                 }
                 isFocused = it.isFocused
             },
+        // beOUT Cinema guide: the programme on air now in violet, the focused one in solid violet
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (isCurrent) Primary.copy(alpha = 0.2f) else SurfaceElevated,
-            focusedContainerColor = SurfaceHighlight
+            containerColor = if (isCurrent) Primary.copy(alpha = 0.28f) else com.streamvault.app.ui.design.AppColors.Glass,
+            focusedContainerColor = Primary.copy(alpha = 0.62f)
         ),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
         border = ClickableSurfaceDefaults.border(
             border = Border(
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),

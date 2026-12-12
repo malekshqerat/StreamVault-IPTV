@@ -1562,4 +1562,5 @@
     <string name="beout_sports_empty">No matches on this day</string>
     <string name="beout_sports_error">Matches could not be loaded. Check the connection and try again.</string>
     <string name="beout_notice_ok">OK</string>
+    <string name="beout_pick_for_me">Pick for me</string>
 </resources>

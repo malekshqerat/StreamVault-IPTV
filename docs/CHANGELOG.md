@@ -19,6 +19,8 @@ All notable product changes are recorded in this document.
 - Episode lengths read "2h 39m".
 - Changing channels shows a slim receiver banner (number, logo, name, programme now and next, progress, clock); the full channel menu opens with OK.
 - The channel menu buttons are single-word pills.
+- Dialogs, selection lists, the sign-in screen and the programme guide use the new look (glass panels, violet highlights, white focused buttons).
+- "Pick for me" on the home opens a random well-rated title of your subscription.
 
 ## [1.5.0] - 2026-12-11
 
