@@ -5,6 +5,9 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -231,7 +234,7 @@ fun AmbientBackdropLayer(state: AmbientBackdrop, modifier: Modifier = Modifier) 
                 .background(Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Transparent, 0.78f to AppColors.Canvas.copy(alpha = 0.92f), 1f to AppColors.Canvas))
         )
         // below the hero the picture fades back, so it never mixes with the cards
-        val dim by androidx.compose.animation.core.animateFloatAsState(if (state.scrolled) 0.8f else 0f, tween(350), label = "backdropDim")
+        val dim by androidx.compose.animation.core.animateFloatAsState(if (state.scrolled) 1f else 0f, tween(300), label = "backdropDim")
         if (dim > 0f) {
             Box(
                 Modifier
@@ -250,6 +253,10 @@ fun TrackBackdropScroll(listState: androidx.compose.foundation.lazy.LazyListStat
         androidx.compose.runtime.snapshotFlow { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 160 }
             .collect { backdrop.scrolled = it }
     }
+    // leaving the page brings the picture back for the next one
+    androidx.compose.runtime.DisposableEffect(backdrop) {
+        onDispose { backdrop.scrolled = false }
+    }
 }
 
 /**
@@ -266,7 +273,11 @@ fun BeoutSideRail(
 ) {
     val items = remember(com.streamvault.app.beout.BeoutConfig.nav) { beoutRailItems() }
     val requesters = remember(items) { items.associate { it.route to FocusRequester() } }
-    var expanded by remember { mutableStateOf(false) }
+    // opens when the remote/keyboard focus is inside it, or when the mouse is over it (Android players on a PC)
+    var focusedInside by remember { mutableStateOf(false) }
+    val hoverSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val hovered by hoverSource.collectIsHoveredAsState()
+    val expanded = focusedInside || hovered
     val width by animateDpAsState(if (expanded) 236.dp else BeoutRailWidth, tween(180), label = "railWidth")
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val fade = if (expanded) {
@@ -283,16 +294,18 @@ fun BeoutSideRail(
             .zIndex(2f)
             .fillMaxHeight()
             .width(if (expanded) width + 40.dp else width)
+            .hoverable(hoverSource)
             .background(Brush.horizontalGradient(if (rtl) fade.reversed() else fade))
     ) {
         Column(
             modifier = Modifier
                 .fillMaxHeight()
                 .width(width)
-                .onFocusChanged { expanded = it.hasFocus }
+                .onFocusChanged { focusedInside = it.hasFocus }
                 .focusProperties {
                     onEnter = { active?.let { requesters[it.route] }?.requestFocus() }
                 }
+                .focusGroup()
                 .padding(horizontal = 16.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -471,6 +484,32 @@ object BeoutIcons {
     val Guide = line("guide", "M4 5h16M4 12h16M4 19h16", "M9 5v14")
     val Plus = line("plus", "M12 5v14M5 12h14")
     val Sports = line("sports", "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0", "M12 7l4 3-1.5 5h-5L8 10z", "M12 3v4M16 10l4.5-1.5M14.5 15l2.5 4M9.5 15L7 19M8 10L3.5 8.5")
+    private fun solid(name: String, vararg paths: String): ImageVector {
+        val b = ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+        paths.forEach { d -> b.addPath(pathData = addPathNodes(d), fill = SolidColor(Color.Black)) }
+        return b.build()
+    }
+
+    // player
+    val Play = solid("play", "M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z")
+    val Pause = solid("pause", "M7 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z", "M14 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z")
+    val Back10 = line("back10", "M4 12a8 8 0 1 0 2.4-5.7", "M4 3v4h4", "M10 10v5", "M13 10h2v5h-2z")
+    val Forward10 = line("forward10", "M20 12a8 8 0 1 1-2.4-5.7", "M20 3v4h-4", "M9 10v5", "M12 10h2v5h-2z")
+    val Subtitles = line("subtitles", "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z", "M7 14h4M13 14h4M7 10h2M11 10h6")
+    val Audio = line("audio", "M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2")
+    val Quality = line("quality", "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z", "M7 9v6M7 12h3M10 9v6M14 9v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2z")
+    val Episodes = line("episodes", "M4 6h11M4 12h11M4 18h11", "M19 6v.01M19 12v.01M19 18v.01")
+    val Speed = line("speed", "M4 16a8 8 0 1 1 16 0", "M12 16l4-5", "M4 20h16")
+    val More = line("more", "M5 12v.01M12 12v.01M19 12v.01")
+    val Volume = line("volume", "M4 9h3l5-4v14l-5-4H4z", "M16 9a4 4 0 0 1 0 6", "M18.5 6.5a8 8 0 0 1 0 11")
+    val Muted = line("muted", "M4 9h3l5-4v14l-5-4H4z", "M16 9l5 6M21 9l-5 6")
+    val Pip = line("pip", "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z", "M12 12h6v4h-6z")
+    val Cast = line("cast", "M3 8V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-6", "M3 12a7 7 0 0 1 7 7M3 16a3 3 0 0 1 3 3M3 19v.01")
+    val Aspect = line("aspect", "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z", "M7 11V8h3M17 13v3h-3")
+    val Timer = line("timer", "M12 21a8 8 0 1 0 0-16a8 8 0 1 0 0 16z", "M12 9v4l2 2", "M10 2h4")
+    val Moon = line("moon", "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z")
+    val Sync = line("sync", "M4 9a8 8 0 0 1 14-3l2 2", "M20 4v4h-4", "M20 15a8 8 0 0 1-14 3l-2-2", "M4 20v-4h4")
+
     val Settings = line(
         "settings",
         "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",

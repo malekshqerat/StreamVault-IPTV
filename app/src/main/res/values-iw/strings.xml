@@ -1488,4 +1488,5 @@
     <string name="beout_update_required_title">נדרש עדכון</string>
     <string name="beout_update_required_text">גרסה זו של beOUT Streams אינה נתמכת עוד. התקן את הגרסה החדשה כדי להמשיך.</string>
     <string name="beout_update_required_button">הורד את העדכון</string>
+    <string name="beout_player_more">עוד</string>
 </resources>

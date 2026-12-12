@@ -92,7 +92,8 @@ import com.streamvault.app.ui.interaction.TvIconButton
 
 private data class PlayerActionSpec(
     val label: String,
-    val onClick: () -> Unit
+    val onClick: () -> Unit,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector? = null
 )
 
 @Composable
@@ -446,7 +447,10 @@ private fun PlayerTopBar(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            if (contentType != "LIVE") {
+                // beOUT: on films and episodes the name is written once, in the bar below
+                Spacer(modifier = Modifier.width(1.dp))
+            } else Column {
                 PlayerMetaPill(
                     text = when (contentType) {
                         "LIVE" -> stringResource(R.string.nav_live_tv)
@@ -574,6 +578,62 @@ private fun PlayerBottomBar(
     modifier: Modifier = Modifier
 ) {
     val isVod = contentType != "LIVE" || isCatchUpPlayback
+    if (contentType != "LIVE") {
+        // beOUT 1.7.2: films and episodes get an open bar over a dark fade, so the picture stays visible
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.35f to com.streamvault.app.ui.design.AppColors.Canvas.copy(alpha = 0.55f),
+                        1f to com.streamvault.app.ui.design.AppColors.Canvas.copy(alpha = 0.96f)
+                    )
+                )
+                .padding(start = 48.dp, end = 48.dp, top = 72.dp, bottom = 28.dp)
+        ) {
+            PlayerVodInfo(
+                title = title,
+                contentType = contentType,
+                isPlaying = isPlaying,
+                currentPosition = currentPosition,
+                duration = duration,
+                aspectRatioLabel = aspectRatioLabel,
+                subtitleTrackCount = subtitleTrackCount,
+                audioTrackCount = audioTrackCount,
+                videoQualityCount = videoQualityCount,
+                isMuted = isMuted,
+                playbackSpeed = playbackSpeed,
+                sleepTimerUiState = sleepTimerUiState,
+                playButtonFocusRequester = playButtonFocusRequester,
+                quickActionsFocusRequester = quickActionsFocusRequester,
+                onSeekToPosition = onSeekToPosition,
+                onSetScrubbingMode = onSetScrubbingMode,
+                onToggleAspectRatio = onToggleAspectRatio,
+                onOpenSubtitleTracks = onOpenSubtitleTracks,
+                onOpenAudioTracks = onOpenAudioTracks,
+                onOpenVideoTracks = onOpenVideoTracks,
+                onOpenPlaybackSpeed = onOpenPlaybackSpeed,
+                onOpenStopPlaybackTimer = onOpenStopPlaybackTimer,
+                onOpenIdleStandbyTimer = onOpenIdleStandbyTimer,
+                onOpenAudioVideoSync = onOpenAudioVideoSync,
+                audioVideoSyncEnabled = audioVideoSyncEnabled,
+                showEpisodesAction = showEpisodesAction,
+                onOpenEpisodes = onOpenEpisodes,
+                onEnterPictureInPicture = onEnterPictureInPicture,
+                onToggleMute = onToggleMute,
+                isCastConnected = isCastConnected,
+                onCast = onCast,
+                onStopCasting = onStopCasting,
+                onTogglePlayPause = onTogglePlayPause,
+                onSeekBackward = onSeekBackward,
+                onSeekForward = onSeekForward,
+                seekPreview = seekPreview,
+                onSeekPreviewPositionChanged = onSeekPreviewPositionChanged
+            )
+        }
+        return
+    }
     val bottomBarWidthFraction = if (isVod) 0.78f else 1f
     Box(
         modifier = modifier
@@ -1028,61 +1088,50 @@ private fun PlayerVodInfo(
     }
 
     val playbackLabel = stringResource(R.string.player_playback_label)
-    val actions = buildList {
+    // beOUT 1.7.2: the main tools stay in one row with an icon each; the rest open under "More"
+    val primaryActions = buildList {
+        if (subtitleTrackCount > 0) add(PlayerActionSpec(stringResource(R.string.player_subs), onOpenSubtitleTracks, com.streamvault.app.ui.components.shell.BeoutIcons.Subtitles))
+        if (audioTrackCount > 0) add(PlayerActionSpec(stringResource(R.string.player_audio), onOpenAudioTracks, com.streamvault.app.ui.components.shell.BeoutIcons.Audio))
+        if (videoQualityCount > 0) add(PlayerActionSpec(stringResource(R.string.player_video_quality), onOpenVideoTracks, com.streamvault.app.ui.components.shell.BeoutIcons.Quality))
+        if (showEpisodesAction) add(PlayerActionSpec(stringResource(R.string.player_episodes), onOpenEpisodes, com.streamvault.app.ui.components.shell.BeoutIcons.Episodes))
+        add(PlayerActionSpec(formatPlaybackSpeedLabel(playbackSpeed), onOpenPlaybackSpeed, com.streamvault.app.ui.components.shell.BeoutIcons.Speed))
+    }
+    val secondaryActions = buildList {
         add(PlayerActionSpec(
             stringResource(if (isMuted) R.string.player_unmute else R.string.player_mute),
-            onToggleMute
+            onToggleMute,
+            if (isMuted) com.streamvault.app.ui.components.shell.BeoutIcons.Muted else com.streamvault.app.ui.components.shell.BeoutIcons.Volume
         ))
-        if (subtitleTrackCount > 0) {
-            add(PlayerActionSpec(stringResource(R.string.player_subs), onOpenSubtitleTracks))
-        }
-        if (videoQualityCount > 0) {
-            add(PlayerActionSpec(stringResource(R.string.player_video_quality), onOpenVideoTracks))
-        }
-        if (showEpisodesAction) {
-            add(PlayerActionSpec(stringResource(R.string.player_episodes), onOpenEpisodes))
-        }
-        if (audioTrackCount > 0) {
-            add(PlayerActionSpec(stringResource(R.string.player_audio), onOpenAudioTracks))
-        }
-        add(
-            PlayerActionSpec(
-                stringResource(R.string.player_playback_speed_value, formatPlaybackSpeedLabel(playbackSpeed)),
-                onOpenPlaybackSpeed
-            )
-        )
         if (audioVideoSyncEnabled && !isCastConnected) {
-            add(PlayerActionSpec(stringResource(R.string.player_av_sync_short), onOpenAudioVideoSync))
+            add(PlayerActionSpec(stringResource(R.string.player_av_sync_short), onOpenAudioVideoSync, com.streamvault.app.ui.components.shell.BeoutIcons.Sync))
         }
         add(PlayerActionSpec(
             sleepTimerActionLabel(
                 title = stringResource(R.string.player_stop_playback_after),
-                activeLabel = stringResource(
-                    R.string.player_stop_timer_status,
-                    formatTimerRemaining(sleepTimerUiState.stopRemainingMs)
-                ),
+                activeLabel = stringResource(R.string.player_stop_timer_status, formatTimerRemaining(sleepTimerUiState.stopRemainingMs)),
                 active = sleepTimerUiState.stopTimerActive
             ),
-            onOpenStopPlaybackTimer
+            onOpenStopPlaybackTimer,
+            com.streamvault.app.ui.components.shell.BeoutIcons.Timer
         ))
         add(PlayerActionSpec(
             sleepTimerActionLabel(
                 title = stringResource(R.string.player_idle_standby_after),
-                activeLabel = stringResource(
-                    R.string.player_idle_timer_status,
-                    formatTimerRemaining(sleepTimerUiState.idleRemainingMs)
-                ),
+                activeLabel = stringResource(R.string.player_idle_timer_status, formatTimerRemaining(sleepTimerUiState.idleRemainingMs)),
                 active = sleepTimerUiState.idleTimerActive
             ),
-            onOpenIdleStandbyTimer
+            onOpenIdleStandbyTimer,
+            com.streamvault.app.ui.components.shell.BeoutIcons.Moon
         ))
         add(PlayerActionSpec(
             stringResource(if (isCastConnected) R.string.player_stop_casting else R.string.player_cast),
-            if (isCastConnected) onStopCasting else onCast
+            if (isCastConnected) onStopCasting else onCast,
+            com.streamvault.app.ui.components.shell.BeoutIcons.Cast
         ))
-        add(PlayerActionSpec(stringResource(R.string.player_picture_in_picture), onEnterPictureInPicture))
-        add(PlayerActionSpec(stringResource(R.string.player_aspect_ratio_label, aspectRatioLabel), onToggleAspectRatio))
+        add(PlayerActionSpec(stringResource(R.string.player_picture_in_picture), onEnterPictureInPicture, com.streamvault.app.ui.components.shell.BeoutIcons.Pip))
+        add(PlayerActionSpec(stringResource(R.string.player_aspect_ratio_label, aspectRatioLabel), onToggleAspectRatio, com.streamvault.app.ui.components.shell.BeoutIcons.Aspect))
     }
+    var moreOpen by remember { mutableStateOf(false) }
     var sliderValue by remember(duration, currentPosition) {
         mutableStateOf(if (duration > 0) currentPosition.toFloat() / duration.toFloat() else 0f)
     }
@@ -1097,217 +1146,203 @@ private fun PlayerVodInfo(
         }
     }
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(
-            when {
-                compactControls -> 8.dp
-                tabletControls -> 10.dp
-                else -> 12.dp
-            }
+    val parts = remember(title) { com.streamvault.app.tmdb.TitleText.episode(title) }
+    val seasonEpisode = buildList {
+        parts.season?.let { add(stringResource(R.string.beout_season_n, it)) }
+        parts.episode?.let { add(stringResource(R.string.label_episode_full, it)) }
+    }.joinToString(" \u00B7 ")
+
+    // title, written once
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        com.streamvault.app.ui.components.shell.RibbonMark(height = 26.dp)
+        Text(
+            text = parts.name,
+            style = MaterialTheme.typography.headlineMedium,
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
         )
+    }
+    Row(
+        modifier = Modifier.padding(start = 21.dp, top = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        PlayerMetaPill(
-            text = if (contentType == "MOVIE") {
-                stringResource(R.string.player_type_movie)
-            } else {
-                stringResource(R.string.player_type_series)
+        Text(
+            text = seasonEpisode.ifBlank {
+                if (contentType == "MOVIE") stringResource(R.string.player_type_movie) else stringResource(R.string.player_type_series)
             },
-            accent = true
+            style = MaterialTheme.typography.labelLarge,
+            color = com.streamvault.app.ui.design.AppColors.TextSecondary
         )
         if (isMuted) {
             PlayerMetaPill(text = stringResource(R.string.player_muted_badge))
         }
+    }
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    AnimatedVisibility(visible = seekPreview.visible) {
+        PlayerSeekPreviewCard(
+            preview = seekPreview,
+            previewHeight = when {
+                compactControls -> 96.dp
+                tabletControls -> 106.dp
+                else -> 118.dp
+            },
+            modifier = Modifier
+                .padding(bottom = 8.dp)
+                .width(seekPreviewWidth)
+        )
+    }
+
+    // progress
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = title,
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color.White.copy(alpha = 0.82f),
-            maxLines = 1
+            text = formatDuration(
+                if (isScrubbing && duration > 0) (sliderValue * duration).toLong() else currentPosition
+            ),
+            style = MaterialTheme.typography.labelLarge,
+            color = Color.White
+        )
+        Slider(
+            value = sliderValue,
+            onValueChange = { newValue ->
+                val clampedValue = newValue.coerceIn(0f, 1f)
+                if (!isScrubbing) {
+                    isScrubbing = true
+                    latestScrubbingCallback(true)
+                }
+                sliderValue = clampedValue
+                if (duration > 0) {
+                    latestSeekPreviewPositionChanged((clampedValue * duration).toLong())
+                }
+            },
+            onValueChangeFinished = {
+                if (duration > 0) {
+                    latestSeekCallback((sliderValue.coerceIn(0f, 1f) * duration).toLong())
+                }
+                if (isScrubbing) {
+                    latestScrubbingCallback(false)
+                    isScrubbing = false
+                }
+                latestSeekPreviewPositionChanged(null)
+            },
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 14.dp)
+                .semantics { contentDescription = playbackLabel },
+            enabled = duration > 0,
+            colors = SliderDefaults.colors(
+                thumbColor = Color.White,
+                activeTrackColor = com.streamvault.app.ui.design.AppColors.BrandFuchsia,
+                inactiveTrackColor = Color.White.copy(alpha = 0.18f)
+            )
+        )
+        Text(
+            text = if (duration > 0) "-" + formatDuration((duration - currentPosition).coerceAtLeast(0L)) else formatDuration(duration),
+            style = MaterialTheme.typography.labelLarge,
+            color = Color.White.copy(alpha = 0.72f)
         )
     }
 
     Spacer(modifier = Modifier.height(10.dp))
 
-    Surface(
-        shape = com.streamvault.app.ui.design.BeoutShapes.Card,
-        colors = SurfaceDefaults.colors(containerColor = Color.White.copy(alpha = 0.06f))
+    // play controls on one side, tools on the other
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(outerSpacing)
     ) {
-        Row(
+        PlayerTransportButton(
+            icon = com.streamvault.app.ui.components.shell.BeoutIcons.Back10,
+            contentDescription = stringResource(R.string.player_rewind),
+            onClick = onSeekBackward,
+            buttonSize = transportButtonSize
+        )
+        TvClickableSurface(
+            onClick = onTogglePlayPause,
+            shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
+            colors = ClickableSurfaceDefaults.colors(
+                containerColor = Color.White,
+                focusedContainerColor = Color.White
+            ),
+            border = ClickableSurfaceDefaults.border(
+                focusedBorder = androidx.tv.material3.Border(
+                    androidx.compose.foundation.BorderStroke(3.dp, com.streamvault.app.ui.design.AppColors.FocusRing),
+                    shape = com.streamvault.app.ui.design.BeoutShapes.Button
+                )
+            ),
+            glow = ClickableSurfaceDefaults.glow(
+                focusedGlow = androidx.tv.material3.Glow(
+                    elevationColor = com.streamvault.app.ui.design.AppColors.BrandFuchsia.copy(alpha = 0.6f),
+                    elevation = 16.dp
+                )
+            ),
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(outerSpacing),
-            verticalAlignment = Alignment.CenterVertically
+                .size(playButtonSize)
+                .focusRequester(playButtonFocusRequester)
+                .semantics { contentDescription = playbackLabel }
         ) {
-            Surface(
-                shape = com.streamvault.app.ui.design.BeoutShapes.Button,
-                colors = SurfaceDefaults.colors(containerColor = Color.Black.copy(alpha = 0.24f))
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = transportGroupHorizontalPadding, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(
-                        when {
-                            compactControls -> 6.dp
-                            tabletControls -> 7.dp
-                            else -> 8.dp
-                        }
-                    ),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    PlayerTransportButton(
-                        label = "\u23EA",
-                        contentDescription = stringResource(R.string.player_rewind),
-                        onClick = onSeekBackward,
-                        buttonSize = transportButtonSize,
-                        modifier = Modifier.focusProperties {
-                            down = quickActionsFocusRequester
-                        }
-                    )
-                    TvClickableSurface(
-                        onClick = onTogglePlayPause,
-                        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
-                        colors = ClickableSurfaceDefaults.colors(
-                            containerColor = Primary.copy(alpha = 0.84f),
-                            focusedContainerColor = Primary
-                        ),
-                        modifier = Modifier
-                            .size(playButtonSize)
-                            .focusRequester(playButtonFocusRequester)
-                            .focusProperties {
-                                down = quickActionsFocusRequester
-                            }
-                            .semantics { contentDescription = playbackLabel }
-                    ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                            if (isPlaying) {
-                                Text(
-                                    text = "II",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = Color.White
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Default.PlayArrow,
-                                    contentDescription = stringResource(R.string.player_play),
-                                    tint = Color.White,
-                                    modifier = Modifier.size(playIconSize)
-                                )
-                            }
-                        }
-                    }
-                    PlayerTransportButton(
-                        label = "\u23E9",
-                        contentDescription = stringResource(R.string.player_forward),
-                        onClick = onSeekForward,
-                        buttonSize = transportButtonSize,
-                        modifier = Modifier.focusProperties {
-                            down = quickActionsFocusRequester
-                        }
-                    )
-                }
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                Icon(
+                    imageVector = if (isPlaying) com.streamvault.app.ui.components.shell.BeoutIcons.Pause else com.streamvault.app.ui.components.shell.BeoutIcons.Play,
+                    contentDescription = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
+                    tint = com.streamvault.app.ui.design.AppColors.Canvas,
+                    modifier = Modifier.size(playIconSize)
+                )
             }
+        }
+        PlayerTransportButton(
+            icon = com.streamvault.app.ui.components.shell.BeoutIcons.Forward10,
+            contentDescription = stringResource(R.string.player_forward),
+            onClick = onSeekForward,
+            buttonSize = transportButtonSize
+        )
 
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                AnimatedVisibility(visible = seekPreview.visible) {
-                    PlayerSeekPreviewCard(
-                        preview = seekPreview,
-                        previewHeight = when {
-                            compactControls -> 96.dp
-                            tabletControls -> 106.dp
-                            else -> 118.dp
-                        },
-                        modifier = Modifier.width(seekPreviewWidth)
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = playbackLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color.White.copy(alpha = 0.78f)
-                    )
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White.copy(alpha = 0.58f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = formatDuration(
-                            if (isScrubbing && duration > 0) {
-                                (sliderValue * duration).toLong()
-                            } else {
-                                currentPosition
-                            }
-                        ),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White
-                    )
-                    Slider(
-                        value = sliderValue,
-                        onValueChange = { newValue ->
-                            val clampedValue = newValue.coerceIn(0f, 1f)
-                            if (!isScrubbing) {
-                                isScrubbing = true
-                                latestScrubbingCallback(true)
-                            }
-                            sliderValue = clampedValue
-                            if (duration > 0) {
-                                latestSeekPreviewPositionChanged((clampedValue * duration).toLong())
-                            }
-                        },
-                        onValueChangeFinished = {
-                            if (duration > 0) {
-                                latestSeekCallback((sliderValue.coerceIn(0f, 1f) * duration).toLong())
-                            }
-                            if (isScrubbing) {
-                                latestScrubbingCallback(false)
-                                isScrubbing = false
-                            }
-                            latestSeekPreviewPositionChanged(null)
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(horizontal = 12.dp)
-                            .focusProperties {
-                                down = quickActionsFocusRequester
-                            }
-                            .semantics { contentDescription = playbackLabel },
-                        enabled = duration > 0,
-                        colors = SliderDefaults.colors(
-                            activeTrackColor = Primary,
-                            inactiveTrackColor = Color.White.copy(alpha = 0.2f)
-                        )
-                    )
-                    Text(
-                        text = formatDuration(duration),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White
-                    )
-                }
+        LazyRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            contentPadding = PaddingValues(start = 12.dp)
+        ) {
+            itemsIndexed(primaryActions) { index, action ->
+                PlayerQuickSettingsButton(
+                    text = action.label,
+                    onClick = action.onClick,
+                    icon = action.icon,
+                    modifier = if (index == 0) Modifier.focusRequester(quickActionsFocusRequester) else Modifier
+                )
+            }
+            item(key = "more") {
+                PlayerQuickSettingsButton(
+                    text = stringResource(R.string.beout_player_more),
+                    onClick = { moreOpen = !moreOpen },
+                    icon = com.streamvault.app.ui.components.shell.BeoutIcons.More,
+                    modifier = if (primaryActions.isEmpty()) Modifier.focusRequester(quickActionsFocusRequester) else Modifier
+                )
             }
         }
     }
 
-    PlayerQuickActionRows(
-        primaryActions = actions,
-        secondaryActions = emptyList(),
-        firstActionFocusRequester = quickActionsFocusRequester,
-        primaryActionsUpFocusRequester = playButtonFocusRequester,
-        singleRow = true,
-        compactButtons = true
-    )
+    AnimatedVisibility(visible = moreOpen) {
+        LazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+        ) {
+            itemsIndexed(secondaryActions) { _, action ->
+                PlayerQuickSettingsButton(
+                    text = action.label,
+                    onClick = action.onClick,
+                    icon = action.icon,
+                    compact = true
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -1417,41 +1452,50 @@ private fun PlayerQuickSettingsButton(
     text: String,
     onClick: () -> Unit,
     compact: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null
 ) {
     TvClickableSurface(
         onClick = onClick,
         // beOUT Cinema player: glass pills, solid violet with a white ring when focused
         shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color.White.copy(alpha = 0.12f),
-            focusedContainerColor = Primary
+            containerColor = Color.White.copy(alpha = 0.10f),
+            focusedContainerColor = Color.White.copy(alpha = 0.22f)
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = androidx.tv.material3.Border(
-                androidx.compose.foundation.BorderStroke(2.dp, Color.White),
+                androidx.compose.foundation.BorderStroke(2.dp, com.streamvault.app.ui.design.AppColors.FocusRing),
                 shape = com.streamvault.app.ui.design.BeoutShapes.Button
             )
         ),
         modifier = modifier
     ) {
-        Text(
-            text = text,
-            color = Color.White,
-            style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        Row(
             modifier = Modifier.padding(
                 horizontal = if (compact) 12.dp else 14.dp,
                 vertical = if (compact) 7.dp else 9.dp
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            if (icon != null) {
+                Icon(imageVector = icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(if (compact) 16.dp else 18.dp))
+            }
+            Text(
+                text = text,
+                color = Color.White,
+                style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-        )
+        }
     }
 }
 
 @Composable
 private fun PlayerTransportButton(
-    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
     buttonSize: androidx.compose.ui.unit.Dp = 56.dp,
@@ -1486,12 +1530,12 @@ private fun PlayerTransportButton(
         onClick = onClick,
         shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color.White.copy(alpha = 0.12f),
-            focusedContainerColor = Primary
+            containerColor = Color.White.copy(alpha = 0.10f),
+            focusedContainerColor = Color.White.copy(alpha = 0.22f)
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = androidx.tv.material3.Border(
-                androidx.compose.foundation.BorderStroke(3.dp, Color.White),
+                androidx.compose.foundation.BorderStroke(2.dp, com.streamvault.app.ui.design.AppColors.FocusRing),
                 shape = com.streamvault.app.ui.design.BeoutShapes.Button
             )
         ),
@@ -1523,11 +1567,7 @@ private fun PlayerTransportButton(
             .semantics { this.contentDescription = contentDescription }
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.headlineSmall,
-                color = Color.White
-            )
+            Icon(imageVector = icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(buttonSize * 0.46f))
         }
     }
 
@@ -1717,7 +1757,7 @@ private fun LiveTimeshiftScrubber(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     PlayerTransportButton(
-                        label = "\u23EA",
+                        icon = com.streamvault.app.ui.components.shell.BeoutIcons.Back10,
                         contentDescription = stringResource(R.string.player_rewind),
                         onClick = onSeekBackward,
                         modifier = Modifier.focusProperties { down = quickActionsFocusRequester }
@@ -1736,10 +1776,10 @@ private fun LiveTimeshiftScrubber(
                     ) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                             if (isPlaying) {
-                                Text(text = "II", style = MaterialTheme.typography.headlineMedium, color = Color.White)
+                                Icon(imageVector = com.streamvault.app.ui.components.shell.BeoutIcons.Pause, contentDescription = stringResource(R.string.player_pause), tint = Color.White, modifier = Modifier.size(28.dp))
                             } else {
                                 Icon(
-                                    imageVector = Icons.Default.PlayArrow,
+                                    imageVector = com.streamvault.app.ui.components.shell.BeoutIcons.Play,
                                     contentDescription = stringResource(R.string.player_play),
                                     tint = Color.White,
                                     modifier = Modifier.size(30.dp)
@@ -1748,7 +1788,7 @@ private fun LiveTimeshiftScrubber(
                         }
                     }
                     PlayerTransportButton(
-                        label = "\u23E9",
+                        icon = com.streamvault.app.ui.components.shell.BeoutIcons.Forward10,
                         contentDescription = stringResource(R.string.player_forward),
                         onClick = onSeekForward,
                         modifier = Modifier.focusProperties { down = quickActionsFocusRequester }

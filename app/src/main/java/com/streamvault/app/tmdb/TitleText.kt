@@ -99,4 +99,20 @@ object TitleText {
             .trim()
         return t.ifEmpty { name.trim() }
     }
+
+    /** A series episode title split for the player: clean show name, season and episode numbers. */
+    data class EpisodeTitle(val name: String, val season: Int?, val episode: Int?)
+
+    fun episode(raw: String): EpisodeTitle {
+        val m = Regex("""\bS(\d{1,2})\s*E(\d{1,3})\b""", RegexOption.IGNORE_CASE).find(raw)
+        val base = if (m != null && m.range.first > 0) raw.substring(0, m.range.first) else raw
+        var name = clean(base)
+            .replace(Regex("""\(\s*[A-Za-z]{2,3}\s*\)"""), "")
+            .replace(Regex("""\s+"""), " ")
+            .trim()
+            .trimEnd('-', '\u2013', '|', ':', '\u00B7', ' ')
+            .trim()
+        if (name.isBlank()) name = display(raw)
+        return EpisodeTitle(name, m?.groupValues?.get(1)?.toIntOrNull(), m?.groupValues?.get(2)?.toIntOrNull())
+    }
 }

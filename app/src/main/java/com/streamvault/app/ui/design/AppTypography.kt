@@ -30,14 +30,25 @@ val PlexFamily = FontFamily(
     Font(R.font.plex_sans_arabic_bold, FontWeight.Black)
 )
 
-/** beOUT Signature headings: Reem Kufi, a geometric Kufi with Latin letters too (SIL Open Font License). */
-val KufiFamily = FontFamily(
-    Font(R.font.reem_kufi_semibold, FontWeight.Medium),
-    Font(R.font.reem_kufi_semibold, FontWeight.SemiBold),
-    Font(R.font.reem_kufi_bold, FontWeight.Bold),
-    Font(R.font.reem_kufi_bold, FontWeight.ExtraBold),
-    Font(R.font.reem_kufi_bold, FontWeight.Black)
+/** beOUT Streams: Cairo for Arabic (it also holds Latin letters), SIL Open Font License. */
+val CairoFamily = FontFamily(
+    Font(R.font.cairo_regular, FontWeight.Normal),
+    Font(R.font.cairo_medium, FontWeight.Medium),
+    Font(R.font.cairo_semibold, FontWeight.SemiBold),
+    Font(R.font.cairo_bold, FontWeight.Bold),
+    Font(R.font.cairo_bold, FontWeight.ExtraBold),
+    Font(R.font.cairo_bold, FontWeight.Black)
 )
+
+@Volatile
+private var headingFamily: FontFamily = CairoFamily
+
+/**
+ * The font for titles written directly in code: Cairo in Arabic, Inter in English (follows the app language).
+ * Kept under its old name so every screen that used the Kufi headings now gets the common font.
+ */
+val KufiFamily: FontFamily
+    get() = headingFamily
 
 private val LocaleSafeSansFamily = FontFamily.SansSerif
 
@@ -58,10 +69,14 @@ fun rememberAppTypography(): Typography {
 }
 
 private fun appTypographyFor(locale: Locale): Typography {
-    val plexLocale = locale.language.equals("en", ignoreCase = true) || locale.language.equals("ar", ignoreCase = true)
-    val fontFamily = if (plexLocale) PlexFamily else LocaleSafeSansFamily
-    val headings = if (plexLocale) KufiFamily else LocaleSafeSansFamily
-    return createTypography(fontFamily, headings)
+    // beOUT: common app fonts, Cairo for Arabic and Inter for English; other languages keep the system font
+    val fontFamily = when {
+        locale.language.equals("ar", ignoreCase = true) -> CairoFamily
+        locale.language.equals("en", ignoreCase = true) -> InterFamily
+        else -> LocaleSafeSansFamily
+    }
+    headingFamily = fontFamily
+    return createTypography(fontFamily, fontFamily)
 }
 
 private fun createTypography(fontFamily: FontFamily, headings: FontFamily = fontFamily) = Typography(
