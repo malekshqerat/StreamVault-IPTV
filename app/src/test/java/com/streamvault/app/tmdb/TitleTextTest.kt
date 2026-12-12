@@ -42,6 +42,15 @@ class TitleTextTest {
     }
 
     @Test
+    fun episode_splitsShowSeasonAndEpisode() {
+        val e = TitleText.episode("ES - Maxton Hall Un mundo entre nosotros (DE) - S01E01 - Episodio 1 - S1E1")
+        assertEquals("Maxton Hall Un mundo entre nosotros", e.name)
+        assertEquals(1, e.season)
+        assertEquals(1, e.episode)
+        assertEquals(null, TitleText.episode("Dune Part Two").season)
+    }
+
+    @Test
     fun display_keepsNormalTitles() {
         assertEquals("Spider-Man: No Way Home", TitleText.display("Spider-Man: No Way Home"))
         assertEquals("Up", TitleText.display("Up"))

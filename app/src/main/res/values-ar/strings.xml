@@ -1488,4 +1488,5 @@
     <string name="beout_update_required_title">التحديث مطلوب</string>
     <string name="beout_update_required_text">هذه النسخة من beOUT Streams لم تعد مدعومة. ثبّت أحدث نسخة للمتابعة.</string>
     <string name="beout_update_required_button">تحميل التحديث</string>
+    <string name="beout_player_more">المزيد</string>
 </resources>

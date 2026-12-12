@@ -1,6 +1,8 @@
 package com.streamvault.app.ui.screens.settings
 
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -38,6 +40,20 @@ private fun TmdbSettingsBlock() {
     var editingKey by remember { mutableStateOf(false) }
     var pickingRegion by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
+    var savedKey by remember { mutableStateOf(TmdbSettings.apiKey) }
+    // beOUT 1.7.2: after the key dialog closes, focus goes straight back to the key row. Before, nothing held the
+    // focus, so the Enter/OK press that closed the dialog could land on another button of Settings (such as the
+    // subscription card), which opened the subscription screen.
+    val keyRowRequester = remember { androidx.compose.ui.focus.FocusRequester() }
+    var dialogWasOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(editingKey) {
+        if (editingKey) {
+            dialogWasOpen = true
+        } else if (dialogWasOpen) {
+            kotlinx.coroutines.delay(60)
+            runCatching { keyRowRequester.requestFocus() }
+        }
+    }
     var detected by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
         TmdbSettings.init(context)
@@ -53,13 +69,19 @@ private fun TmdbSettingsBlock() {
             title = stringResource(R.string.settings_tmdb_title),
             subtitle = stringResource(R.string.settings_tmdb_subtitle)
         )
-        val key = TmdbSettings.apiKey
-        ClickableSettingsRow(
-            label = stringResource(R.string.settings_tmdb_key),
-            value = if (key.isBlank()) stringResource(R.string.settings_tmdb_key_none)
-            else key.take(4) + "••••" + key.takeLast(4),
-            onClick = { editingKey = true }
-        )
+        val key = savedKey
+        androidx.compose.foundation.layout.Box(
+            modifier = Modifier
+                .focusRequester(keyRowRequester)
+                .focusGroup()
+        ) {
+            ClickableSettingsRow(
+                label = stringResource(R.string.settings_tmdb_key),
+                value = if (key.isBlank()) stringResource(R.string.settings_tmdb_key_none)
+                else key.take(4) + "••••" + key.takeLast(4),
+                onClick = { editingKey = true }
+            )
+        }
         status?.let { SettingsRow(label = stringResource(R.string.settings_tmdb_status), value = it) }
         val region = TmdbSettings.region
         ClickableSettingsRow(
@@ -83,6 +105,7 @@ private fun TmdbSettingsBlock() {
                 editingKey = false
                 if (value.isBlank()) {
                     TmdbSettings.saveApiKey(context, "")
+                    savedKey = ""
                     status = statusRemoved
                 } else {
                     status = statusChecking
@@ -90,6 +113,7 @@ private fun TmdbSettingsBlock() {
                         // the key is saved only when TMDB accepts it
                         if (TmdbClient.testKey(value)) {
                             TmdbSettings.saveApiKey(context, value)
+                            savedKey = TmdbSettings.apiKey
                             status = statusOk
                         } else {
                             status = statusBad

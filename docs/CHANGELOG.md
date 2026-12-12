@@ -2,6 +2,20 @@
 
 All notable product changes are recorded in this document.
 
+## [1.7.2] - 2026-12-12
+
+### Changed
+
+- New player bar for films and episodes: the name is written once (clean, with "Season 1 · Episode 1" under it), a slim violet-fuchsia progress bar with time left, drawn icons for back 10 s / play / forward 10 s instead of emoji, and one row of tools with icons. Less used tools (sleep timers, picture in picture, cast, aspect ratio, mute) are under "More". The bar sits over a dark fade instead of a large box.
+- The Live TV player uses the same drawn icons.
+- Fonts: Cairo for Arabic and Inter for English everywhere; the Kufi headings are gone.
+- The background picture now disappears completely once you scroll below the hero.
+
+### Fixed
+
+- The folded side menu now opens when the mouse is over it (Android players on a PC) and when the remote focus enters it.
+- After saving the TMDB key in Settings, focus returns to the key row, so the same key press can no longer open the subscription screen.
+
 ## [1.7.1] - 2026-12-12
 
 ### Changed
