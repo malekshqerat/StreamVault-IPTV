@@ -80,10 +80,10 @@ object BeoutConfig {
         if (started) return
         started = true
         val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        prefs.getString(KEY_JSON, null)?.let { runCatching { apply(JSONObject(it)) } }
+        prefs.getString(KEY_JSON, null)?.let { runCatching { applyJson(JSONObject(it)) } }
         scope.launch {
             val fresh = fetch("$SITE/functions/v1/app-config", siteHeaders = true) ?: fetch(GITHUB, siteHeaders = false)
-            if (fresh != null && runCatching { apply(fresh) }.isSuccess) {
+            if (fresh != null && runCatching { applyJson(fresh) }.isSuccess) {
                 prefs.edit().putString(KEY_JSON, fresh.toString()).apply()
             }
         }
@@ -104,7 +104,7 @@ object BeoutConfig {
     }.getOrNull()
 
     /** Reads every known value; anything missing keeps its current value. */
-    private fun apply(o: JSONObject) {
+    private fun applyJson(o: JSONObject) {
         o.optJSONObject("nav")?.let { n ->
             val order = n.optJSONArray("order")?.let { a -> (0 until a.length()).map { a.optString(it) } }?.filter { it in ALL_NAV }
             val base = (order ?: ALL_NAV) + ALL_NAV.filter { order != null && it !in order }
