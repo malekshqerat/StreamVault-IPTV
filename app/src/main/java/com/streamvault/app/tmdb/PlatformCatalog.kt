@@ -31,14 +31,14 @@ object PlatformCatalog {
         StreamPlatform("shahid", "Shahid", "شاهد", rx("shahid|(^|[^\\u0600-\\u06FF])شاهد([^\\u0600-\\u06FF]|$)"), R.drawable.platform_shahid),
         StreamPlatform("bein", "beIN", "بي إن", rx("\\bbein\\b|be ?in ?(sport|movies|drama|series|box|gourmet|4k)|بي ?إن|بي ان"), R.drawable.platform_bein),
         StreamPlatform("watchit", "WATCH IT", "واتش إت", rx("watch ?it\\b|واتش ات|واتش إت|ووتش ات"), R.drawable.platform_watchit),
-        StreamPlatform("starz", "STARZ", "ستارز", rx("starz|ستارز"), null),
+        StreamPlatform("starz", "STARZ", "ستارز", rx("starz|ستارز"), R.drawable.platform_starz),
         StreamPlatform("paramount", "Paramount+", "باراماونت+", rx("paramount|باراماونت"), R.drawable.platform_paramount),
         StreamPlatform("hulu", "Hulu", "هولو", rx("\\bhulu\\b|هولو"), R.drawable.platform_hulu),
-        StreamPlatform("peacock", "Peacock", "بيكوك", rx("peacock|بيكوك"), null),
-        StreamPlatform("crunchyroll", "Crunchyroll", "كرانشي رول", rx("crunchy ?roll|كرانشي"), null),
-        StreamPlatform("yango", "Yango Play", "يانغو بلاي", rx("yango|يانغو|يانجو"), null),
-        StreamPlatform("tod", "TOD", "تود", rx("\\btod\\b"), null),
-        StreamPlatform("stc", "stc tv", "stc tv", rx("stc ?tv|jawwy|جوي تي في"), null)
+        StreamPlatform("peacock", "Peacock", "بيكوك", rx("peacock|بيكوك"), R.drawable.platform_peacock),
+        StreamPlatform("crunchyroll", "Crunchyroll", "كرانشي رول", rx("crunchy ?roll|كرانشي"), R.drawable.platform_crunchyroll),
+        StreamPlatform("yango", "Yango Play", "يانغو بلاي", rx("yango|يانغو|يانجو"), R.drawable.platform_yango),
+        StreamPlatform("tod", "TOD", "تود", rx("\\btod\\b"), R.drawable.platform_tod),
+        StreamPlatform("stc", "stc tv", "stc tv", rx("stc ?tv|jawwy|جوي تي في"), R.drawable.platform_stc)
     )
 
     fun byId(id: String): StreamPlatform? = ALL.firstOrNull { it.id == id }

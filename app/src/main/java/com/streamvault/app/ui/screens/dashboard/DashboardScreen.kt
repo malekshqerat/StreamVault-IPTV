@@ -184,6 +184,21 @@ fun DashboardScreen(
                         )
                     }
                 }
+                // beOUT: "Pick for me" opens a random well-rated title of your subscription
+                val pickPool = (beout.hero + beout.rows.flatMap { it.entries }).filter { it.available }.distinctBy { it.key }
+                if (pickPool.size >= 3) {
+                    item(key = "beout_pick") {
+                        androidx.compose.foundation.layout.Row(Modifier.padding(start = 28.dp, top = 2.dp, bottom = 6.dp)) {
+                            com.streamvault.app.ui.screens.beout.BeoutPill(
+                                text = "\u2728  " + stringResource(R.string.beout_pick_for_me),
+                                main = false
+                            ) {
+                                val good = pickPool.filter { it.rating >= 6.5 }.ifEmpty { pickPool }
+                                openEntry(good.random())
+                            }
+                        }
+                    }
+                }
                 // beOUT Streams: home of the web player /connect
                 if (uiState.favoriteChannels.isNotEmpty()) {
                     item(key = "beout_live_now") {

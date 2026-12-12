@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * beOUT Streams: TMDB settings of this device. The key is entered by hand in Settings > TMDB (nothing is built in).
+ * beOUT Streams: TMDB settings of this device. Without a key typed in Settings > TMDB the app uses the beOUT website.
  * Region "auto" means: the country detected from the internet connection (see [TmdbRegion]).
  */
 object TmdbSettings {
@@ -31,7 +31,8 @@ object TmdbSettings {
         region = p.getString(KEY_REGION, AUTO).orEmpty().ifBlank { AUTO }
     }
 
-    val hasKey: Boolean get() = apiKey.isNotBlank()
+    /** TMDB is usable: own key, a key from the beOUT panel, or the beOUT website's proxy. */
+    val hasKey: Boolean get() = TmdbClient.available()
 
     fun saveApiKey(context: Context, key: String) {
         apiKey = key.trim()

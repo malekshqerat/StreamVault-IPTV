@@ -195,6 +195,7 @@ fun PlayerScreen(
     val displayChannelNumber by viewModel.displayChannelNumber.collectAsStateWithLifecycle()
     val upcomingPrograms by viewModel.upcomingPrograms.collectAsStateWithLifecycle()
     val showChannelInfoOverlay by viewModel.showChannelInfoOverlay.collectAsStateWithLifecycle()
+    val showZapBanner by viewModel.showZapOverlay.collectAsStateWithLifecycle()
     val numericChannelInput by viewModel.numericChannelInput.collectAsStateWithLifecycle()
     
     val availableAudioTracks by viewModel.availableAudioTracks.collectAsStateWithLifecycle()
@@ -1275,6 +1276,23 @@ fun PlayerScreen(
                         viewModel.closeOverlays()
                     },
                     onOverlayInteracted = viewModel::onLiveOverlayInteraction
+                )
+            }
+
+            // beOUT Cinema: slim receiver banner while changing channels (takes no focus)
+            AnimatedVisibility(
+                visible = showZapBanner && !showChannelInfoOverlay && !showControls && contentType == "LIVE",
+                enter = slideInVertically(initialOffsetY = { it / 2 }) + fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+            ) {
+                com.streamvault.app.ui.screens.player.overlay.ChannelZapBanner(
+                    channel = currentChannel,
+                    channelNumber = displayChannelNumber,
+                    currentProgram = currentProgram,
+                    nextProgram = nextProgram
                 )
             }
 

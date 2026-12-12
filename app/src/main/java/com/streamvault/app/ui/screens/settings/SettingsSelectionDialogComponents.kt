@@ -57,10 +57,10 @@ internal fun PremiumSelectionDialog(
     Dialog(onDismissRequest = { if (canInteract) onDismiss() }) {
         val dialogContent: @Composable (Modifier) -> Unit = { resolvedModifier ->
             androidx.compose.material3.Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(22.dp),
                 color = SurfaceElevated,
                 modifier = resolvedModifier
-                    .border(1.dp, Primary.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+                    .border(1.dp, com.streamvault.app.ui.design.AppColors.GlassLine, RoundedCornerShape(22.dp))
                     .onPreviewKeyEvent(blockOpenGesture)
             ) {
                 Column(
@@ -69,8 +69,8 @@ internal fun PremiumSelectionDialog(
                 ) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Primary
+                        style = MaterialTheme.typography.titleLarge,
+                        color = com.streamvault.app.ui.design.AppColors.TextPrimary
                     )
                     HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
                     Column(
@@ -90,17 +90,17 @@ internal fun PremiumSelectionDialog(
                     ) {
                         TvClickableSurface(
                             onClick = { if (canInteract) onDismiss() },
-                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(6.dp)),
+                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(99.dp)),
                             colors = ClickableSurfaceDefaults.colors(
                                 containerColor = Primary.copy(alpha = 0.2f),
-                                focusedContainerColor = Primary.copy(alpha = 0.4f)
+                                focusedContainerColor = Primary.copy(alpha = 0.55f)
                             )
                         ) {
                             Text(
                                 text = stringResource(R.string.settings_cancel),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = Primary,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
+                                style = MaterialTheme.typography.labelLarge,
+                                color = com.streamvault.app.ui.design.AppColors.TextPrimary,
+                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
                             )
                         }
                     }

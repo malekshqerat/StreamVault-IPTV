@@ -145,12 +145,18 @@ private fun MovieDetailContent(
         )
     }
 
+    // TMDB backdrop and logo when a key is set (the provider's picture otherwise)
+    val art by androidx.compose.runtime.produceState<com.streamvault.app.tmdb.TmdbArt?>(null, movie.id) {
+        value = runCatching { com.streamvault.app.tmdb.TmdbClient.art("movie", movie.name, movie.year?.take(4)?.toIntOrNull(), movie.tmdbId) }.getOrNull()
+    }
+
     // beOUT Cinema: one details page for every title, on the full-screen picture
-    BeoutDetailFrame(backdropUrl = movie.backdropUrl ?: movie.posterUrl) {
+    BeoutDetailFrame(backdropUrl = art?.backdrop ?: movie.backdropUrl ?: movie.posterUrl) {
         item(key = "hero") {
             BeoutDetailHero(
                 label = stringResource(R.string.badge_movie),
-                title = movie.name,
+                title = com.streamvault.app.tmdb.TitleText.clean(movie.name),
+                logoUrl = art?.logo,
                 rating = movie.rating,
                 meta = listOf(movie.year.orEmpty(), movie.duration.orEmpty(), movie.genre.orEmpty()),
                 overview = movie.plot?.ifBlank { null } ?: stringResource(R.string.movie_plot_fallback),

@@ -2,6 +2,27 @@
 
 All notable product changes are recorded in this document.
 
+## [1.6.0] - 2026-12-12
+
+### Added
+
+- Sports: matches of today and the coming days (the same source as the beOUT web player), live scores, and a Watch button that opens the channel showing the match from your subscription.
+- Settings from the beOUT website: side rail buttons (show, hide, order), TMDB, sports source and channels, home rows, hero slides, contact links and a one-time message can be changed without a new release (see docs/BEOUT-APP-CONFIG.md).
+- TMDB works without typing a key: the app uses the beOUT website, which keeps the key on its server. A key typed in Settings > TMDB still wins.
+- Title logos from TMDB in the hero and on details pages, and TMDB backdrops for titles of the subscription.
+- Logos for every platform tile (STARZ, Peacock, Crunchyroll, Yango Play, TOD, stc tv).
+
+### Changed
+
+- Titles no longer show provider codes such as "4K-FR-HDR -" or "AR-TR-S -", and big headings hide the year (it is shown next to the rating).
+- Seasons are always named the same way ("Season 1", "الموسم 1"), whatever the provider wrote ("Sezon 1").
+- Episode lengths read "2h 39m".
+- Changing channels shows a slim receiver banner (number, logo, name, programme now and next, progress, clock); the full channel menu opens with OK.
+- The channel menu buttons are single-word pills.
+- Dialogs, selection lists, the sign-in screen and the programme guide use the new look (glass panels, violet highlights, white focused buttons).
+- "Pick for me" on the home opens a random well-rated title of your subscription.
+- Screensaver: after 5 minutes without a key press, the pictures of the titles you looked at drift across the screen with the emblem and the clock (not on Live TV). Any key closes it.
+
 ## [1.5.0] - 2026-12-11
 
 beOUT Cinema, stages B to E: the new look on every screen.

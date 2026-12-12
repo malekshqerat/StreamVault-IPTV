@@ -1472,4 +1472,17 @@
     <string name="beout_known_for">ידוע/ה בזכות</string>
     <string name="beout_platform_empty">במנוי שלך אין קבוצות של הפלטפורמה הזו.</string>
     <string name="beout_my_list_empty">הרשימה ריקה. לחיצה ארוכה על סרט או סדרה מוסיפה אותם.</string>
+    <string name="beout_season_n">עונה %1$d</string>
+    <string name="beout_length_hm">%1$d ש׳ %2$d ד׳</string>
+    <string name="beout_nav_sports">ספורט</string>
+    <string name="beout_sports_today">היום</string>
+    <string name="beout_sports_tomorrow">מחר</string>
+    <string name="beout_sports_live">בשידור חי</string>
+    <string name="beout_sports_finished">הסתיים</string>
+    <string name="beout_sports_watch">צפה</string>
+    <string name="beout_sports_no_channel">הערוץ של המשחק לא נמצא במנוי שלך</string>
+    <string name="beout_sports_empty">אין משחקים ביום זה</string>
+    <string name="beout_sports_error">לא ניתן לטעון משחקים. בדוק את החיבור ונסה שוב.</string>
+    <string name="beout_notice_ok">אישור</string>
+    <string name="beout_pick_for_me">בחר בשבילי</string>
 </resources>

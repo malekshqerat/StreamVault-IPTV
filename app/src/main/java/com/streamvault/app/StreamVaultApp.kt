@@ -47,6 +47,7 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
         super.onCreate()
         CrashReportStore.install(this)
         com.streamvault.app.tmdb.TmdbSettings.init(this)
+        com.streamvault.app.beout.BeoutConfig.init(this)
         runtimeDiagnosticsManager.start()
         applicationScope.launch {
             // Clean up any timeshift temp directories left behind by crashes, OOM kills, or
@@ -119,6 +120,7 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
 
     override fun newImageLoader(context: PlatformContext): ImageLoader {
         return ImageLoader.Builder(context)
+            .components { add(coil3.svg.SvgDecoder.Factory()) }
             .memoryCache {
                 MemoryCache.Builder()
                     .maxSizePercent(context, 0.20) // beOUT: a bit more room so posters are not decoded again

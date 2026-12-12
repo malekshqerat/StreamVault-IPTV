@@ -27,6 +27,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.tv.material3.Glow
 import com.streamvault.app.ui.components.shell.LocalAmbientBackdrop
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.produceState
+import com.streamvault.app.tmdb.TmdbArt
+import com.streamvault.app.tmdb.TmdbClient
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -121,8 +124,21 @@ fun BeoutHero(entries: List<BeoutEntry>, onOpen: (BeoutEntry) -> Unit, modifier:
         }
     }
     val e = entries[index.coerceIn(0, entries.size - 1)]
-    LaunchedEffect(e.key, focused) {
-        if (backdrop != null && (focused || backdrop.owner != "card")) backdrop.show(e.backdrop ?: e.poster, "hero")
+    // TMDB logo and backdrop of the slide (also for titles that only come from the subscription)
+    val art by produceState<TmdbArt?>(null, e.key) {
+        value = runCatching {
+            val t = e.tmdb
+            when {
+                t != null -> TmdbArt(t.id, t.backdrop, TmdbClient.logo(t.type, t.id))
+                e.movie != null -> TmdbClient.art("movie", e.movie.name, e.movie.year?.take(4)?.toIntOrNull(), e.movie.tmdbId)
+                e.series != null -> TmdbClient.art("tv", e.series.name, e.series.releaseDate?.take(4)?.toIntOrNull(), e.series.tmdbId)
+                else -> null
+            }
+        }.getOrNull()
+    }
+    val slideBackdrop = art?.backdrop ?: e.backdrop ?: e.poster
+    LaunchedEffect(slideBackdrop, focused) {
+        if (backdrop != null && (focused || backdrop.owner != "card")) backdrop.show(slideBackdrop, "hero")
     }
     Box(
         modifier = modifier
@@ -148,15 +164,7 @@ fun BeoutHero(entries: List<BeoutEntry>, onOpen: (BeoutEntry) -> Unit, modifier:
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 )
             }
-            Text(
-                text = e.title,
-                fontSize = 44.sp,
-                lineHeight = 48.sp,
-                fontWeight = FontWeight.Bold,
-                color = AppColors.TextPrimary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+            BeoutTitleArt(title = e.title, logoUrl = art?.logo, fontSize = 44)
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (e.rating > 0) Text("★ " + ratingText(e.rating), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = Color(0xFFFFD166))
                 e.year?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = AppColors.TextSecondary) }
@@ -333,19 +341,20 @@ fun BeoutPlatformsRail(tiles: List<BeoutPlatformTile>, onOpen: (BeoutPlatformTil
     if (tiles.isEmpty()) return
     Column(Modifier.fillMaxWidth()) {
         BeoutRailTitle(stringResource(R.string.beout_row_platforms))
-        LazyRow(contentPadding = PaddingValues(horizontal = 28.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        LazyRow(contentPadding = PaddingValues(horizontal = 28.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             items(tiles, key = { it.platform.id }) { tile ->
                 TvClickableSurface(
                     onClick = { onOpen(tile) },
-                    modifier = Modifier.size(width = 220.dp, height = 110.dp),
+                    modifier = Modifier.size(width = 196.dp, height = 98.dp),
                     shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(18.dp)),
                     colors = ClickableSurfaceDefaults.colors(containerColor = Color(0xF2F5F2FB), focusedContainerColor = Color.White),
                     border = ClickableSurfaceDefaults.border(
                         focusedBorder = Border(BorderStroke(3.dp, AppColors.Brand), shape = RoundedCornerShape(18.dp))
                     ),
-                    scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f)
+                    glow = ClickableSurfaceDefaults.glow(focusedGlow = Glow(elevationColor = AppColors.Brand.copy(alpha = 0.6f), elevation = 16.dp)),
+                    scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f)
                 ) {
-                    Box(Modifier.fillMaxSize().padding(18.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxSize().padding(horizontal = 26.dp, vertical = 24.dp), contentAlignment = Alignment.Center) {
                         val logo = tile.platform.logo
                         if (logo != null) {
                             Image(

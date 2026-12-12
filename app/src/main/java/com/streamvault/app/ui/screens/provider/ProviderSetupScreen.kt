@@ -517,9 +517,10 @@ private fun ProviderFormContent(
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
-        border = Border(border = BorderStroke(1.dp, SurfaceHighlight), shape = RoundedCornerShape(20.dp)),
-        colors = SurfaceDefaults.colors(containerColor = SurfaceElevated.copy(alpha = 0.95f))
+        // beOUT Cinema: glass panel
+        shape = RoundedCornerShape(26.dp),
+        border = Border(border = BorderStroke(1.dp, com.streamvault.app.ui.design.AppColors.GlassLine), shape = RoundedCornerShape(26.dp)),
+        colors = SurfaceDefaults.colors(containerColor = com.streamvault.app.ui.design.AppColors.CanvasElevated.copy(alpha = 0.92f))
     ) {
         Column(
             modifier = Modifier
@@ -1231,10 +1232,10 @@ private fun SourceTypeCard(
     Surface(
         onClick = { if (enabled) onClick() },
         modifier = Modifier.fillMaxWidth().mouseClickable(enabled = enabled, onClick = onClick),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(18.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor  = if (selected) Primary.copy(alpha = 0.18f) else SurfaceElevated,
-            focusedContainerColor = if (selected) Primary.copy(alpha = 0.28f) else SurfaceHighlight
+            containerColor  = if (selected) Primary.copy(alpha = 0.30f) else com.streamvault.app.ui.design.AppColors.Glass,
+            focusedContainerColor = if (selected) Primary.copy(alpha = 0.50f) else Primary.copy(alpha = 0.26f)
         ),
         border = ClickableSurfaceDefaults.border(
             border = Border(BorderStroke(1.dp, if (selected) Primary.copy(alpha = 0.5f) else SurfaceHighlight)),
@@ -1536,8 +1537,8 @@ private fun ProviderTextField(
             decorationBox = { innerTextField ->
                 Row(
                     modifier = Modifier
-                        .background(bgColor, RoundedCornerShape(10.dp))
-                        .border(if (isFocused) 2.dp else 1.dp, borderColor, RoundedCornerShape(10.dp))
+                        .background(bgColor, RoundedCornerShape(14.dp))
+                        .border(if (isFocused) 2.dp else 1.dp, borderColor, RoundedCornerShape(14.dp))
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1703,7 +1704,7 @@ private fun ProviderActionButton(
             .scale(scale)
             .onFocusEvent { isFocused = it.hasFocus }
             .mouseClickable(enabled = !isLoading, onClick = onClick),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(99.dp)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (!isLoading) Primary else SurfaceHighlight,
             focusedContainerColor = if (!isLoading) PrimaryLight else SurfaceHighlight
@@ -1775,10 +1776,10 @@ private fun TabButton(text: String, isSelected: Boolean, onClick: () -> Unit, ba
     Surface(
         onClick = onClick,
         modifier = Modifier.onFocusEvent { isFocused = it.hasFocus }.mouseClickable(onClick = onClick),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(99.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (isSelected) Primary.copy(alpha = 0.2f) else Surface,
-            focusedContainerColor = SurfaceHighlight
+            containerColor = if (isSelected) Primary.copy(alpha = 0.30f) else com.streamvault.app.ui.design.AppColors.Glass,
+            focusedContainerColor = Primary.copy(alpha = 0.50f)
         ),
         border = ClickableSurfaceDefaults.border(
             border = Border(BorderStroke(1.dp, if (isSelected) Primary.copy(alpha = 0.4f) else SurfaceHighlight)),

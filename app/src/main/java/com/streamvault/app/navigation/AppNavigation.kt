@@ -471,6 +471,24 @@ fun AppNavigation(mainActivity: MainActivity) {
             )
         }
 
+        composable(com.streamvault.app.ui.screens.beout.BeoutRoutes.SPORTS) {
+            com.streamvault.app.ui.screens.beout.BeoutSportsScreen(
+                currentRoute = com.streamvault.app.ui.screens.beout.BeoutRoutes.SPORTS,
+                onNavigate = { route -> tabNavigate(route) },
+                onPlayChannel = { channel ->
+                    navController.navigateToPlayer(
+                        Routes.livePlayer(
+                            channel = channel,
+                            categoryId = channel.categoryId ?: ChannelRepository.ALL_CHANNELS_ID,
+                            providerId = channel.providerId,
+                            isVirtual = false,
+                            returnRoute = com.streamvault.app.ui.screens.beout.BeoutRoutes.SPORTS
+                        )
+                    )
+                }
+            )
+        }
+
         composable(
             route = com.streamvault.app.ui.screens.beout.BeoutRoutes.TMDB,
             arguments = listOf(

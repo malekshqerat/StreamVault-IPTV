@@ -137,49 +137,37 @@ internal fun QuickActionButton(
             onInteraction()
             onClick()
         },
+        // beOUT Cinema: one clean pill per action with a single word (no repeated caption above it)
         modifier = modifier
-            .widthIn(min = 84.dp, max = 138.dp)
+            .widthIn(max = 220.dp)
             .onFocusChanged {
                 if (it.isFocused) onInteraction()
             },
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(999.dp)),
         colors = colors,
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
                 androidx.compose.foundation.BorderStroke(2.dp, Color.White),
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(999.dp)
             )
         ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f)
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f)
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            horizontalAlignment = Alignment.Start,
-            verticalArrangement = Arrangement.spacedBy(0.dp)
-        ) {
-            AnimatedContent(
-                targetState = icon,
-                transitionSpec = {
-                    (fadeIn() + scaleIn()).togetherWith(fadeOut() + scaleOut())
-                },
-                label = "iconToggle"
-            ) { targetIcon ->
-                Text(
-                    text = targetIcon.uppercase(Locale.getDefault()),
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                    color = AppColors.BrandStrong,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+        AnimatedContent(
+            targetState = label.ifBlank { icon },
+            transitionSpec = {
+                (fadeIn() + scaleIn()).togetherWith(fadeOut() + scaleOut())
+            },
+            label = "labelToggle"
+        ) { text ->
             Text(
-                text = label,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
+                text = text,
+                style = MaterialTheme.typography.labelLarge,
                 color = AppColors.TextPrimary,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
             )
         }
     }
