@@ -196,6 +196,7 @@ fun AppScreenScaffold(
                     }
                 }
             }
+            BeoutNoticeHost()
             if (topBarVisible) {
                 BeoutSideRail(
                     currentRoute = currentRoute,

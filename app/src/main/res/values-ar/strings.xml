@@ -1474,4 +1474,14 @@
     <string name="beout_my_list_empty">قائمتك فارغة. اضغط مطولاً على فيلم أو مسلسل لإضافته.</string>
     <string name="beout_season_n">الموسم %1$d</string>
     <string name="beout_length_hm">%1$d س %2$d د</string>
+    <string name="beout_nav_sports">رياضة</string>
+    <string name="beout_sports_today">اليوم</string>
+    <string name="beout_sports_tomorrow">غداً</string>
+    <string name="beout_sports_live">مباشر</string>
+    <string name="beout_sports_finished">انتهت</string>
+    <string name="beout_sports_watch">شاهد</string>
+    <string name="beout_sports_no_channel">لم يتم العثور على القناة الناقلة في اشتراكك</string>
+    <string name="beout_sports_empty">لا توجد مباريات في هذا اليوم</string>
+    <string name="beout_sports_error">تعذّر تحميل المباريات. تحقق من الاتصال وحاول مجدداً.</string>
+    <string name="beout_notice_ok">حسناً</string>
 </resources>

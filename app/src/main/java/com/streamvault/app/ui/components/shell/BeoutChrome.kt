@@ -132,8 +132,8 @@ fun BeoutSideRail(
     onNavigate: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val items = remember { beoutRailItems() }
-    val requesters = remember { items.associate { it.route to FocusRequester() } }
+    val items = remember(com.streamvault.app.beout.BeoutConfig.nav) { beoutRailItems() }
+    val requesters = remember(items) { items.associate { it.route to FocusRequester() } }
     var expanded by remember { mutableStateOf(false) }
     val width by animateDpAsState(if (expanded) 236.dp else BeoutRailWidth, tween(180), label = "railWidth")
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -246,18 +246,27 @@ private fun RailItem(
     }
 }
 
-private data class RailDestination(val route: String, @StringRes val labelRes: Int, val icon: ImageVector)
+private data class RailDestination(val id: String, val route: String, @StringRes val labelRes: Int, val icon: ImageVector)
 
-private fun beoutRailItems(): List<RailDestination> = listOf(
-    RailDestination(Routes.SEARCH, R.string.search_title, BeoutIcons.Search),
-    RailDestination(Routes.HOME, R.string.nav_home, BeoutIcons.Home),
-    RailDestination(Routes.LIVE_TV, R.string.nav_live_tv, BeoutIcons.Live),
-    RailDestination(Routes.MOVIES, R.string.nav_movies, BeoutIcons.Movies),
-    RailDestination(Routes.SERIES, R.string.nav_series, BeoutIcons.Series),
-    RailDestination(com.streamvault.app.ui.screens.beout.BeoutRoutes.MY_LIST, R.string.beout_row_my_list, BeoutIcons.Heart),
-    RailDestination(Routes.EPG, R.string.nav_epg, BeoutIcons.Guide),
-    RailDestination(Routes.SETTINGS, R.string.nav_settings, BeoutIcons.Settings)
+private val ALL_RAIL_ITEMS = listOf(
+    RailDestination("search", Routes.SEARCH, R.string.search_title, BeoutIcons.Search),
+    RailDestination("home", Routes.HOME, R.string.nav_home, BeoutIcons.Home),
+    RailDestination("live", Routes.LIVE_TV, R.string.nav_live_tv, BeoutIcons.Live),
+    RailDestination("movies", Routes.MOVIES, R.string.nav_movies, BeoutIcons.Movies),
+    RailDestination("series", Routes.SERIES, R.string.nav_series, BeoutIcons.Series),
+    RailDestination("sports", com.streamvault.app.ui.screens.beout.BeoutRoutes.SPORTS, R.string.beout_nav_sports, BeoutIcons.Sports),
+    RailDestination("mylist", com.streamvault.app.ui.screens.beout.BeoutRoutes.MY_LIST, R.string.beout_row_my_list, BeoutIcons.Heart),
+    RailDestination("guide", Routes.EPG, R.string.nav_epg, BeoutIcons.Guide),
+    RailDestination("settings", Routes.SETTINGS, R.string.nav_settings, BeoutIcons.Settings)
 )
+
+/** The buttons shown and their order come from the beOUT panel (see BeoutConfig.nav). */
+private fun beoutRailItems(): List<RailDestination> {
+    val order = com.streamvault.app.beout.BeoutConfig.nav
+    val byId = ALL_RAIL_ITEMS.associateBy { it.id }
+    val list = order.mapNotNull { byId[it] }
+    return if (list.any { it.id == "settings" }) list else list + byId.getValue("settings")
+}
 
 /** Line icons of beOUT Cinema (24 x 24, 2 px stroke), drawn from SVG path data. */
 object BeoutIcons {
@@ -284,9 +293,65 @@ object BeoutIcons {
     val Heart = line("heart", "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z")
     val Guide = line("guide", "M4 5h16M4 12h16M4 19h16", "M9 5v14")
     val Plus = line("plus", "M12 5v14M5 12h14")
+    val Sports = line("sports", "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0", "M12 7l4 3-1.5 5h-5L8 10z", "M12 3v4M16 10l4.5-1.5M14.5 15l2.5 4M9.5 15L7 19M8 10L3.5 8.5")
     val Settings = line(
         "settings",
         "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
         "M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"
     )
+}
+
+/**
+ * A message from the beOUT panel (BeoutConfig.notice), shown once per message id over any screen with the side rail.
+ */
+@Composable
+fun BeoutNoticeHost() {
+    val notice = com.streamvault.app.beout.BeoutConfig.notice ?: return
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { context.getSharedPreferences("beout_config", android.content.Context.MODE_PRIVATE) }
+    var seen by remember(notice.id) { mutableStateOf(prefs.getString("notice_seen", null) == notice.id) }
+    if (seen) return
+    val okRequester = remember { FocusRequester() }
+    LaunchedEffect(notice.id) { runCatching { okRequester.requestFocus() } }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .zIndex(5f)
+            .background(AppColors.Canvas.copy(alpha = 0.82f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier
+                .width(560.dp)
+                .background(AppColors.SurfaceElevated, RoundedCornerShape(24.dp))
+                .padding(32.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Image(
+                painter = painterResource(R.drawable.beout_mark),
+                contentDescription = null,
+                modifier = Modifier.size(width = 40.dp, height = 42.dp)
+            )
+            if (notice.title.isNotBlank()) {
+                Text(notice.title, style = MaterialTheme.typography.headlineSmall, color = AppColors.TextPrimary)
+            }
+            Text(notice.text, style = MaterialTheme.typography.bodyLarge, color = AppColors.TextSecondary)
+            TvClickableSurface(
+                onClick = {
+                    prefs.edit().putString("notice_seen", notice.id).apply()
+                    seen = true
+                },
+                modifier = Modifier.focusRequester(okRequester),
+                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(99.dp)),
+                colors = ClickableSurfaceDefaults.colors(containerColor = AppColors.Brand, focusedContainerColor = AppColors.Focus)
+            ) {
+                Text(
+                    text = stringResource(R.string.beout_notice_ok),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = AppColors.Canvas,
+                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 11.dp)
+                )
+            }
+        }
+    }
 }

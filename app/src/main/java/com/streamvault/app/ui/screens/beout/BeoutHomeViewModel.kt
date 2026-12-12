@@ -97,7 +97,7 @@ class BeoutHomeViewModel @Inject constructor(
         viewModelScope.launch {
             combine(
                 providerRepository.getActiveProvider(),
-                snapshotFlow { TmdbSettings.apiKey to TmdbSettings.region }
+                snapshotFlow { Triple(TmdbSettings.apiKey, TmdbSettings.region, com.streamvault.app.beout.BeoutConfig.revision) }
             ) { provider, settings -> provider?.id to settings }
                 .distinctUntilChanged()
                 .collectLatest { (providerId, _) ->
@@ -112,7 +112,8 @@ class BeoutHomeViewModel @Inject constructor(
     }
 
     private fun addRow(row: BeoutRow) {
-        if (row.entries.isEmpty()) return
+        // rows can be hidden from the beOUT panel (home.hidden)
+        if (row.entries.isEmpty() || row.id in com.streamvault.app.beout.BeoutConfig.homeHidden) return
         _state.update { s -> s.copy(rows = (s.rows.filterNot { it.id == row.id } + row).sortedBy { ROW_ORDER.indexOf(it.id).let { i -> if (i < 0) 999 else i } }) }
     }
 
@@ -137,7 +138,7 @@ class BeoutHomeViewModel @Inject constructor(
             // without a key the hero shows the newest titles with a picture
             runCatching {
                 val fresh = withTimeoutOrNull(8000) { movieRepository.getFreshPreview(providerId, 30).first() }.orEmpty()
-                _state.update { s -> s.copy(hero = fresh.filter { !it.backdropUrl.isNullOrBlank() || !it.posterUrl.isNullOrBlank() }.take(8).map { BeoutEntry(movie = it) }) }
+                _state.update { s -> s.copy(hero = fresh.filter { !it.backdropUrl.isNullOrBlank() || !it.posterUrl.isNullOrBlank() }.take(com.streamvault.app.beout.BeoutConfig.heroSlides).map { BeoutEntry(movie = it) }) }
             }
         }
         _state.update { it.copy(loading = false) }
@@ -211,7 +212,7 @@ class BeoutHomeViewModel @Inject constructor(
         if (slides.size < 3) {
             val fresh = withTimeoutOrNull(8000) { movieRepository.getFreshPreview(providerId, 30).first() }.orEmpty()
             val extra = fresh.filter { !it.backdropUrl.isNullOrBlank() }.map { BeoutEntry(movie = it) }
-            _state.update { it.copy(hero = (slides + extra).distinctBy { e -> e.key }.take(8)) }
+            _state.update { it.copy(hero = (slides + extra).distinctBy { e -> e.key }.take(com.streamvault.app.beout.BeoutConfig.heroSlides)) }
         }
     }
 

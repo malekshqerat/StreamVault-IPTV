@@ -1474,4 +1474,14 @@
     <string name="beout_my_list_empty">Your list is empty. Long-press a film or series to add it.</string>
     <string name="beout_season_n">Seizoen %1$d</string>
     <string name="beout_length_hm">%1$dh %2$dm</string>
+    <string name="beout_nav_sports">Sports</string>
+    <string name="beout_sports_today">Today</string>
+    <string name="beout_sports_tomorrow">Tomorrow</string>
+    <string name="beout_sports_live">LIVE</string>
+    <string name="beout_sports_finished">Full time</string>
+    <string name="beout_sports_watch">Watch</string>
+    <string name="beout_sports_no_channel">The channel for this match was not found in your subscription</string>
+    <string name="beout_sports_empty">No matches on this day</string>
+    <string name="beout_sports_error">Matches could not be loaded. Check the connection and try again.</string>
+    <string name="beout_notice_ok">OK</string>
 </resources>

@@ -57,6 +57,7 @@ import com.streamvault.domain.model.Series
 
 object BeoutRoutes {
     const val MY_LIST = "beout_mylist"
+    const val SPORTS = "beout_sports"
     const val TMDB = "beout_tmdb/{type}/{id}"
     const val PERSON = "beout_person/{id}"
     const val PLATFORM = "beout_platform/{id}"

@@ -243,17 +243,17 @@ internal fun LazyListScope.settingsAboutSection(
         ClickableSettingsRow(
             label = stringResource(R.string.settings_contact_whatsapp),
             value = stringResource(R.string.settings_contact_whatsapp_value),
-            onClick = { onOpenUri(context.getString(R.string.settings_contact_whatsapp_url)) }
+            onClick = { onOpenUri(com.streamvault.app.beout.BeoutConfig.whatsapp) }
         )
         ClickableSettingsRow(
             label = stringResource(R.string.settings_contact_website),
-            value = stringResource(R.string.settings_contact_website_url),
-            onClick = { onOpenUri(context.getString(R.string.settings_contact_website_url)) }
+            value = com.streamvault.app.beout.BeoutConfig.website.removePrefix("https://"),
+            onClick = { onOpenUri(com.streamvault.app.beout.BeoutConfig.website) }
         )
         ClickableSettingsRow(
             label = stringResource(R.string.settings_contact_telegram),
             value = stringResource(R.string.settings_contact_telegram_value),
-            onClick = { onOpenUri(context.getString(R.string.settings_contact_telegram_url)) }
+            onClick = { onOpenUri(com.streamvault.app.beout.BeoutConfig.telegram) }
         )
         // Required by the StreamVault licence: credit, original repository and Ko-fi link stay visible
         SettingsRow(label = stringResource(R.string.settings_based_on), value = stringResource(R.string.settings_based_on_value))

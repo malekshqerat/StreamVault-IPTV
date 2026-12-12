@@ -3,7 +3,9 @@ package com.streamvault.app.tmdb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
@@ -78,9 +80,15 @@ object TmdbClient {
     fun image(path: String?, size: String): String? =
         path?.takeIf { it.startsWith("/") }?.let { IMG + size + it }
 
-    /** Raw GET; null on any error (no key, network, HTTP status). */
-    private fun get(path: String, query: Map<String, String>, key: String = TmdbSettings.apiKey): JSONObject? {
-        if (key.isBlank()) return null
+    /** The key in use: the one typed in Settings, else one sent by the beOUT panel; blank means "use the site's proxy". */
+    private fun activeKey(): String = TmdbSettings.apiKey.ifBlank { com.streamvault.app.beout.BeoutConfig.tmdbKey }
+
+    /**
+     * Raw GET; null on any error. With a key the app calls TMDB itself; without one it asks the beOUT website,
+     * which answers with the owner's key (set in the site's admin panel), so TMDB works with nothing to type.
+     */
+    private fun get(path: String, query: Map<String, String>, key: String = activeKey()): JSONObject? {
+        if (key.isBlank()) return viaSite(path, query)
         return runCatching {
             val url = (API + path).toHttpUrl().newBuilder().apply {
                 query.forEach { (k, v) -> addQueryParameter(k, v) }
@@ -94,6 +102,28 @@ object TmdbClient {
         }.getOrNull()
     }
 
+    @Volatile private var siteDownUntil = 0L
+
+    /** TMDB through the beOUT website (function panel-tmdb). Paused for 10 minutes after the site says it has no key. */
+    private fun viaSite(path: String, query: Map<String, String>): JSONObject? {
+        val proxy = com.streamvault.app.beout.BeoutConfig.tmdbProxy
+        if (proxy.isBlank() || System.currentTimeMillis() < siteDownUntil) return null
+        return runCatching {
+            val body = JSONObject().put("path", path).put("query", JSONObject(query)).toString()
+            val req = com.streamvault.app.beout.BeoutConfig.siteHeaders(Request.Builder().url(proxy))
+                .header("Accept", "application/json")
+                .post(body.toRequestBody("application/json".toMediaType()))
+                .build()
+            http.newCall(req).execute().use { r ->
+                if (r.code == 503 || r.code == 401 || r.code == 403) siteDownUntil = System.currentTimeMillis() + 10 * 60_000L
+                if (r.isSuccessful) r.body?.string()?.let(::JSONObject) else null
+            }
+        }.getOrNull()
+    }
+
+    /** Whether TMDB can be used now (own key, panel key, or the site's proxy). */
+    fun available(): Boolean = activeKey().isNotBlank() || com.streamvault.app.beout.BeoutConfig.tmdbProxy.isNotBlank()
+
     @Suppress("UNCHECKED_CAST")
     private suspend fun <T : Any> cached(name: String, load: () -> T?): T? = withContext(Dispatchers.IO) {
         val hit = cache[name]
@@ -105,7 +135,7 @@ object TmdbClient {
 
     /** Whether the key works (checked against /configuration). */
     suspend fun testKey(key: String): Boolean = withContext(Dispatchers.IO) {
-        get("/configuration", emptyMap(), key.trim()) != null
+        key.isNotBlank() && get("/configuration", emptyMap(), key.trim()) != null
     }
 
     private fun yearOf(date: String?): Int? = date?.take(4)?.toIntOrNull()
@@ -241,7 +271,7 @@ object TmdbClient {
      * otherwise searches TMDB by the cleaned name and year. Null without a key or when nothing is found.
      */
     suspend fun art(type: String, name: String, year: Int?, tmdbId: Long?): TmdbArt? {
-        if (TmdbSettings.apiKey.isBlank()) return null
+        if (!available()) return null
         val id = tmdbId?.toInt()?.takeIf { it > 0 }
             ?: search(type, TitleText.searchTitle(name), year ?: TitleText.yearOf(name)).firstOrNull()?.id
             ?: return null
