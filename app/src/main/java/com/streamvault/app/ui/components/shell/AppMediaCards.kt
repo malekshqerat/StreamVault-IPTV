@@ -368,8 +368,9 @@ fun LiveChannelRowSurface(
 }
 
 @Composable
-fun MoviePosterCard(movie: Movie, modifier: Modifier = Modifier) {
+fun MoviePosterCard(movie: Movie, modifier: Modifier = Modifier, showTitle: Boolean = true) {
     PosterCard(
+        showTitle = showTitle,
         imageUrl = movie.posterUrl,
         // beOUT Streams: without the provider's language tag ("IR - ")
         title = com.streamvault.app.tmdb.TitleText.display(movie.name),
@@ -379,8 +380,9 @@ fun MoviePosterCard(movie: Movie, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun SeriesPosterCard(series: Series, modifier: Modifier = Modifier) {
+fun SeriesPosterCard(series: Series, modifier: Modifier = Modifier, showTitle: Boolean = true) {
     PosterCard(
+        showTitle = showTitle,
         imageUrl = series.posterUrl,
         title = com.streamvault.app.tmdb.TitleText.display(series.name),
         subtitle = series.releaseDate ?: series.genre,
@@ -469,7 +471,8 @@ private fun PosterCard(
     imageUrl: String?,
     title: String,
     subtitle: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showTitle: Boolean = true
 ) {
     val posterShape = com.streamvault.app.ui.design.BeoutShapes.Card
     var imageLoaded by remember(imageUrl) { mutableStateOf(false) }
@@ -507,39 +510,42 @@ private fun PosterCard(
             )
         }
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(0.52f)
-                .align(Alignment.BottomCenter)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, AppColors.HeroBottom)
+        // beOUT: the poster stays clean; its name shows only on the card you stand on (and when there is no picture)
+        if (showTitle || showFallback) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.52f)
+                    .align(Alignment.BottomCenter)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color.Transparent, AppColors.HeroBottom)
+                        )
                     )
-                )
-        )
-
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelSmall,
-                color = AppColors.TextPrimary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
             )
-            subtitle?.takeIf { it.isNotBlank() }?.let {
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
                 Text(
-                    text = it,
+                    text = title,
                     style = MaterialTheme.typography.labelSmall,
-                    color = AppColors.TextSecondary,
-                    maxLines = 1,
+                    color = AppColors.TextPrimary,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
+                subtitle?.takeIf { it.isNotBlank() }?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = AppColors.TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }

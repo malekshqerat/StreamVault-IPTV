@@ -335,7 +335,7 @@ internal fun CategoryItem(
                 )
             }
             FocusedMarqueeText(
-                text = category.name,
+                text = com.streamvault.app.tmdb.TitleText.group(category.name),
                 isFocused = isFocused,
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,

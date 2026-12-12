@@ -141,7 +141,10 @@ fun DashboardScreen(
             }
             val orderedSections = rememberDashboardSections(uiState)
 
+            val homeListState = androidx.compose.foundation.lazy.rememberLazyListState()
+            com.streamvault.app.ui.components.shell.TrackBackdropScroll(homeListState)
             androidx.compose.foundation.lazy.LazyColumn(
+                state = homeListState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 28.dp)
             ) {

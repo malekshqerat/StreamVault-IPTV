@@ -488,6 +488,7 @@ private fun SeriesVodContent(
 
     if (uiState.selectedCategory == null) {
         val previewListState = androidx.compose.foundation.lazy.rememberLazyListState()
+        com.streamvault.app.ui.components.shell.TrackBackdropScroll(previewListState)
         InfiniteScrollEffect(
             listState = previewListState,
             enabled = uiState.vodInfiniteScroll,

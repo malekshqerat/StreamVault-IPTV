@@ -382,11 +382,12 @@ fun MovieCard(
         isDragging = isDragging,
         semanticsDescription = movieDescription,
         semanticsStateDescription = if (isLocked) stringResource(R.string.a11y_locked) else null
-    ) {
+    ) { cardFocused ->
         if (!isLocked) {
             MoviePosterCard(
                 movie = movie,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
+                showTitle = cardFocused
             )
         } else {
             Box(
@@ -423,13 +424,13 @@ fun MovieCard(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp)
-                        .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                        .background(Color.Black.copy(alpha = 0.66f), com.streamvault.app.ui.design.BeoutShapes.Small)
+                        .padding(horizontal = 7.dp, vertical = 2.dp)
                 ) {
                     Text(
                         text = formatVodRatingLabel(movie.rating),
                         style = MaterialTheme.typography.labelSmall,
-                        color = AccentAmber
+                        color = com.streamvault.app.ui.design.AppColors.Gold
                     )
                 }
             }
@@ -494,11 +495,12 @@ fun SeriesCard(
         isDragging = isDragging,
         semanticsDescription = seriesDescription,
         semanticsStateDescription = if (isLocked) stringResource(R.string.a11y_locked) else null
-    ) {
+    ) { cardFocused ->
         if (!isLocked) {
             SeriesPosterCard(
                 series = series,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
+                showTitle = cardFocused
             )
         } else {
             Box(
@@ -535,13 +537,13 @@ fun SeriesCard(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp)
-                        .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                        .background(Color.Black.copy(alpha = 0.66f), com.streamvault.app.ui.design.BeoutShapes.Small)
+                        .padding(horizontal = 7.dp, vertical = 2.dp)
                 ) {
                     Text(
                         text = formatVodRatingLabel(series.rating),
                         style = MaterialTheme.typography.labelSmall,
-                        color = AccentAmber
+                        color = com.streamvault.app.ui.design.AppColors.Gold
                     )
                 }
             }

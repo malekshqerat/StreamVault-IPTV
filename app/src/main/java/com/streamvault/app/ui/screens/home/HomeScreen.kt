@@ -152,11 +152,11 @@ fun HomeScreen(
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val isTelevisionDevice = rememberIsTelevisionDevice()
     val sidebarWidth = if (screenWidth < 900.dp) {
-        (screenWidth * 0.36f).coerceIn(188.dp, 220.dp)
+        (screenWidth * 0.32f).coerceIn(176.dp, 204.dp)
     } else if (!isTelevisionDevice && screenWidth < 1280.dp) {
-        (screenWidth * 0.28f).coerceIn(220.dp, 252.dp)
+        (screenWidth * 0.24f).coerceIn(200.dp, 228.dp)
     } else {
-        272.dp
+        240.dp
     }
     val channelSearchWidth = if (screenWidth < 900.dp) {
         (screenWidth * 0.34f).coerceIn(170.dp, 220.dp)

@@ -67,7 +67,7 @@ import com.streamvault.app.ui.interaction.rememberTvInteractionSounds
 import kotlinx.coroutines.delay
 
 /** Width of the collapsed side rail; screen content starts after it. */
-val BeoutRailWidth = 156.dp
+val BeoutRailWidth = 84.dp
 
 /**
  * beOUT Cinema: the picture behind a whole screen. The hero and the cards set it when they get the focus,
@@ -80,6 +80,9 @@ class AmbientBackdrop {
     /** Who set the picture last ("hero" or "card"); the hero slide show only replaces its own picture. */
     var owner by mutableStateOf<String?>(null)
         private set
+
+    /** True once the page scrolled past its hero: the picture then dims so the rows stay clear. */
+    var scrolled by mutableStateOf(false)
 
     /** The last pictures shown, for the screensaver. */
     val recent = androidx.compose.runtime.mutableStateListOf<String>()
@@ -227,13 +230,32 @@ fun AmbientBackdropLayer(state: AmbientBackdrop, modifier: Modifier = Modifier) 
                 .fillMaxSize()
                 .background(Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Transparent, 0.78f to AppColors.Canvas.copy(alpha = 0.92f), 1f to AppColors.Canvas))
         )
+        // below the hero the picture fades back, so it never mixes with the cards
+        val dim by androidx.compose.animation.core.animateFloatAsState(if (state.scrolled) 0.8f else 0f, tween(350), label = "backdropDim")
+        if (dim > 0f) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(AppColors.Canvas.copy(alpha = dim))
+            )
+        }
+    }
+}
+
+/** Tells the screen's backdrop when this list has scrolled past its first item (the hero). */
+@Composable
+fun TrackBackdropScroll(listState: androidx.compose.foundation.lazy.LazyListState) {
+    val backdrop = LocalAmbientBackdrop.current ?: return
+    LaunchedEffect(listState, backdrop) {
+        androidx.compose.runtime.snapshotFlow { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 160 }
+            .collect { backdrop.scrolled = it }
     }
 }
 
 /**
- * beOUT Signature: the side menu written in words (Reem Kufi), not icons. The section you are in is large
- * with the logo ribbon mark beside it; Search and Settings are two small cut buttons at the bottom.
- * It sits on the screen edge (right in Arabic, left in English) and never moves the content.
+ * beOUT Signature side menu. Closed it is a thin column of icons (the current section has the logo ribbon mark),
+ * so the screen keeps its space; when you move onto it, it opens over the content with the section names
+ * in Reem Kufi, and closes again when you leave it. Right side in Arabic, left in English.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -244,8 +266,14 @@ fun BeoutSideRail(
 ) {
     val items = remember(com.streamvault.app.beout.BeoutConfig.nav) { beoutRailItems() }
     val requesters = remember(items) { items.associate { it.route to FocusRequester() } }
+    var expanded by remember { mutableStateOf(false) }
+    val width by animateDpAsState(if (expanded) 236.dp else BeoutRailWidth, tween(180), label = "railWidth")
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val fade = listOf(AppColors.Canvas.copy(alpha = 0.94f), AppColors.Canvas.copy(alpha = 0.7f), Color.Transparent)
+    val fade = if (expanded) {
+        listOf(AppColors.CanvasElevated, AppColors.CanvasElevated.copy(alpha = 0.97f), Color.Transparent)
+    } else {
+        listOf(AppColors.Canvas.copy(alpha = 0.9f), AppColors.Canvas.copy(alpha = 0.5f), Color.Transparent)
+    }
     val active = items.filter { currentRoute.startsWith(it.route) }.maxByOrNull { it.route.length }
     val words = items.filter { it.id != "search" && it.id != "settings" }
     val tools = items.filter { it.id == "search" || it.id == "settings" }
@@ -254,44 +282,53 @@ fun BeoutSideRail(
         modifier = modifier
             .zIndex(2f)
             .fillMaxHeight()
-            .width(BeoutRailWidth + 36.dp)
+            .width(if (expanded) width + 40.dp else width)
             .background(Brush.horizontalGradient(if (rtl) fade.reversed() else fade))
     ) {
         Column(
             modifier = Modifier
                 .fillMaxHeight()
-                .width(BeoutRailWidth)
+                .width(width)
+                .onFocusChanged { expanded = it.hasFocus }
                 .focusProperties {
                     onEnter = { active?.let { requesters[it.route] }?.requestFocus() }
                 }
-                .padding(start = 22.dp, end = 6.dp, top = 24.dp, bottom = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+                .padding(horizontal = 16.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Image(
-                painter = painterResource(R.drawable.beout_mark),
-                contentDescription = stringResource(R.string.app_name),
-                modifier = Modifier
-                    .padding(bottom = 22.dp)
-                    .size(width = 34.dp, height = 36.dp)
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp)) {
+                Image(
+                    painter = painterResource(R.drawable.beout_mark),
+                    contentDescription = stringResource(R.string.app_name),
+                    modifier = Modifier.size(width = 34.dp, height = 36.dp)
+                )
+                if (expanded) {
+                    Image(
+                        painter = painterResource(R.drawable.beout_wordmark),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.padding(start = 12.dp).height(20.dp)
+                    )
+                }
+            }
             words.forEach { item ->
                 RailWord(
                     item = item,
                     selected = item == active,
+                    expanded = expanded,
                     requester = requesters.getValue(item.route),
                     onClick = { if (item != active) onNavigate(item.route) }
                 )
             }
             Spacer(Modifier.weight(1f))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                tools.forEach { item ->
-                    RailTool(
-                        item = item,
-                        selected = item == active,
-                        requester = requesters.getValue(item.route),
-                        onClick = { if (item != active) onNavigate(item.route) }
-                    )
-                }
+            tools.forEach { item ->
+                RailWord(
+                    item = item,
+                    selected = item == active,
+                    expanded = expanded,
+                    requester = requesters.getValue(item.route),
+                    onClick = { if (item != active) onNavigate(item.route) }
+                )
             }
         }
     }
@@ -317,11 +354,13 @@ fun RibbonMark(height: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifie
 private fun RailWord(
     item: RailDestination,
     selected: Boolean,
+    expanded: Boolean,
     requester: FocusRequester,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
     val sounds = rememberTvInteractionSounds()
+    val label = stringResource(item.labelRes)
     TvClickableSurface(
         onClick = {
             sounds.playSelect()
@@ -333,75 +372,53 @@ private fun RailWord(
                 if (it.isFocused && !focused) sounds.playNavigate()
                 focused = it.isFocused
             }
-            .fillMaxWidth(),
+            .height(46.dp)
+            .then(if (expanded) Modifier.fillMaxWidth() else Modifier.width(52.dp)),
         shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Small),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color.Transparent,
-            focusedContainerColor = AppColors.Glass
+            containerColor = if (selected && !expanded) AppColors.BrandMuted else Color.Transparent,
+            focusedContainerColor = if (expanded) AppColors.Glass else AppColors.Focus
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
-        Row(
-            modifier = Modifier.padding(vertical = 5.dp, horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(9.dp)
-        ) {
-            if (selected || focused) {
-                RibbonMark(height = if (selected) 26.dp else 18.dp)
-            } else {
-                Spacer(Modifier.width(9.dp))
+        if (expanded) {
+            Row(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (selected || focused) RibbonMark(height = if (selected) 24.dp else 18.dp) else Spacer(Modifier.width(9.dp))
+                Text(
+                    text = label,
+                    fontFamily = com.streamvault.app.ui.design.KufiFamily,
+                    fontSize = if (selected) 22.sp else 18.sp,
+                    fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    color = if (selected || focused) AppColors.TextPrimary else AppColors.TextTertiary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
-            Text(
-                text = stringResource(item.labelRes),
-                fontFamily = com.streamvault.app.ui.design.KufiFamily,
-                fontSize = if (selected) 24.sp else 17.sp,
-                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.SemiBold,
-                color = when {
-                    selected || focused -> AppColors.TextPrimary
-                    else -> AppColors.TextTertiary
-                },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
-private fun RailTool(
-    item: RailDestination,
-    selected: Boolean,
-    requester: FocusRequester,
-    onClick: () -> Unit
-) {
-    var focused by remember { mutableStateOf(false) }
-    val sounds = rememberTvInteractionSounds()
-    TvClickableSurface(
-        onClick = {
-            sounds.playSelect()
-            onClick()
-        },
-        modifier = Modifier
-            .focusRequester(requester)
-            .onFocusChanged {
-                if (it.isFocused && !focused) sounds.playNavigate()
-                focused = it.isFocused
+        } else {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = item.icon,
+                    contentDescription = label,
+                    tint = when {
+                        focused -> AppColors.Canvas
+                        selected -> AppColors.BrandStrong
+                        else -> AppColors.TextSecondary
+                    },
+                    modifier = Modifier.size(24.dp)
+                )
+                if (selected) {
+                    RibbonMark(
+                        height = 16.dp,
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(start = 1.dp)
+                    )
+                }
             }
-            .size(42.dp),
-        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Small),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) AppColors.BrandMuted else AppColors.Glass,
-            focusedContainerColor = AppColors.Focus
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f)
-    ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = item.icon,
-                contentDescription = stringResource(item.labelRes),
-                tint = if (focused) AppColors.Canvas else if (selected) AppColors.BrandStrong else AppColors.TextSecondary,
-                modifier = Modifier.size(20.dp)
-            )
         }
     }
 }
@@ -570,6 +587,38 @@ fun BeoutForceUpdateHost() {
                     modifier = Modifier.padding(horizontal = 30.dp, vertical = 12.dp)
                 )
             }
+        }
+    }
+}
+
+/** beOUT: a small Search button in the top corner of Home, Movies, Series and Live TV. */
+@Composable
+fun BeoutSearchButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    var focused by remember { mutableStateOf(false) }
+    val label = stringResource(R.string.search_title)
+    TvClickableSurface(
+        onClick = onClick,
+        modifier = modifier
+            .zIndex(3f)
+            .onFocusChanged { focused = it.isFocused },
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Small),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = AppColors.Canvas.copy(alpha = 0.6f),
+            focusedContainerColor = AppColors.Focus
+        ),
+        border = ClickableSurfaceDefaults.border(
+            border = androidx.tv.material3.Border(androidx.compose.foundation.BorderStroke(1.dp, AppColors.GlassLine), shape = com.streamvault.app.ui.design.BeoutShapes.Small),
+            focusedBorder = androidx.tv.material3.Border(androidx.compose.foundation.BorderStroke(2.dp, AppColors.FocusRing), shape = com.streamvault.app.ui.design.BeoutShapes.Small)
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(BeoutIcons.Search, contentDescription = null, tint = if (focused) AppColors.Canvas else AppColors.TextPrimary, modifier = Modifier.size(18.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, color = if (focused) AppColors.Canvas else AppColors.TextPrimary, maxLines = 1)
         }
     }
 }
