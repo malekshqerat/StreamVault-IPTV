@@ -37,6 +37,16 @@ object BeoutConfig {
     private const val PREFS = "beout_config"
     private const val KEY_JSON = "json"
 
+    private val DEFAULT_SPORTS_CHANNELS = mapOf(
+        "CL" to listOf("bein sports 1", "bein sports"),
+        "PL" to listOf("bein sports 1", "bein sports 2", "bein sports"),
+        "PD" to listOf("bein sports 3", "bein sports"),
+        "SA" to listOf("bein sports 4", "bein sports"),
+        "BL1" to listOf("sky sport", "bein sports"),
+        "FL1" to listOf("bein sports"),
+        "WC" to listOf("bein sports"),
+        "EC" to listOf("bein sports")
+
     /** Side rail buttons in their order. "settings" is always shown, so the app can never lock itself out. */
     val ALL_NAV = listOf("search", "home", "live", "movies", "series", "sports", "mylist", "guide", "settings")
 
@@ -140,15 +150,6 @@ object BeoutConfig {
 
     fun isVisible(navId: String): Boolean = navId in nav
 
-    private val DEFAULT_SPORTS_CHANNELS = mapOf(
-        "CL" to listOf("bein sports 1", "bein sports"),
-        "PL" to listOf("bein sports 1", "bein sports 2", "bein sports"),
-        "PD" to listOf("bein sports 3", "bein sports"),
-        "SA" to listOf("bein sports 4", "bein sports"),
-        "BL1" to listOf("sky sport", "bein sports"),
-        "FL1" to listOf("bein sports"),
-        "WC" to listOf("bein sports"),
-        "EC" to listOf("bein sports")
     )
 }
 
