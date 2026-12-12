@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -100,10 +101,18 @@ fun AppScreenScaffold(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val spacing = LocalAppSpacing.current
+    val idle = remember { BeoutIdleState() }
 
     Box(
         modifier = modifier
             .fillMaxSize()
+            // beOUT Cinema: every key press resets the screensaver timer; a key on the screensaver only closes it
+            .onPreviewKeyEvent {
+                val wasActive = idle.active
+                idle.touch()
+                if (wasActive) idle.active = false
+                wasActive
+            }
             .background(AppColors.Canvas)
             .background(
                 Brush.radialGradient(
@@ -197,6 +206,9 @@ fun AppScreenScaffold(
                 }
             }
             BeoutNoticeHost()
+            if (!currentRoute.startsWith(com.streamvault.app.navigation.Routes.LIVE_TV)) {
+                BeoutScreensaver(backdrop = backdrop, idle = idle)
+            }
             if (topBarVisible) {
                 BeoutSideRail(
                     currentRoute = currentRoute,

@@ -49,6 +49,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloat
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -76,10 +78,113 @@ class AmbientBackdrop {
     var owner by mutableStateOf<String?>(null)
         private set
 
+    /** The last pictures shown, for the screensaver. */
+    val recent = androidx.compose.runtime.mutableStateListOf<String>()
+
     fun show(url: String?, owner: String) {
         if (url.isNullOrBlank()) return
         this.url = url
         this.owner = owner
+        if (recent.lastOrNull() != url) {
+            recent.remove(url)
+            recent.add(url)
+            if (recent.size > 15) recent.removeAt(0)
+        }
+    }
+}
+
+/** When the user last pressed a key, and whether the screensaver is on. */
+@Stable
+class BeoutIdleState {
+    var lastInput by androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis())
+        private set
+    var active by mutableStateOf(false)
+
+    fun touch() {
+        lastInput = System.currentTimeMillis()
+    }
+}
+
+private const val SCREENSAVER_DELAY_MS = 5 * 60_000L
+
+/**
+ * beOUT Cinema screensaver: after 5 minutes without a key press, the pictures of the titles you looked at
+ * drift slowly across the screen with the beOUT emblem and the clock (like Apple TV). Any key closes it.
+ * Not used on Live TV, where the preview may be playing.
+ */
+@Composable
+fun BeoutScreensaver(backdrop: AmbientBackdrop, idle: BeoutIdleState) {
+    LaunchedEffect(idle.lastInput) {
+        idle.active = false
+        delay(SCREENSAVER_DELAY_MS)
+        idle.active = true
+    }
+    if (!idle.active) return
+    val pictures = backdrop.recent.toList()
+    var index by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    var clock by remember { mutableStateOf(java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date())) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(9_000)
+            index += 1
+            clock = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+        }
+    }
+    val drift = androidx.compose.animation.core.rememberInfiniteTransition(label = "saverDrift")
+    val scale by drift.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.12f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = tween(9_000),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "saverScale"
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .zIndex(10f)
+            .background(AppColors.Canvas)
+    ) {
+        if (pictures.isNotEmpty()) {
+            Crossfade(targetState = pictures[index % pictures.size], animationSpec = tween(1_500), label = "saverPicture") { url ->
+                AsyncImage(
+                    model = url,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                        }
+                )
+            }
+        }
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(0f to Color.Transparent, 0.6f to Color.Transparent, 1f to AppColors.Canvas.copy(alpha = 0.9f)))
+        )
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 56.dp, bottom = 44.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            Image(
+                painter = painterResource(R.drawable.beout_mark),
+                contentDescription = null,
+                modifier = Modifier.size(width = 52.dp, height = 54.dp)
+            )
+            Text(
+                text = clock,
+                fontSize = androidx.compose.ui.unit.TextUnit(56f, androidx.compose.ui.unit.TextUnitType.Sp),
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Light,
+                color = AppColors.TextPrimary
+            )
+        }
     }
 }
 

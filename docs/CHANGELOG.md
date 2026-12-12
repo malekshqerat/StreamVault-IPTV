@@ -21,6 +21,7 @@ All notable product changes are recorded in this document.
 - The channel menu buttons are single-word pills.
 - Dialogs, selection lists, the sign-in screen and the programme guide use the new look (glass panels, violet highlights, white focused buttons).
 - "Pick for me" on the home opens a random well-rated title of your subscription.
+- Screensaver: after 5 minutes without a key press, the pictures of the titles you looked at drift across the screen with the emblem and the clock (not on Live TV). Any key closes it.
 
 ## [1.5.0] - 2026-12-11
 
