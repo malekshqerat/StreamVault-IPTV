@@ -45,7 +45,7 @@ internal fun PlayerOverlayPanel(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(22.dp),
+        shape = com.streamvault.app.ui.design.BeoutShapes.Card,
         border = Border(
             border = androidx.compose.foundation.BorderStroke(
                 1.dp,
@@ -143,12 +143,12 @@ internal fun QuickActionButton(
             .onFocusChanged {
                 if (it.isFocused) onInteraction()
             },
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(999.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
         colors = colors,
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
                 androidx.compose.foundation.BorderStroke(2.dp, Color.White),
-                shape = RoundedCornerShape(999.dp)
+                shape = com.streamvault.app.ui.design.BeoutShapes.Button
             )
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f)

@@ -268,7 +268,7 @@ fun PlayerZapOverlay(
                     brush = Brush.horizontalGradient(
                         colors = listOf(Color.Black.copy(alpha = 0.84f), Color.Transparent)
                     ),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = com.streamvault.app.ui.design.BeoutShapes.Card
                 )
                 .padding(18.dp)
                 .widthIn(min = 320.dp, max = 460.dp)
@@ -321,7 +321,7 @@ fun PlayerNumericInputOverlay(
         val inputState = state ?: return@AnimatedVisibility
         Box(
             modifier = Modifier
-                .background(Color.Black.copy(alpha = 0.82f), RoundedCornerShape(14.dp))
+                .background(Color.Black.copy(alpha = 0.82f), com.streamvault.app.ui.design.BeoutShapes.Card)
                 .padding(horizontal = 22.dp, vertical = 12.dp)
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -368,7 +368,7 @@ fun PlayerAspectRatioToast(
     ) {
         Box(
             modifier = Modifier
-                .background(Primary.copy(alpha = 0.9f), RoundedCornerShape(24.dp))
+                .background(Primary.copy(alpha = 0.9f), com.streamvault.app.ui.design.BeoutShapes.Card)
                 .padding(horizontal = 24.dp, vertical = 12.dp)
         ) {
             Text(
@@ -391,7 +391,7 @@ fun PlayerResolutionBadge(
 
     Box(
         modifier = modifier
-            .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(6.dp))
+            .background(Color.Black.copy(alpha = 0.6f), com.streamvault.app.ui.design.BeoutShapes.Small)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(
@@ -499,7 +499,7 @@ private fun PlayerTopBar(
 
                 TvClickableSurface(
                     onClick = onClose,
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(999.dp)),
+                    shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
                     colors = ClickableSurfaceDefaults.colors(
                         containerColor = Color.White.copy(alpha = 0.12f),
                         focusedContainerColor = Primary.copy(alpha = 0.9f)
@@ -1129,7 +1129,7 @@ private fun PlayerVodInfo(
     Spacer(modifier = Modifier.height(10.dp))
 
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = com.streamvault.app.ui.design.BeoutShapes.Card,
         colors = SurfaceDefaults.colors(containerColor = Color.White.copy(alpha = 0.06f))
     ) {
         Row(
@@ -1140,7 +1140,7 @@ private fun PlayerVodInfo(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                shape = RoundedCornerShape(999.dp),
+                shape = com.streamvault.app.ui.design.BeoutShapes.Button,
                 colors = SurfaceDefaults.colors(containerColor = Color.Black.copy(alpha = 0.24f))
             ) {
                 Row(
@@ -1165,7 +1165,7 @@ private fun PlayerVodInfo(
                     )
                     TvClickableSurface(
                         onClick = onTogglePlayPause,
-                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+                        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
                         colors = ClickableSurfaceDefaults.colors(
                             containerColor = Primary.copy(alpha = 0.84f),
                             focusedContainerColor = Primary
@@ -1320,7 +1320,7 @@ private fun PlayerSeekPreviewCard(
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
+        shape = com.streamvault.app.ui.design.BeoutShapes.Card,
         colors = SurfaceDefaults.colors(containerColor = Color.White.copy(alpha = 0.08f))
     ) {
         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1328,7 +1328,7 @@ private fun PlayerSeekPreviewCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(previewHeight)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(com.streamvault.app.ui.design.BeoutShapes.Card)
                     .background(Color.Black.copy(alpha = 0.38f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -1422,7 +1422,7 @@ private fun PlayerQuickSettingsButton(
     TvClickableSurface(
         onClick = onClick,
         // beOUT Cinema player: glass pills, solid violet with a white ring when focused
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(999.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.12f),
             focusedContainerColor = Primary
@@ -1430,7 +1430,7 @@ private fun PlayerQuickSettingsButton(
         border = ClickableSurfaceDefaults.border(
             focusedBorder = androidx.tv.material3.Border(
                 androidx.compose.foundation.BorderStroke(2.dp, Color.White),
-                shape = RoundedCornerShape(999.dp)
+                shape = com.streamvault.app.ui.design.BeoutShapes.Button
             )
         ),
         modifier = modifier
@@ -1484,7 +1484,7 @@ private fun PlayerTransportButton(
 
     TvClickableSurface(
         onClick = onClick,
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.12f),
             focusedContainerColor = Primary
@@ -1492,7 +1492,7 @@ private fun PlayerTransportButton(
         border = ClickableSurfaceDefaults.border(
             focusedBorder = androidx.tv.material3.Border(
                 androidx.compose.foundation.BorderStroke(3.dp, Color.White),
-                shape = RoundedCornerShape(50)
+                shape = com.streamvault.app.ui.design.BeoutShapes.Button
             )
         ),
         glow = ClickableSurfaceDefaults.glow(
@@ -1542,7 +1542,7 @@ private fun PlayerMetaPill(
     accent: Boolean = false
 ) {
     Surface(
-        shape = RoundedCornerShape(999.dp),
+        shape = com.streamvault.app.ui.design.BeoutShapes.Button,
         colors = SurfaceDefaults.colors(
             containerColor = if (accent) Primary.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.10f)
         )
@@ -1695,7 +1695,7 @@ private fun LiveTimeshiftScrubber(
     val scrubberCd = stringResource(R.string.player_live_scrubber_cd)
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = com.streamvault.app.ui.design.BeoutShapes.Card,
         colors = SurfaceDefaults.colors(containerColor = Color.White.copy(alpha = 0.06f)),
         modifier = modifier
     ) {
@@ -1708,7 +1708,7 @@ private fun LiveTimeshiftScrubber(
         ) {
             // Transport controls pill
             Surface(
-                shape = RoundedCornerShape(999.dp),
+                shape = com.streamvault.app.ui.design.BeoutShapes.Button,
                 colors = SurfaceDefaults.colors(containerColor = Color.Black.copy(alpha = 0.24f))
             ) {
                 Row(
@@ -1724,7 +1724,7 @@ private fun LiveTimeshiftScrubber(
                     )
                     TvClickableSurface(
                         onClick = onTogglePlayPause,
-                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+                        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
                         colors = ClickableSurfaceDefaults.colors(
                             containerColor = Primary.copy(alpha = 0.84f),
                             focusedContainerColor = Primary
@@ -1792,7 +1792,7 @@ private fun LiveTimeshiftScrubber(
                                 .size(7.dp)
                                 .background(
                                     color = Color.Red.copy(alpha = if (liveDotVisible) 0.95f else 0.30f),
-                                    shape = RoundedCornerShape(999.dp)
+                                    shape = com.streamvault.app.ui.design.BeoutShapes.Button
                                 )
                         )
                         Text(

@@ -377,11 +377,11 @@ fun EpgRow(
                 containerColor = com.streamvault.app.ui.design.AppColors.Glass,
                 focusedContainerColor = Primary.copy(alpha = 0.45f)
             ),
-            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
+            shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Small),
             border = ClickableSurfaceDefaults.border(
                 focusedBorder = Border(
                     border = BorderStroke(2.dp, FocusBorder),
-                    shape = RoundedCornerShape(8.dp)
+                    shape = com.streamvault.app.ui.design.BeoutShapes.Small
                 )
             )
         ) {
@@ -398,7 +398,7 @@ fun EpgRow(
                     modifier = Modifier
                         .width(channelLogoSize)
                         .height(channelLogoSize),
-                    shape = RoundedCornerShape(6.dp)
+                    shape = com.streamvault.app.ui.design.BeoutShapes.Small
                 )
                 Column(
                     modifier = Modifier.weight(1f),
@@ -446,8 +446,8 @@ fun EpgRow(
             modifier = Modifier
                 .width(timelineViewportWidth)
                 .fillMaxHeight()
-                .background(SurfaceElevated, RoundedCornerShape(8.dp))
-                .clip(RoundedCornerShape(8.dp))
+                .background(SurfaceElevated, com.streamvault.app.ui.design.BeoutShapes.Small)
+                .clip(com.streamvault.app.ui.design.BeoutShapes.Small)
         ) {
             Row(
                 modifier = Modifier
@@ -591,15 +591,15 @@ fun ProgramItem(
             containerColor = if (isCurrent) Primary.copy(alpha = 0.28f) else com.streamvault.app.ui.design.AppColors.Glass,
             focusedContainerColor = Primary.copy(alpha = 0.62f)
         ),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Small),
         border = ClickableSurfaceDefaults.border(
             border = Border(
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
-                shape = RoundedCornerShape(8.dp)
+                shape = com.streamvault.app.ui.design.BeoutShapes.Small
             ),
             focusedBorder = Border(
                 border = BorderStroke(2.dp, FocusBorder),
-                shape = RoundedCornerShape(8.dp)
+                shape = com.streamvault.app.ui.design.BeoutShapes.Small
             )
         )
     ) {

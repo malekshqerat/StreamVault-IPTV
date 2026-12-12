@@ -186,7 +186,7 @@ fun DashboardScreen(
                 }
                 // beOUT: "Pick for me" opens a random well-rated title of your subscription
                 val pickPool = (beout.hero + beout.rows.flatMap { it.entries }).filter { it.available }.distinctBy { it.key }
-                if (pickPool.size >= 3) {
+                if (pickPool.size >= 3 && com.streamvault.app.beout.BeoutConfig.pickForMe) {
                     item(key = "beout_pick") {
                         androidx.compose.foundation.layout.Row(Modifier.padding(start = 28.dp, top = 2.dp, bottom = 6.dp)) {
                             com.streamvault.app.ui.screens.beout.BeoutPill(
@@ -222,7 +222,7 @@ fun DashboardScreen(
                         )
                     }
                 }
-                if (beout.platforms.isNotEmpty()) {
+                if (beout.platforms.isNotEmpty() && com.streamvault.app.beout.BeoutConfig.platformsEnabled) {
                     item(key = "beout_platforms") {
                         com.streamvault.app.ui.screens.beout.BeoutPlatformsRail(
                             tiles = beout.platforms,

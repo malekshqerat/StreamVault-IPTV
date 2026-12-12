@@ -156,16 +156,16 @@ fun FocusableCard(
                 }
                 isFocused = it.isFocused
             },
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+        // beOUT Signature: cut corner, a white-fuchsia-violet ring and a soft glow on the focused card
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Card),
         scale = ClickableSurfaceDefaults.scale(
             focusedScale = 1f,
             pressedScale = FocusSpec.PressedScale
         ),
-        // beOUT Cinema: violet glow around the card you stand on
         glow = ClickableSurfaceDefaults.glow(
             focusedGlow = androidx.tv.material3.Glow(
-                elevationColor = com.streamvault.app.ui.design.AppColors.Brand.copy(alpha = 0.6f),
-                elevation = 16.dp
+                elevationColor = com.streamvault.app.ui.design.AppColors.BrandFuchsia.copy(alpha = 0.5f),
+                elevation = 18.dp
             )
         ),
         colors = ClickableSurfaceDefaults.colors(
@@ -175,19 +175,17 @@ fun FocusableCard(
         border = ClickableSurfaceDefaults.border(
             border = Border(
                 border = BorderStroke(0.dp, Color.Transparent),
-                shape = RoundedCornerShape(12.dp)
+                shape = com.streamvault.app.ui.design.BeoutShapes.Card
             ),
             focusedBorder = Border(
-                border = BorderStroke(
-                    width = if (isDragging) 4.dp else FocusSpec.CardBorderWidth,
-                    color = if (isDragging) AccentAmber else FocusBorder
-                ),
-                shape = RoundedCornerShape(12.dp)
+                border = if (isDragging) BorderStroke(4.dp, AccentAmber) else BorderStroke(3.dp, com.streamvault.app.ui.design.AppColors.FocusRing),
+                shape = com.streamvault.app.ui.design.BeoutShapes.Card
             )
         )
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             content(isFocused)
+            if (isFocused && !isReorderMode) com.streamvault.app.ui.design.BeoutLightSweep()
         }
     }
 }

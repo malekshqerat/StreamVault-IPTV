@@ -1485,4 +1485,7 @@
     <string name="beout_sports_error">Matches could not be loaded. Check the connection and try again.</string>
     <string name="beout_notice_ok">OK</string>
     <string name="beout_pick_for_me">Pick for me</string>
+    <string name="beout_update_required_title">Update required</string>
+    <string name="beout_update_required_text">This version of beOUT Streams is no longer supported. Install the newest version to continue.</string>
+    <string name="beout_update_required_button">Download the update</string>
 </resources>

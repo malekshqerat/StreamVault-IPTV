@@ -30,6 +30,15 @@ val PlexFamily = FontFamily(
     Font(R.font.plex_sans_arabic_bold, FontWeight.Black)
 )
 
+/** beOUT Signature headings: Reem Kufi, a geometric Kufi with Latin letters too (SIL Open Font License). */
+val KufiFamily = FontFamily(
+    Font(R.font.reem_kufi_semibold, FontWeight.Medium),
+    Font(R.font.reem_kufi_semibold, FontWeight.SemiBold),
+    Font(R.font.reem_kufi_bold, FontWeight.Bold),
+    Font(R.font.reem_kufi_bold, FontWeight.ExtraBold),
+    Font(R.font.reem_kufi_bold, FontWeight.Black)
+)
+
 private val LocaleSafeSansFamily = FontFamily.SansSerif
 
 @Composable
@@ -49,53 +58,51 @@ fun rememberAppTypography(): Typography {
 }
 
 private fun appTypographyFor(locale: Locale): Typography {
-    val fontFamily = if (locale.language.equals("en", ignoreCase = true) || locale.language.equals("ar", ignoreCase = true)) {
-        PlexFamily
-    } else {
-        LocaleSafeSansFamily
-    }
-    return createTypography(fontFamily)
+    val plexLocale = locale.language.equals("en", ignoreCase = true) || locale.language.equals("ar", ignoreCase = true)
+    val fontFamily = if (plexLocale) PlexFamily else LocaleSafeSansFamily
+    val headings = if (plexLocale) KufiFamily else LocaleSafeSansFamily
+    return createTypography(fontFamily, headings)
 }
 
-private fun createTypography(fontFamily: FontFamily) = Typography(
+private fun createTypography(fontFamily: FontFamily, headings: FontFamily = fontFamily) = Typography(
     displayLarge = TextStyle(
-        fontFamily = fontFamily,
+        fontFamily = headings,
         fontWeight = FontWeight.Bold,
         fontSize = 38.sp,
         lineHeight = 46.sp
     ),
     displayMedium = TextStyle(
-        fontFamily = fontFamily,
+        fontFamily = headings,
         fontWeight = FontWeight.Bold,
         fontSize = 34.sp,
         lineHeight = 42.sp
     ),
     displaySmall = TextStyle(
-        fontFamily = fontFamily,
+        fontFamily = headings,
         fontWeight = FontWeight.Bold,
         fontSize = 28.sp,
         lineHeight = 34.sp
     ),
     headlineLarge = TextStyle(
-        fontFamily = fontFamily,
+        fontFamily = headings,
         fontWeight = FontWeight.SemiBold,
         fontSize = 28.sp,
         lineHeight = 34.sp
     ),
     headlineMedium = TextStyle(
-        fontFamily = fontFamily,
+        fontFamily = headings,
         fontWeight = FontWeight.SemiBold,
         fontSize = 23.sp,
         lineHeight = 30.sp
     ),
     headlineSmall = TextStyle(
-        fontFamily = fontFamily,
+        fontFamily = headings,
         fontWeight = FontWeight.SemiBold,
         fontSize = 21.sp,
         lineHeight = 28.sp
     ),
     titleLarge = TextStyle(
-        fontFamily = fontFamily,
+        fontFamily = headings,
         fontWeight = FontWeight.SemiBold,
         fontSize = 21.sp,
         lineHeight = 28.sp

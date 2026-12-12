@@ -100,7 +100,7 @@ fun PremiumDialog(
                         .onPreviewKeyEvent(blockOpenGesture)
                     Surface(
                         modifier = dialogModifier,
-                        shape = RoundedCornerShape(28.dp),
+                        shape = com.streamvault.app.ui.design.BeoutShapes.Card,
                         colors = SurfaceDefaults.colors(containerColor = AppColors.SurfaceElevated)
                     ) {
                         Column(
@@ -169,7 +169,7 @@ fun PremiumDialog(
 
                     Surface(
                         modifier = dialogModifier,
-                        shape = RoundedCornerShape(28.dp),
+                        shape = com.streamvault.app.ui.design.BeoutShapes.Card,
                         colors = SurfaceDefaults.colors(containerColor = AppColors.SurfaceElevated)
                     ) {
                         Column(

@@ -73,7 +73,7 @@ internal fun SettingsRow(label: String, value: String) {
     val focusRequester = remember { FocusRequester() }
     TvClickableSurface(
         onClick = {},
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Card),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
             focusedContainerColor = Primary.copy(alpha = 0.24f)
@@ -111,7 +111,7 @@ internal fun ClickableSettingsRow(
     val focusRequester = remember { FocusRequester() }
     TvClickableSurface(
         onClick = { if (enabled) onClick() },
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Card),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
             focusedContainerColor = if (enabled) Primary.copy(alpha = 0.24f) else Color.Transparent
@@ -158,7 +158,7 @@ internal fun SwitchSettingsRow(
     val focusRequester = remember { FocusRequester() }
     TvClickableSurface(
         onClick = { if (enabled) onCheckedChange(!checked) },
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Card),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
             focusedContainerColor = if (enabled) Primary.copy(alpha = 0.24f) else Color.Transparent
@@ -244,7 +244,7 @@ internal fun LiveTvQuickFiltersDialog(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(12.dp))
+                                .background(Color.White.copy(alpha = 0.06f), com.streamvault.app.ui.design.BeoutShapes.Card)
                                 .padding(horizontal = 14.dp, vertical = 10.dp)
                         ) {
                             Row(
@@ -301,7 +301,7 @@ internal fun SettingsNavItem(
     // beOUT Cinema: settings sections as pills; chosen in violet, focused white
     TvClickableSurface(
         onClick = onClick,
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Card),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (isSelected) Primary.copy(alpha = 0.22f) else Color.Transparent,
             focusedContainerColor = com.streamvault.app.ui.design.AppColors.Focus
@@ -326,13 +326,13 @@ internal fun SettingsNavItem(
                     .height(22.dp)
                     .background(
                         color = if (isSelected && !navFocused) Primary else Color.Transparent,
-                        shape = RoundedCornerShape(2.dp)
+                        shape = com.streamvault.app.ui.design.BeoutShapes.Small
                     )
             )
             Box(
                 Modifier
                     .size(28.dp)
-                    .background(accentColor.copy(alpha = 0.18f), RoundedCornerShape(7.dp)),
+                    .background(accentColor.copy(alpha = 0.18f), com.streamvault.app.ui.design.BeoutShapes.Small),
                 contentAlignment = Alignment.Center
             ) {
                 Text(

@@ -102,12 +102,15 @@ fun BeoutDetailHero(
                 .padding(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = label.uppercase(),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = AppColors.BrandStrong
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.streamvault.app.ui.components.shell.RibbonMark(height = 16.dp)
+                Text(
+                    text = label.uppercase(),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = AppColors.BrandStrong
+                )
+            }
             BeoutTitleArt(title = title, logoUrl = logoUrl)
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (rating > 0f) {
@@ -115,7 +118,7 @@ fun BeoutDetailHero(
                         text = "★ " + ratingText(rating.toDouble()),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFFFFD166)
+                        color = AppColors.Gold
                     )
                 }
                 meta.filter { it.isNotBlank() }.take(4).forEach {
@@ -158,7 +161,7 @@ fun BeoutPill(
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(99.dp)
+    val shape = com.streamvault.app.ui.design.BeoutShapes.Button
     TvClickableSurface(
         onClick = onClick,
         modifier = modifier.onFocusChanged { focused = it.isFocused },
@@ -171,7 +174,7 @@ fun BeoutPill(
         ),
         border = ClickableSurfaceDefaults.border(
             border = Border(BorderStroke(1.dp, if (main) Color.Transparent else AppColors.GlassLine), shape = shape),
-            focusedBorder = Border(BorderStroke(3.dp, AppColors.Brand), shape = shape)
+            focusedBorder = Border(BorderStroke(3.dp, AppColors.FocusRing), shape = shape)
         ),
         glow = ClickableSurfaceDefaults.glow(focusedGlow = Glow(elevationColor = AppColors.Brand.copy(alpha = 0.55f), elevation = 14.dp)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f)
@@ -196,7 +199,7 @@ fun BeoutChip(
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(99.dp)
+    val shape = com.streamvault.app.ui.design.BeoutShapes.Button
     TvClickableSurface(
         onClick = onClick,
         modifier = modifier.onFocusChanged { focused = it.isFocused },
@@ -241,7 +244,7 @@ fun BeoutEpisodeCard(
     modifier: Modifier = Modifier
 ) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(14.dp)
+    val shape = com.streamvault.app.ui.design.BeoutShapes.Card
     val total = episode.durationSeconds * 1000L
     val progress = if (total > 0 && episode.watchProgress > 0) (episode.watchProgress.toFloat() / total).coerceIn(0f, 1f) else 0f
     Column(modifier.width(250.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -253,7 +256,7 @@ fun BeoutEpisodeCard(
                 .onFocusChanged { focused = it.isFocused },
             shape = ClickableSurfaceDefaults.shape(shape),
             colors = ClickableSurfaceDefaults.colors(containerColor = AppColors.SurfaceElevated, focusedContainerColor = AppColors.SurfaceElevated),
-            border = ClickableSurfaceDefaults.border(focusedBorder = Border(BorderStroke(3.dp, AppColors.Focus), shape = shape)),
+            border = ClickableSurfaceDefaults.border(focusedBorder = Border(BorderStroke(3.dp, AppColors.FocusRing), shape = shape)),
             glow = ClickableSurfaceDefaults.glow(focusedGlow = Glow(elevationColor = AppColors.Brand.copy(alpha = 0.6f), elevation = 16.dp)),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f)
         ) {
@@ -272,7 +275,7 @@ fun BeoutEpisodeCard(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(com.streamvault.app.ui.design.BeoutShapes.Small)
                         .background(AppColors.Canvas.copy(alpha = 0.7f))
                         .padding(horizontal = 8.dp, vertical = 2.dp)
                 )
@@ -284,11 +287,12 @@ fun BeoutEpisodeCard(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .padding(8.dp)
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(com.streamvault.app.ui.design.BeoutShapes.Small)
                             .background(AppColors.Canvas.copy(alpha = 0.7f))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
+                if (focused) com.streamvault.app.ui.design.BeoutLightSweep()
                 if (progress > 0f) {
                     Box(
                         Modifier
@@ -353,8 +357,9 @@ fun BeoutTitleArt(
     } else {
         Text(
             text = title,
+            fontFamily = com.streamvault.app.ui.design.KufiFamily,
             fontSize = fontSize.sp,
-            lineHeight = (fontSize + 4).sp,
+            lineHeight = (fontSize + 6).sp,
             fontWeight = FontWeight.Bold,
             color = AppColors.TextPrimary,
             maxLines = 2,

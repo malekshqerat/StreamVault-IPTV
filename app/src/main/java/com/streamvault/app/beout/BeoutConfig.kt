@@ -20,8 +20,8 @@ import java.util.concurrent.TimeUnit
  * works offline and when the site is down. Unknown or missing values keep the built-in defaults.
  *
  * Sources, first answer wins:
- * 1. the site's function "app-config" (once the panel has it),
- * 2. beout/app-config.json in this GitHub repository (edit it on GitHub to change the app now),
+ * 1. the panel's section "TV app" on the beOUT website (public setting "tvApp" in panel_settings),
+ * 2. beout/app-config.json in this GitHub repository,
  * 3. the copy saved on the device, 4. the defaults below.
  *
  * The format is described in docs/BEOUT-APP-CONFIG.md.
@@ -77,6 +77,24 @@ object BeoutConfig {
         private set
     var minVersionCode by mutableIntStateOf(0)
         private set
+    var pickForMe by mutableStateOf(true)
+        private set
+    var screensaver by mutableStateOf(true)
+        private set
+    var screensaverMinutes by mutableIntStateOf(5)
+        private set
+    var tmdbEnabled by mutableStateOf(true)
+        private set
+    var platformsEnabled by mutableStateOf(true)
+        private set
+    /** Defaults for a new install: "small" | "medium" | "large" and "auto" | "en" | "ar". */
+    var defaultChannelSize by mutableStateOf("small")
+        private set
+    var defaultLanguage by mutableStateOf("auto")
+        private set
+    /** True once the start-up fetch has finished (with or without an answer). */
+    var fetched by mutableStateOf(false)
+        private set
     /** Goes up every time new settings arrive; screens can reload on it. */
     var revision by mutableIntStateOf(0)
         private set
@@ -93,16 +111,29 @@ object BeoutConfig {
         val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs.getString(KEY_JSON, null)?.let { runCatching { applyJson(JSONObject(it)) } }
         scope.launch {
-            val fresh = fetch("$SITE/functions/v1/app-config", siteHeaders = true) ?: fetch(GITHUB, siteHeaders = false)
+            val fresh = fetchPanel() ?: fetch(GITHUB, siteHeaders = false)
             if (fresh != null && runCatching { applyJson(fresh) }.isSuccess) {
                 prefs.edit().putString(KEY_JSON, fresh.toString()).apply()
             }
+            fetched = true
         }
     }
 
     /** Headers the site's functions expect (the public key only). */
     fun siteHeaders(builder: Request.Builder): Request.Builder =
         builder.header("apikey", PUBLIC_KEY).header("Authorization", "Bearer $PUBLIC_KEY")
+
+    /** The panel's "tvApp" row, readable by anyone (the website reads public settings the same way). */
+    private fun fetchPanel(): JSONObject? = runCatching {
+        val req = siteHeaders(Request.Builder().url("$SITE/rest/v1/panel_settings?key=eq.tvApp&select=value"))
+            .header("Accept", "application/json")
+            .build()
+        http.newCall(req).execute().use { r ->
+            if (!r.isSuccessful) return@use null
+            val arr = org.json.JSONArray(r.body?.string().orEmpty())
+            arr.optJSONObject(0)?.optJSONObject("value")?.takeIf { it.length() > 0 }
+        }
+    }.getOrNull()
 
     private fun fetch(url: String, siteHeaders: Boolean): JSONObject? = runCatching {
         val req = Request.Builder().url(url).header("Accept", "application/json").let { if (siteHeaders) siteHeaders(it) else it }.build()
@@ -141,6 +172,18 @@ object BeoutConfig {
             c.optString("whatsapp").takeIf { it.startsWith("https://") }?.let { whatsapp = it }
             c.optString("website").takeIf { it.startsWith("https://") }?.let { website = it }
             c.optString("telegram").takeIf { it.startsWith("https://") }?.let { telegram = it }
+        }
+        o.optJSONObject("features")?.let { f ->
+            pickForMe = f.optBoolean("pickForMe", pickForMe)
+            screensaver = f.optBoolean("screensaver", screensaver)
+            screensaverMinutes = f.optInt("screensaverMinutes", screensaverMinutes).coerceIn(1, 60)
+            tmdbEnabled = f.optBoolean("tmdb", tmdbEnabled)
+            platformsEnabled = f.optBoolean("platforms", platformsEnabled)
+            if (!f.optBoolean("sports", true)) nav = nav.filter { it != "sports" }
+        }
+        o.optJSONObject("defaults")?.let { d ->
+            d.optString("channelSize").takeIf { it in setOf("small", "medium", "large") }?.let { defaultChannelSize = it }
+            d.optString("language").takeIf { it in setOf("auto", "en", "ar") }?.let { defaultLanguage = it }
         }
         notice = o.optJSONObject("notice")?.takeIf { it.optBoolean("enabled", false) }?.let {
             BeoutNotice(id = it.optString("id"), title = it.optString("title"), text = it.optString("text"))

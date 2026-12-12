@@ -1485,4 +1485,7 @@
     <string name="beout_sports_error">לא ניתן לטעון משחקים. בדוק את החיבור ונסה שוב.</string>
     <string name="beout_notice_ok">אישור</string>
     <string name="beout_pick_for_me">בחר בשבילי</string>
+    <string name="beout_update_required_title">נדרש עדכון</string>
+    <string name="beout_update_required_text">גרסה זו של beOUT Streams אינה נתמכת עוד. התקן את הגרסה החדשה כדי להמשיך.</string>
+    <string name="beout_update_required_button">הורד את העדכון</string>
 </resources>
