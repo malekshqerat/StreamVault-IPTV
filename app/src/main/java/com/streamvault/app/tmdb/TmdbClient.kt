@@ -27,6 +27,9 @@ data class TmdbTitle(
 
 data class TmdbCast(val id: Int, val name: String, val role: String, val photo: String?)
 
+/** Pictures of one title for big headings: the wide backdrop and the title's own logo (transparent PNG). */
+data class TmdbArt(val id: Int, val backdrop: String?, val logo: String?)
+
 data class TmdbDetails(
     val title: TmdbTitle,
     val genres: List<String>,
@@ -218,5 +221,31 @@ object TmdbClient {
             place = o.optString("place_of_birth").takeIf { it.isNotBlank() && it != "null" },
             works = works
         )
+    }
+
+    /** The title's logo in the app language, else English, else any language; PNG only (SVG cannot be drawn). */
+    suspend fun logo(type: String, id: Int): String? = cached("logo:$type:$id:${language()}") {
+        val lang = language().take(2)
+        val o = get("/$type/$id/images", mapOf("include_image_language" to "$lang,en,null")) ?: return@cached null
+        val a = o.optJSONArray("logos") ?: return@cached ""
+        val list = (0 until a.length()).mapNotNull { a.optJSONObject(it) }
+            .filter { it.optString("file_path").endsWith(".png", ignoreCase = true) }
+        val pick = list.firstOrNull { it.optString("iso_639_1") == lang }
+            ?: list.firstOrNull { it.optString("iso_639_1") == "en" }
+            ?: list.firstOrNull()
+        image(pick?.optString("file_path"), "w500") ?: ""
+    }?.ifBlank { null }
+
+    /**
+     * Backdrop and logo of a library title. Uses the provider's TMDB id when it has one,
+     * otherwise searches TMDB by the cleaned name and year. Null without a key or when nothing is found.
+     */
+    suspend fun art(type: String, name: String, year: Int?, tmdbId: Long?): TmdbArt? {
+        if (TmdbSettings.apiKey.isBlank()) return null
+        val id = tmdbId?.toInt()?.takeIf { it > 0 }
+            ?: search(type, TitleText.searchTitle(name), year ?: TitleText.yearOf(name)).firstOrNull()?.id
+            ?: return null
+        val backdrop = details(type, id)?.title?.backdrop
+        return TmdbArt(id = id, backdrop = backdrop, logo = logo(type, id))
     }
 }

@@ -1293,8 +1293,8 @@ class PlayerViewModel @Inject constructor(
             }
         }
         
-        // Show context info on entry for both Live and VOD
-        openChannelInfoOverlay()
+        // Show context info on entry: the slim banner for live channels, the full panel for films and episodes
+        if (currentContentType == ContentType.LIVE) showZapBanner() else openChannelInfoOverlay()
 
         if (providerId > 0) {
             viewModelScope.launch {

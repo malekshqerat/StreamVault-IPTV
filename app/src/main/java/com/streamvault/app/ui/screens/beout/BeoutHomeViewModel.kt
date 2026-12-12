@@ -48,7 +48,7 @@ data class BeoutEntry(
 ) {
     val available: Boolean get() = movie != null || series != null
     val key: String get() = movie?.let { "m${it.id}" } ?: series?.let { "s${it.id}" } ?: "t${tmdb?.type}${tmdb?.id}"
-    val title: String get() = movie?.let { TitleText.display(it.name) } ?: series?.let { TitleText.display(it.name) } ?: tmdb?.title.orEmpty()
+    val title: String get() = movie?.let { TitleText.clean(it.name) } ?: series?.let { TitleText.clean(it.name) } ?: tmdb?.title.orEmpty()
     val poster: String? get() = tmdb?.poster ?: movie?.posterUrl ?: series?.posterUrl
     val backdrop: String? get() = tmdb?.backdrop ?: movie?.backdropUrl ?: series?.backdropUrl
     val overview: String get() = tmdb?.overview?.takeIf { it.isNotBlank() } ?: movie?.plot ?: series?.plot ?: ""

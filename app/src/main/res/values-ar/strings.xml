@@ -1472,4 +1472,6 @@
     <string name="beout_known_for">من أعماله</string>
     <string name="beout_platform_empty">لا توجد في اشتراكك فئات لهذه المنصة.</string>
     <string name="beout_my_list_empty">قائمتك فارغة. اضغط مطولاً على فيلم أو مسلسل لإضافته.</string>
+    <string name="beout_season_n">الموسم %1$d</string>
+    <string name="beout_length_hm">%1$d س %2$d د</string>
 </resources>

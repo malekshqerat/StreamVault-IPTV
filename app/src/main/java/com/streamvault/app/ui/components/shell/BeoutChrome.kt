@@ -148,7 +148,7 @@ fun BeoutSideRail(
         modifier = modifier
             .zIndex(2f)
             .fillMaxHeight()
-            .width(width + 40.dp)
+            .width(if (expanded) width + 40.dp else width)
             .background(Brush.horizontalGradient(if (rtl) fade.reversed() else fade))
     ) {
         Column(

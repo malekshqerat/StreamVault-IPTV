@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -83,6 +85,7 @@ fun BeoutDetailHero(
     meta: List<String>,
     overview: String?,
     modifier: Modifier = Modifier,
+    logoUrl: String? = null,
     extra: @Composable ColumnScope.() -> Unit = {},
     actions: @Composable () -> Unit
 ) {
@@ -105,15 +108,7 @@ fun BeoutDetailHero(
                 fontWeight = FontWeight.Bold,
                 color = AppColors.BrandStrong
             )
-            Text(
-                text = title,
-                fontSize = 42.sp,
-                lineHeight = 46.sp,
-                fontWeight = FontWeight.Bold,
-                color = AppColors.TextPrimary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+            BeoutTitleArt(title = title, logoUrl = logoUrl)
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (rating > 0f) {
                     Text(
@@ -281,7 +276,7 @@ fun BeoutEpisodeCard(
                         .background(AppColors.Canvas.copy(alpha = 0.7f))
                         .padding(horizontal = 8.dp, vertical = 2.dp)
                 )
-                episode.duration?.takeIf { it.isNotBlank() }?.let {
+                (beoutLength(episode.durationSeconds) ?: episode.duration?.takeIf { it.isNotBlank() })?.let {
                     Text(
                         text = it,
                         style = MaterialTheme.typography.labelSmall,
@@ -330,6 +325,53 @@ fun BeoutEpisodeCard(
             )
         }
     }
+}
+
+/**
+ * The big heading of a title: its TMDB logo when there is one (like Netflix), otherwise the name in large type.
+ * If the logo cannot be loaded, the name is shown instead.
+ */
+@Composable
+fun BeoutTitleArt(
+    title: String,
+    logoUrl: String?,
+    modifier: Modifier = Modifier,
+    fontSize: Int = 42
+) {
+    var failed by remember(logoUrl) { mutableStateOf(false) }
+    if (logoUrl != null && !failed) {
+        AsyncImage(
+            model = logoUrl,
+            contentDescription = title,
+            contentScale = ContentScale.Fit,
+            alignment = Alignment.CenterStart,
+            onError = { failed = true },
+            modifier = modifier
+                .heightIn(max = (fontSize * 2.6f).dp)
+                .widthIn(max = 440.dp)
+        )
+    } else {
+        Text(
+            text = title,
+            fontSize = fontSize.sp,
+            lineHeight = (fontSize + 4).sp,
+            fontWeight = FontWeight.Bold,
+            color = AppColors.TextPrimary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = modifier
+        )
+    }
+}
+
+/** "2h 39m" / "45m" from seconds, in the app language; null when unknown. */
+@Composable
+fun beoutLength(seconds: Int): String? {
+    if (seconds <= 0) return null
+    val h = seconds / 3600
+    val m = (seconds % 3600) / 60
+    return if (h > 0) androidx.compose.ui.res.stringResource(com.streamvault.app.R.string.beout_length_hm, h, m)
+    else androidx.compose.ui.res.stringResource(com.streamvault.app.R.string.beout_minutes, m.coerceAtLeast(1))
 }
 
 /** Small spacer used between the hero and the first section. */

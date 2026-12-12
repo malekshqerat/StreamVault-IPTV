@@ -150,12 +150,18 @@ private fun SeriesDetailContent(
         if (mainEpisode != null) playRequester.requestFocusSafely(tag = "SeriesDetailScreen", target = "Play button")
     }
 
+    // TMDB backdrop and logo when a key is set (the provider's picture otherwise)
+    val art by androidx.compose.runtime.produceState<com.streamvault.app.tmdb.TmdbArt?>(null, series.id) {
+        value = runCatching { com.streamvault.app.tmdb.TmdbClient.art("tv", series.name, series.releaseDate?.take(4)?.toIntOrNull(), series.tmdbId) }.getOrNull()
+    }
+
     // beOUT Cinema: the same details page as films, with seasons and episode cards
-    BeoutDetailFrame(backdropUrl = series.backdropUrl ?: series.posterUrl) {
+    BeoutDetailFrame(backdropUrl = art?.backdrop ?: series.backdropUrl ?: series.posterUrl) {
         item(key = "hero") {
             BeoutDetailHero(
                 label = stringResource(R.string.badge_series),
-                title = series.name,
+                title = com.streamvault.app.tmdb.TitleText.clean(series.name),
+                logoUrl = art?.logo,
                 rating = series.rating,
                 meta = listOf(
                     series.releaseDate.orEmpty().take(4),
@@ -192,7 +198,8 @@ private fun SeriesDetailContent(
                 ) {
                     items(series.seasons, key = { it.seasonNumber }) { season ->
                         BeoutChip(
-                            text = season.name,
+                            // one wording for every season (providers mix "Sezon 1" and "Season 2")
+                            text = stringResource(R.string.beout_season_n, season.seasonNumber),
                             selected = season == selectedSeason,
                             onClick = { onSeasonSelected(season) }
                         )

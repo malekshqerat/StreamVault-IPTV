@@ -46,8 +46,16 @@ fun PlayerViewModel.openEpgOverlay() {
     scheduleLiveOverlayAutoHide()
 }
 
+/** beOUT Cinema: while changing channels only the slim banner shows; OK opens the full channel menu. */
+internal fun PlayerViewModel.showZapBanner() {
+    closeChannelInfoOverlay()
+    showZapOverlayFlow.value = true
+    hideZapOverlayAfterDelay()
+}
+
 fun PlayerViewModel.openChannelInfoOverlay() {
     clearNumericChannelInput()
+    showZapOverlayFlow.value = false
     showChannelInfoOverlayFlow.value = true
     showChannelListOverlayFlow.value = false
     showEpgOverlayFlow.value = false

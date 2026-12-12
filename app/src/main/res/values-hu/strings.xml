@@ -1472,4 +1472,6 @@
     <string name="beout_known_for">Known for</string>
     <string name="beout_platform_empty">Your subscription has no groups of this platform.</string>
     <string name="beout_my_list_empty">Your list is empty. Long-press a film or series to add it.</string>
+    <string name="beout_season_n">%1$d. évad</string>
+    <string name="beout_length_hm">%1$dh %2$dm</string>
 </resources>

@@ -17,6 +17,22 @@ class TitleTextTest {
     }
 
     @Test
+    fun display_removesStackedProviderCodes() {
+        assertEquals("Le Comte de Monte-Cristo (2024)", TitleText.display("4K-FR-HDR - Le Comte de Monte-Cristo (2024)"))
+        assertEquals("Title", TitleText.display("|AR| 4K-HDR - Title"))
+        assertEquals("Dune", TitleText.display("EN|4K - Dune"))
+        assertEquals("X-Men - Days", TitleText.display("X-Men - Days"))
+        assertEquals("U-571 - extended", TitleText.display("U-571 - extended"))
+    }
+
+    @Test
+    fun clean_removesYearAnywhere() {
+        assertEquals("A.B.İ. اخي", TitleText.clean("AR-TR-S - A.B.İ. (2026) اخي"))
+        assertEquals("Le Comte de Monte-Cristo", TitleText.clean("4K-FR-HDR - Le Comte de Monte-Cristo (2024)"))
+        assertEquals("1917", TitleText.clean("1917"))
+    }
+
+    @Test
     fun display_keepsNormalTitles() {
         assertEquals("Spider-Man: No Way Home", TitleText.display("Spider-Man: No Way Home"))
         assertEquals("Up", TitleText.display("Up"))
