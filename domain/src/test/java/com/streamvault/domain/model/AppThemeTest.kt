@@ -40,8 +40,8 @@ class AppThemeTest {
     @Test
     fun `fromStorage falls back to the beOUT theme for missing or unknown values`() {
         assertThat(AppTheme.DEFAULT).isEqualTo(AppTheme.BEOUT_ROYAL)
-        assertThat(AppTheme.fromStorage(null)).isEqualTo(AppTheme.CLASSIC_BLUE)
-        assertThat(AppTheme.fromStorage(" ")).isEqualTo(AppTheme.CLASSIC_BLUE)
-        assertThat(AppTheme.fromStorage("old_theme")).isEqualTo(AppTheme.CLASSIC_BLUE)
+        assertThat(AppTheme.fromStorage(null)).isEqualTo(AppTheme.BEOUT_ROYAL)
+        assertThat(AppTheme.fromStorage(" ")).isEqualTo(AppTheme.BEOUT_ROYAL)
+        assertThat(AppTheme.fromStorage("old_theme")).isEqualTo(AppTheme.BEOUT_ROYAL)
     }
 }
