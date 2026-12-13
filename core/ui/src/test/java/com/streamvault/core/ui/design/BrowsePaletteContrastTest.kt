@@ -74,8 +74,8 @@ class BrowsePaletteContrastTest {
     }
 
     @Test
-    fun allNineThemesResolveToDistinctPalettes() {
-        assertEquals(9, allThemeIds.map { AppPalette.forTheme(it) }.toSet().size)
+    fun allTenThemesResolveToDistinctPalettes() {
+        assertEquals(10, allThemeIds.map { AppPalette.forTheme(it) }.toSet().size)
     }
 
     @Test
