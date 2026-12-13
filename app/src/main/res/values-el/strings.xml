@@ -1490,4 +1490,7 @@
     <string name="beout_update_required_button">Download the update</string>
     <string name="beout_player_more">Περισσότερα</string>
     <string name="beout_skip_intro">Παράλειψη εισαγωγής</string>
+    <string name="beout_panel_picture">Εικόνα</string>
+    <string name="beout_panel_sound">Ήχος</string>
+    <string name="beout_panel_playback">Αναπαραγωγή</string>
 </resources>

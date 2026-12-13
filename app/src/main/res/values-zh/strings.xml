@@ -1490,4 +1490,7 @@
     <string name="beout_update_required_button">Download the update</string>
     <string name="beout_player_more">更多</string>
     <string name="beout_skip_intro">跳过片头</string>
+    <string name="beout_panel_picture">画面</string>
+    <string name="beout_panel_sound">声音</string>
+    <string name="beout_panel_playback">播放</string>
 </resources>

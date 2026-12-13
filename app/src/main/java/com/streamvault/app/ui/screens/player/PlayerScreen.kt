@@ -84,6 +84,12 @@ import com.streamvault.app.ui.screens.player.overlay.ChannelInfoOverlay
 import com.streamvault.app.ui.screens.player.overlay.ChannelVariantSelectionDialog
 import com.streamvault.app.ui.screens.player.overlay.CategoryListOverlay
 import com.streamvault.app.ui.screens.player.overlay.ChannelListOverlay
+import com.streamvault.app.ui.screens.player.overlay.BeoutPanelAction
+import com.streamvault.app.ui.screens.player.overlay.BeoutPanelTab
+import com.streamvault.app.ui.screens.player.overlay.LocalOpenBeoutPanel
+import com.streamvault.app.ui.screens.player.overlay.DeckEpisodes
+import com.streamvault.app.ui.screens.player.overlay.LocalDeckEpisodes
+import com.streamvault.app.ui.screens.player.overlay.PlayerBeoutPanel
 import com.streamvault.app.ui.screens.player.overlay.PlayerSeekGlance
 import com.streamvault.app.ui.screens.player.overlay.PlayerSkipIntroChip
 import com.streamvault.app.ui.screens.player.overlay.DiagnosticsOverlay
@@ -178,6 +184,10 @@ fun PlayerScreen(
     val autoPlayCountdown by viewModel.autoPlayCountdown.collectAsStateWithLifecycle()
     val playbackTitle by viewModel.playbackTitle.collectAsStateWithLifecycle()
     var skippedIntroFor by remember { mutableStateOf<String?>(null) }
+    // beOUT 1.8.1 panel (long press on OK, or "More")
+    var showBeoutPanel by remember { mutableStateOf(false) }
+    var beoutPanelTab by remember { mutableStateOf(0) }
+    var swallowCenterKey by remember { mutableStateOf(false) }
     val resumePrompt by viewModel.resumePrompt.collectAsStateWithLifecycle()
     val currentSeriesSeasons = remember(currentSeries) {
         currentSeries?.seasons.sanitizedForPlayer()
@@ -325,7 +335,7 @@ fun PlayerScreen(
     // Consolidated focus management for all overlays
     val liveOverlayVisible = contentType == "LIVE" && (showChannelListOverlay || showCategoryListOverlay || showEpgOverlay || showChannelInfoOverlay)
     val nextEpisodeCountdownVisible = !isInPictureInPictureMode && autoPlayCountdown != null
-    val anyOverlayVisible = liveOverlayVisible || nextEpisodeCountdownVisible || showTrackSelection != null || showVariantSelection || showSpeedSelection || showAudioVideoOffsetDialog || showStopPlaybackTimerDialog || showIdleStandbyTimerDialog || showProgramHistory || showSplitDialog || showEpisodePicker || showDiagnostics
+    val anyOverlayVisible = showBeoutPanel || liveOverlayVisible || nextEpisodeCountdownVisible || showTrackSelection != null || showVariantSelection || showSpeedSelection || showAudioVideoOffsetDialog || showStopPlaybackTimerDialog || showIdleStandbyTimerDialog || showProgramHistory || showSplitDialog || showEpisodePicker || showDiagnostics
 
     LaunchedEffect(contentType, showCategoryListOverlay, showChannelListOverlay, showEpgOverlay, showChannelInfoOverlay) {
         if (contentType == "LIVE" && (showCategoryListOverlay || showChannelListOverlay || showEpgOverlay || showChannelInfoOverlay)) {
@@ -580,6 +590,30 @@ fun PlayerScreen(
             // cases (non-LIVE content, sub-panel open). This is intentional — the preview
             // handler returns false for those remaining cases, letting onKeyEvent run.
             .onPreviewKeyEvent { event ->
+                // beOUT 1.8.1: holding OK opens the beOUT panel; the rest of that press is swallowed
+                val keyCode = event.nativeKeyEvent.keyCode
+                val isCenter = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+                if (!isCenter) return@onPreviewKeyEvent false
+                if (swallowCenterKey) {
+                    if (event.nativeKeyEvent.action == KeyEvent.ACTION_UP) swallowCenterKey = false
+                    return@onPreviewKeyEvent true
+                }
+                val dialogOpen = showTrackSelection != null || showVariantSelection || showSpeedSelection ||
+                    showAudioVideoOffsetDialog || showStopPlaybackTimerDialog || showIdleStandbyTimerDialog ||
+                    showProgramHistory || showSplitDialog || showEpisodePicker || resumePrompt.show ||
+                    nextEpisodeCountdownVisible || showBeoutPanel
+                if (!dialogOpen && !isInPictureInPictureMode &&
+                    event.nativeKeyEvent.action == KeyEvent.ACTION_DOWN && event.nativeKeyEvent.repeatCount == 1
+                ) {
+                    swallowCenterKey = true
+                    beoutPanelTab = 0
+                    if (showChannelInfoOverlay) viewModel.closeChannelInfoOverlay()
+                    showBeoutPanel = true
+                    return@onPreviewKeyEvent true
+                }
+                false
+            }
+            .onPreviewKeyEvent { event ->
                 if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) {
                     return@onPreviewKeyEvent false
                 }
@@ -587,7 +621,7 @@ fun PlayerScreen(
                 if (nextEpisodeCountdownVisible) {
                     return@onPreviewKeyEvent false
                 }
-                if (contentType != "LIVE") {
+                if (contentType != "LIVE" || showBeoutPanel) {
                     return@onPreviewKeyEvent false
                 }
                 if (showChannelListOverlay || showCategoryListOverlay || showEpgOverlay) {
@@ -626,6 +660,11 @@ fun PlayerScreen(
                 // Only handle KeyDown to avoid double actions
                 if (event.nativeKeyEvent.action == KeyEvent.ACTION_DOWN) {
                     viewModel.notifyUserActivity()
+                    if (showBeoutPanel) {
+                        // keys that leave the panel's edges must not seek or zap
+                        if (event.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BACK) showBeoutPanel = false
+                        return@onKeyEvent true
+                    }
                     if (nextEpisodeCountdownVisible) {
                         return@onKeyEvent when (event.nativeKeyEvent.keyCode) {
                             KeyEvent.KEYCODE_BACK -> {
@@ -1014,83 +1053,98 @@ fun PlayerScreen(
             )
         }
 
-        PlayerControlsOverlayHost(
-            playerEngine = playerEngine,
-            visible = showControls,
-            title = playbackTitle.ifBlank { title },
-            contentType = contentType,
-            isCatchUpPlayback = isCatchUpPlayback,
-            isPlaying = isPlaying,
-            currentProgram = currentProgram,
-            currentChannelName = currentChannel?.name,
-            displayChannelNumber = displayChannelNumber,
-            aspectRatioLabel = aspectRatio.modeName,
-            subtitleTrackCount = availableSubtitleTracks.size,
-            audioTrackCount = availableAudioTracks.size,
-            videoQualityCount = availableVideoQualities.size,
-            currentRecordingStatus = currentChannelRecording?.status,
-            isMuted = isMuted,
-            playbackSpeed = playbackSpeed,
-            mediaTitle = mediaTitle,
-            sleepTimerUiState = sleepTimerUiState,
-            timeshiftUiState = timeshiftUiState,
-            playButtonFocusRequester = playButtonFocusRequester,
-            quickActionsFocusRequester = quickActionsFocusRequester,
-            modifier = Modifier.fillMaxSize(),
-            onClose = viewModel::toggleControls,
-            onTogglePlayPause = { if (isPlaying) viewModel.pause() else viewModel.play() },
-            onSeekBackward = viewModel::seekBackward,
-            onSeekForward = viewModel::seekForward,
-            onRestartProgram = viewModel::restartCurrentProgram,
-            onOpenArchive = { showProgramHistory = true },
-            onStartRecording = {
-                notificationPermissionGate.runRecordingAction {
-                    viewModel.startManualRecording()
-                }
-            },
-            onStopRecording = viewModel::stopCurrentRecording,
-            onScheduleRecording = {
-                notificationPermissionGate.runRecordingAction {
-                    viewModel.scheduleRecording()
-                }
-            },
-            onScheduleDailyRecording = {
-                notificationPermissionGate.runRecordingAction {
-                    viewModel.scheduleDailyRecording()
-                }
-            },
-            onScheduleWeeklyRecording = {
-                notificationPermissionGate.runRecordingAction {
-                    viewModel.scheduleWeeklyRecording()
-                }
-            },
-            onToggleAspectRatio = viewModel::toggleAspectRatio,
-            onOpenSubtitleTracks = { showTrackSelection = TrackType.TEXT },
-            onOpenAudioTracks = { showTrackSelection = TrackType.AUDIO },
-            onOpenVideoTracks = { showTrackSelection = TrackType.VIDEO },
-            onOpenPlaybackSpeed = { showSpeedSelection = true },
-            onOpenStopPlaybackTimer = { showStopPlaybackTimerDialog = true },
-            onOpenIdleStandbyTimer = { showIdleStandbyTimerDialog = true },
-            onOpenAudioVideoSync = { showAudioVideoOffsetDialog = true },
-            audioVideoSyncEnabled = audioVideoSyncEnabled,
-            showEpisodesAction = canOpenEpisodePicker,
-            onOpenEpisodes = { showEpisodePicker = true },
-            onOpenSplitScreen = { showSplitDialog = true },
-            onEnterPictureInPicture = enterPictureInPicture,
-            onToggleMute = viewModel::toggleMute,
-            isCastConnected = castConnectionState == CastConnectionState.CONNECTED,
-            onCast = { viewModel.castCurrentMedia { mainActivity?.openCastRouteChooser() } },
-            onStopCasting = viewModel::stopCasting,
-            onSeekToLiveEdge = viewModel::seekToLiveEdge,
-            onSeekToPosition = viewModel::seekTo,
-            onSetScrubbingMode = viewModel::setScrubbingMode,
-            seekPreview = seekPreview,
-            onSeekPreviewPositionChanged = viewModel::updateSeekPreview,
-            onUserInteraction = {
-                viewModel.notifyUserActivity()
-                viewModel.refreshControlsAutoHide()
+        val deckSeason = currentEpisode?.seasonNumber ?: seasonNumber
+        val deckEpisodes = remember(currentSeriesSeasons, deckSeason, currentEpisode?.id) {
+            currentSeriesSeasons.orEmpty().firstOrNull { it.seasonNumber == deckSeason }?.episodes?.takeIf { it.isNotEmpty() }?.let { list ->
+                DeckEpisodes(
+                    episodes = list,
+                    currentEpisodeId = currentEpisode?.id ?: internalChannelId,
+                    onPlay = { episode -> viewModel.playEpisode(episode) }
+                )
             }
-        )
+        }
+        CompositionLocalProvider(
+            LocalOpenBeoutPanel provides { beoutPanelTab = 0; showBeoutPanel = true },
+            LocalDeckEpisodes provides deckEpisodes
+        ) {
+            PlayerControlsOverlayHost(
+                playerEngine = playerEngine,
+                visible = showControls,
+                title = playbackTitle.ifBlank { title },
+                contentType = contentType,
+                isCatchUpPlayback = isCatchUpPlayback,
+                isPlaying = isPlaying,
+                currentProgram = currentProgram,
+                currentChannelName = currentChannel?.name,
+                displayChannelNumber = displayChannelNumber,
+                aspectRatioLabel = aspectRatio.modeName,
+                subtitleTrackCount = availableSubtitleTracks.size,
+                audioTrackCount = availableAudioTracks.size,
+                videoQualityCount = availableVideoQualities.size,
+                currentRecordingStatus = currentChannelRecording?.status,
+                isMuted = isMuted,
+                playbackSpeed = playbackSpeed,
+                mediaTitle = mediaTitle,
+                sleepTimerUiState = sleepTimerUiState,
+                timeshiftUiState = timeshiftUiState,
+                playButtonFocusRequester = playButtonFocusRequester,
+                quickActionsFocusRequester = quickActionsFocusRequester,
+                modifier = Modifier.fillMaxSize(),
+                onClose = viewModel::toggleControls,
+                onTogglePlayPause = { if (isPlaying) viewModel.pause() else viewModel.play() },
+                onSeekBackward = viewModel::seekBackward,
+                onSeekForward = viewModel::seekForward,
+                onRestartProgram = viewModel::restartCurrentProgram,
+                onOpenArchive = { showProgramHistory = true },
+                onStartRecording = {
+                    notificationPermissionGate.runRecordingAction {
+                        viewModel.startManualRecording()
+                    }
+                },
+                onStopRecording = viewModel::stopCurrentRecording,
+                onScheduleRecording = {
+                    notificationPermissionGate.runRecordingAction {
+                        viewModel.scheduleRecording()
+                    }
+                },
+                onScheduleDailyRecording = {
+                    notificationPermissionGate.runRecordingAction {
+                        viewModel.scheduleDailyRecording()
+                    }
+                },
+                onScheduleWeeklyRecording = {
+                    notificationPermissionGate.runRecordingAction {
+                        viewModel.scheduleWeeklyRecording()
+                    }
+                },
+                onToggleAspectRatio = viewModel::toggleAspectRatio,
+                onOpenSubtitleTracks = { showTrackSelection = TrackType.TEXT },
+                onOpenAudioTracks = { showTrackSelection = TrackType.AUDIO },
+                onOpenVideoTracks = { showTrackSelection = TrackType.VIDEO },
+                onOpenPlaybackSpeed = { showSpeedSelection = true },
+                onOpenStopPlaybackTimer = { showStopPlaybackTimerDialog = true },
+                onOpenIdleStandbyTimer = { showIdleStandbyTimerDialog = true },
+                onOpenAudioVideoSync = { showAudioVideoOffsetDialog = true },
+                audioVideoSyncEnabled = audioVideoSyncEnabled,
+                showEpisodesAction = canOpenEpisodePicker,
+                onOpenEpisodes = { showEpisodePicker = true },
+                onOpenSplitScreen = { showSplitDialog = true },
+                onEnterPictureInPicture = enterPictureInPicture,
+                onToggleMute = viewModel::toggleMute,
+                isCastConnected = castConnectionState == CastConnectionState.CONNECTED,
+                onCast = { viewModel.castCurrentMedia { mainActivity?.openCastRouteChooser() } },
+                onStopCasting = viewModel::stopCasting,
+                onSeekToLiveEdge = viewModel::seekToLiveEdge,
+                onSeekToPosition = viewModel::seekTo,
+                onSetScrubbingMode = viewModel::setScrubbingMode,
+                seekPreview = seekPreview,
+                onSeekPreviewPositionChanged = viewModel::updateSeekPreview,
+                onUserInteraction = {
+                    viewModel.notifyUserActivity()
+                    viewModel.refreshControlsAutoHide()
+                }
+            )
+        }
 
         PlayerNumericInputOverlay(
             state = numericChannelInput,
@@ -1126,6 +1180,92 @@ fun PlayerScreen(
                 onDisableStopTimer = viewModel::disableStopPlaybackTimer,
                 onExtendIdleTimer = { viewModel.extendIdleStandbyTimer() },
                 onDisableIdleTimer = viewModel::disableIdleStandbyTimer
+            )
+        }
+
+        // beOUT 1.8.1 panel: tabs for picture, sound, subtitles, playback and more
+        if (!isInPictureInPictureMode && showBeoutPanel) {
+            val closePanel = { showBeoutPanel = false }
+            val subtitleScale by viewModel.preferencesRepository.playerSubtitleTextScale.collectAsStateWithLifecycle(initialValue = 1f)
+            val subtitleColor by viewModel.preferencesRepository.playerSubtitleTextColor.collectAsStateWithLifecycle(initialValue = 0xFFFFFFFF.toInt())
+            val subtitleBackground by viewModel.preferencesRepository.playerSubtitleBackgroundColor.collectAsStateWithLifecycle(initialValue = 0x80000000.toInt())
+            val panelTabs = buildList {
+                add(
+                    BeoutPanelTab(
+                        label = stringResource(R.string.beout_panel_picture),
+                        icon = com.streamvault.app.ui.components.shell.BeoutIcons.Aspect,
+                        actions = buildList {
+                            add(BeoutPanelAction(stringResource(R.string.player_aspect_ratio_label, aspectRatio.modeName)) { viewModel.toggleAspectRatio() })
+                            if (availableVideoQualities.isNotEmpty()) {
+                                add(BeoutPanelAction(stringResource(R.string.player_video_quality)) { closePanel(); showTrackSelection = TrackType.VIDEO })
+                            }
+                        }
+                    )
+                )
+                add(
+                    BeoutPanelTab(
+                        label = stringResource(R.string.beout_panel_sound),
+                        icon = com.streamvault.app.ui.components.shell.BeoutIcons.Audio,
+                        actions = buildList {
+                            if (availableAudioTracks.isNotEmpty()) {
+                                add(BeoutPanelAction(stringResource(R.string.player_audio)) { closePanel(); showTrackSelection = TrackType.AUDIO })
+                            }
+                            add(BeoutPanelAction(stringResource(if (isMuted) R.string.player_unmute else R.string.player_mute)) { viewModel.toggleMute() })
+                            if (audioVideoSyncEnabled) {
+                                add(BeoutPanelAction(stringResource(R.string.player_av_sync_short)) { closePanel(); showAudioVideoOffsetDialog = true })
+                            }
+                        }
+                    )
+                )
+                add(
+                    BeoutPanelTab(
+                        label = stringResource(R.string.player_subs),
+                        icon = com.streamvault.app.ui.components.shell.BeoutIcons.Subtitles,
+                        actions = if (availableSubtitleTracks.isNotEmpty()) {
+                            listOf(BeoutPanelAction(stringResource(R.string.player_track_subs)) { closePanel(); showTrackSelection = TrackType.TEXT })
+                        } else emptyList(),
+                        subtitleStyle = true
+                    )
+                )
+                add(
+                    BeoutPanelTab(
+                        label = stringResource(R.string.beout_panel_playback),
+                        icon = com.streamvault.app.ui.components.shell.BeoutIcons.Speed,
+                        actions = buildList {
+                            if (contentType != "LIVE" || isCatchUpPlayback) {
+                                add(BeoutPanelAction(stringResource(R.string.player_playback_speed_title), "${playbackSpeed}x") { closePanel(); showSpeedSelection = true })
+                            }
+                            add(BeoutPanelAction(stringResource(R.string.player_stop_playback_after)) { closePanel(); showStopPlaybackTimerDialog = true })
+                            add(BeoutPanelAction(stringResource(R.string.player_idle_standby_after)) { closePanel(); showIdleStandbyTimerDialog = true })
+                        }
+                    )
+                )
+                add(
+                    BeoutPanelTab(
+                        label = stringResource(R.string.beout_player_more),
+                        icon = com.streamvault.app.ui.components.shell.BeoutIcons.More,
+                        actions = buildList {
+                            add(BeoutPanelAction(stringResource(R.string.player_picture_in_picture)) { closePanel(); enterPictureInPicture() })
+                            add(BeoutPanelAction(stringResource(if (castConnectionState == CastConnectionState.CONNECTED) R.string.player_stop_casting else R.string.player_cast)) {
+                                closePanel()
+                                if (castConnectionState == CastConnectionState.CONNECTED) viewModel.stopCasting()
+                                else viewModel.castCurrentMedia { mainActivity?.openCastRouteChooser() }
+                            })
+                        }
+                    )
+                )
+            }
+            PlayerBeoutPanel(
+                tabs = panelTabs,
+                initialTab = beoutPanelTab,
+                subtitleScale = subtitleScale,
+                subtitleColor = subtitleColor,
+                subtitleBackground = subtitleBackground,
+                onSubtitleScale = viewModel::setSubtitleScaleFromPanel,
+                onSubtitleColor = viewModel::setSubtitleColorFromPanel,
+                onSubtitleBackground = viewModel::setSubtitleBackgroundFromPanel,
+                onDismiss = closePanel,
+                modifier = Modifier.align(if (isRtl) Alignment.CenterStart else Alignment.CenterEnd)
             )
         }
 

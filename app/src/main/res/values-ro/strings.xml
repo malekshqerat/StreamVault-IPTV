@@ -1490,4 +1490,7 @@
     <string name="beout_update_required_button">Download the update</string>
     <string name="beout_player_more">Mai mult</string>
     <string name="beout_skip_intro">Sari peste intro</string>
+    <string name="beout_panel_picture">Imagine</string>
+    <string name="beout_panel_sound">Sunet</string>
+    <string name="beout_panel_playback">Redare</string>
 </resources>

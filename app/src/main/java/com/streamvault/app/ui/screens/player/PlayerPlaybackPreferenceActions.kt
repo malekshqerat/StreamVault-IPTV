@@ -313,3 +313,15 @@ internal fun PlayerViewModel.clearSeekPreview() {
     seekPreviewRequestVersion++
     _seekPreview.value = SeekPreviewState()
 }
+/** beOUT 1.8.1: subtitle look changed from the player panel (the player follows these settings live). */
+fun PlayerViewModel.setSubtitleScaleFromPanel(scale: Float) {
+    viewModelScope.launch { preferencesRepository.setPlayerSubtitleTextScale(scale) }
+}
+
+fun PlayerViewModel.setSubtitleColorFromPanel(colorArgb: Int) {
+    viewModelScope.launch { preferencesRepository.setPlayerSubtitleTextColor(colorArgb) }
+}
+
+fun PlayerViewModel.setSubtitleBackgroundFromPanel(colorArgb: Int) {
+    viewModelScope.launch { preferencesRepository.setPlayerSubtitleBackgroundColor(colorArgb) }
+}

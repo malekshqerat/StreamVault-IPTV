@@ -1490,4 +1490,7 @@
     <string name="beout_update_required_button">Download the update</string>
     <string name="beout_player_more">Thêm</string>
     <string name="beout_skip_intro">Bỏ qua phần mở đầu</string>
+    <string name="beout_panel_picture">Hình ảnh</string>
+    <string name="beout_panel_sound">Âm thanh</string>
+    <string name="beout_panel_playback">Phát lại</string>
 </resources>

@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -61,6 +62,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -1132,6 +1134,7 @@ private fun PlayerVodInfo(
         add(PlayerActionSpec(stringResource(R.string.player_aspect_ratio_label, aspectRatioLabel), onToggleAspectRatio, com.streamvault.app.ui.components.shell.BeoutIcons.Aspect))
     }
     var moreOpen by remember { mutableStateOf(false) }
+    val openPanel = LocalOpenBeoutPanel.current
     var sliderValue by remember(duration, currentPosition) {
         mutableStateOf(if (duration > 0) currentPosition.toFloat() / duration.toFloat() else 0f)
     }
@@ -1151,6 +1154,25 @@ private fun PlayerVodInfo(
         parts.season?.let { add(stringResource(R.string.beout_season_n, it)) }
         parts.episode?.let { add(stringResource(R.string.label_episode_full, it)) }
     }.joinToString(" \u00B7 ")
+
+    // beOUT 1.8.1: the season's episodes in a strip; Up from the progress bar reaches it
+    val deck = LocalDeckEpisodes.current
+    if (contentType == "SERIES_EPISODE" && deck != null && deck.episodes.size > 1) {
+        val stripState = androidx.compose.foundation.lazy.rememberLazyListState(
+            initialFirstVisibleItemIndex = deck.episodes.indexOfFirst { it.id == deck.currentEpisodeId }.coerceAtLeast(0)
+        )
+        LazyRow(
+            state = stripState,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 18.dp)
+        ) {
+            itemsIndexed(deck.episodes, key = { _, e -> e.id }) { _, episode ->
+                DeckEpisodeCard(episode = episode, current = episode.id == deck.currentEpisodeId, onClick = { deck.onPlay(episode) })
+            }
+        }
+    }
 
     // title, written once
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1318,7 +1340,7 @@ private fun PlayerVodInfo(
             item(key = "more") {
                 PlayerQuickSettingsButton(
                     text = stringResource(R.string.beout_player_more),
-                    onClick = { moreOpen = !moreOpen },
+                    onClick = { openPanel?.invoke() ?: run { moreOpen = !moreOpen } },
                     icon = com.streamvault.app.ui.components.shell.BeoutIcons.More,
                     modifier = if (primaryActions.isEmpty()) Modifier.focusRequester(quickActionsFocusRequester) else Modifier
                 )
@@ -1341,6 +1363,78 @@ private fun PlayerVodInfo(
                     compact = true
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun DeckEpisodeCard(
+    episode: com.streamvault.domain.model.Episode,
+    current: Boolean,
+    onClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    Column(modifier = Modifier.width(196.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        TvClickableSurface(
+            onClick = onClick,
+            shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Card),
+            colors = ClickableSurfaceDefaults.colors(
+                containerColor = com.streamvault.app.ui.design.AppColors.SurfaceElevated,
+                focusedContainerColor = com.streamvault.app.ui.design.AppColors.SurfaceElevated
+            ),
+            border = ClickableSurfaceDefaults.border(
+                border = androidx.tv.material3.Border(
+                    androidx.compose.foundation.BorderStroke(if (current) 2.dp else 0.dp, com.streamvault.app.ui.design.AppColors.Gold),
+                    shape = com.streamvault.app.ui.design.BeoutShapes.Card
+                ),
+                focusedBorder = androidx.tv.material3.Border(
+                    androidx.compose.foundation.BorderStroke(3.dp, com.streamvault.app.ui.design.AppColors.FocusRing),
+                    shape = com.streamvault.app.ui.design.BeoutShapes.Card
+                )
+            ),
+            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(110.dp)
+                .onFocusChanged { focused = it.isFocused }
+        ) {
+            Box(Modifier.fillMaxSize()) {
+                if (!episode.coverUrl.isNullOrBlank()) {
+                    coil3.compose.AsyncImage(
+                        model = episode.coverUrl,
+                        contentDescription = null,
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.label_episode_full, episode.episodeNumber),
+                    color = com.streamvault.app.ui.design.AppColors.Canvas,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(8.dp)
+                        .background(
+                            if (current) com.streamvault.app.ui.design.AppColors.Gold else Color.White,
+                            com.streamvault.app.ui.design.BeoutShapes.Small
+                        )
+                        .padding(horizontal = 7.dp, vertical = 1.dp)
+                )
+            }
+        }
+        val name = com.streamvault.app.tmdb.TitleText.display(episode.title)
+            .takeUnless { it.contains(Regex("S\\d+\\s*E\\d+", RegexOption.IGNORE_CASE)) }
+            .orEmpty()
+        if (name.isNotBlank()) {
+            Text(
+                text = name,
+                color = if (focused || current) Color.White else com.streamvault.app.ui.design.AppColors.TextSecondary,
+                fontSize = 13.sp,
+                fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

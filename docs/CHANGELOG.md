@@ -2,6 +2,13 @@
 
 All notable product changes are recorded in this document.
 
+## [1.8.1] - 2026-12-13
+
+### Added
+
+- beOUT panel in the player: hold OK (or press "More") to open it on the screen edge while the video keeps playing. Tabs: Picture (aspect ratio, video quality), Sound (audio track, mute, A/V sync), Subtitles (track, size, text colour, background, applied at once), Playback (speed, stop playback after, idle standby), More (picture in picture, cast). Back closes it.
+- Episodes of the current season in a strip above the player controls (Up from the progress bar); the playing episode has a gold frame.
+
 ## [1.8.0] - 2026-12-13
 
 ### Added

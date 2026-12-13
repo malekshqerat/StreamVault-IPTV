@@ -1490,4 +1490,7 @@
     <string name="beout_update_required_button">Download the update</string>
     <string name="beout_player_more">Více</string>
     <string name="beout_skip_intro">Přeskočit úvod</string>
+    <string name="beout_panel_picture">Obraz</string>
+    <string name="beout_panel_sound">Zvuk</string>
+    <string name="beout_panel_playback">Přehrávání</string>
 </resources>

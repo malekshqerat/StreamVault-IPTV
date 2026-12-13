@@ -1490,4 +1490,7 @@
     <string name="beout_update_required_button">Download the update</string>
     <string name="beout_player_more">Lainnya</string>
     <string name="beout_skip_intro">Lewati intro</string>
+    <string name="beout_panel_picture">Gambar</string>
+    <string name="beout_panel_sound">Suara</string>
+    <string name="beout_panel_playback">Pemutaran</string>
 </resources>

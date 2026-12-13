@@ -1490,4 +1490,7 @@
     <string name="beout_update_required_button">Download the update</string>
     <string name="beout_player_more">Lisää</string>
     <string name="beout_skip_intro">Ohita alkutunnus</string>
+    <string name="beout_panel_picture">Kuva</string>
+    <string name="beout_panel_sound">Ääni</string>
+    <string name="beout_panel_playback">Toisto</string>
 </resources>
