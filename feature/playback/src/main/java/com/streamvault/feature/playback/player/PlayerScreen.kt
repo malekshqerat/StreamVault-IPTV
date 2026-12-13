@@ -1074,6 +1074,12 @@ fun PlayerScreen(
                 )
             }
         }
+        // beOUT: episodes without an intro chapter get a fixed "Skip intro" jump in their first minutes
+        if (!isInPictureInPictureMode && !resumePrompt.show && playbackState != PlaybackState.ERROR &&
+            skipChapterState == null && autoPlayCountdown == null
+        ) {
+            com.streamvault.feature.playback.player.beout.BeoutSkipIntroHost(viewModel)
+        }
 
         // Auto-Play Next Episode countdown overlay
         val countdownState = autoPlayCountdown
