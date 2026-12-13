@@ -1500,4 +1500,6 @@
     <string name="beout_ground_warm">Warm</string>
     <string name="beout_ground_night">Night</string>
     <string name="beout_ground_black">Black</string>
+    <string name="beout_row_new_episodes">Nuovi episodi</string>
+    <string name="beout_badge_new">Nuovo</string>
 </resources>

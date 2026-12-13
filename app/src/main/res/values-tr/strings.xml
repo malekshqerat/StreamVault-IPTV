@@ -1500,4 +1500,6 @@
     <string name="beout_ground_warm">Sıcak</string>
     <string name="beout_ground_night">Gece</string>
     <string name="beout_ground_black">Siyah</string>
+    <string name="beout_row_new_episodes">Yeni bölümler</string>
+    <string name="beout_badge_new">Yeni</string>
 </resources>

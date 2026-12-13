@@ -72,6 +72,7 @@ import java.util.Locale
 fun beoutRowTitle(row: BeoutRow): String = when (row.titleKey) {
     "top_country" -> stringResource(R.string.beout_row_top_country, row.arg)
     "my_list" -> stringResource(R.string.beout_row_my_list)
+    "new_episodes" -> stringResource(R.string.beout_row_new_episodes)
     "new_week" -> stringResource(R.string.beout_row_new_week)
     "top_movies_today" -> stringResource(R.string.beout_row_top_movies_today)
     "top_series_today" -> stringResource(R.string.beout_row_top_series_today)
