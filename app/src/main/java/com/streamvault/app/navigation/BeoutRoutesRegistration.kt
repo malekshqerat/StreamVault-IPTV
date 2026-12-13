@@ -42,6 +42,13 @@ internal fun NavGraphBuilder.registerBeoutRoutes(
         )
     }
 
+    composable(BeoutRoutes.REMOTE) {
+        com.streamvault.app.ui.screens.beout.BeoutRemoteScreen(
+            currentRoute = BeoutRoutes.REMOTE,
+            onNavigate = navigate
+        )
+    }
+
     composable(BeoutRoutes.SPORTS) {
         BeoutSportsScreen(
             currentRoute = BeoutRoutes.SPORTS,

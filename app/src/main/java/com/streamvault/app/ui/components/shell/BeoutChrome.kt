@@ -603,6 +603,7 @@ private val ALL_RAIL_ITEMS = listOf(
     RailDestination("sports", com.streamvault.app.ui.screens.beout.BeoutRoutes.SPORTS, R.string.beout_nav_sports, BeoutIcons.Sports),
     RailDestination("mylist", com.streamvault.app.ui.screens.beout.BeoutRoutes.MY_LIST, R.string.beout_row_my_list, BeoutIcons.Heart),
     RailDestination("guide", Routes.EPG, R.string.nav_epg, BeoutIcons.Guide),
+    RailDestination("remote", com.streamvault.app.ui.screens.beout.BeoutRoutes.REMOTE, R.string.beout_remote_title, BeoutIcons.Phone),
     RailDestination("settings", Routes.SETTINGS, R.string.nav_settings, BeoutIcons.Settings)
 )
 
@@ -638,6 +639,7 @@ object BeoutIcons {
     val Series = line("series", "M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z", "M6 4h12")
     val Heart = line("heart", "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z")
     val Guide = line("guide", "M4 5h16M4 12h16M4 19h16", "M9 5v14")
+    val Phone = line("phone", "M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z", "M11 18h2")
     val Plus = line("plus", "M12 5v14M5 12h14")
     val Sports = line("sports", "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0", "M12 7l4 3-1.5 5h-5L8 10z", "M12 3v4M16 10l4.5-1.5M14.5 15l2.5 4M9.5 15L7 19M8 10L3.5 8.5")
     private fun solid(name: String, vararg paths: String): ImageVector {

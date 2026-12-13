@@ -61,6 +61,7 @@ object BeoutRoutes {
     const val TMDB = "beout_tmdb/{type}/{id}"
     const val PERSON = "beout_person/{id}"
     const val PLATFORM = "beout_platform/{id}"
+    const val REMOTE = "beout_remote"
     fun tmdb(type: String, id: Int) = "beout_tmdb/$type/$id"
     fun person(id: Int) = "beout_person/$id"
     fun platform(id: String) = "beout_platform/$id"

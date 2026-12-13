@@ -81,4 +81,9 @@
     <string name="beout_saver_featured">الآن على beOUT</string>
     <string name="beout_saver_continue">أكمل المشاهدة</string>
     <string name="beout_saver_today">اليوم</string>
+    <string name="beout_remote_title">ريموت الهاتف</string>
+    <string name="beout_remote_description">افتح العنوان في هاتفك (نفس شبكة الواي فاي) أو امسح الرمز. يصبح هاتفك ريموت مع لوحة مفاتيح للبحث، طالما beOUT مفتوح.</string>
+    <string name="beout_remote_start">تشغيل</string>
+    <string name="beout_remote_stop">إيقاف</string>
+    <string name="beout_remote_no_network">التلفاز غير متصل بالواي فاي أو بكابل الشبكة.</string>
 </resources>

@@ -49,7 +49,7 @@ object BeoutConfig {
     )
 
     /** Side rail buttons in their order. "settings" is always shown, so the app can never lock itself out. */
-    val ALL_NAV = listOf("search", "home", "live", "movies", "series", "sports", "mylist", "guide", "settings")
+    val ALL_NAV = listOf("search", "home", "live", "movies", "series", "sports", "mylist", "guide", "remote", "settings")
 
     var nav by mutableStateOf(ALL_NAV)
         private set
