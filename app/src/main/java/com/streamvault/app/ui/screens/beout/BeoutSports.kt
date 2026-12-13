@@ -363,8 +363,8 @@ private fun MatchRow(m: BeoutMatch, timeFormat: SimpleDateFormat, onWatch: () ->
                         text = stringResource(R.string.beout_sports_live),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = AppColors.Canvas,
-                        modifier = Modifier.clip(com.streamvault.app.ui.design.BeoutShapes.Small).background(AppColors.Gold).padding(horizontal = 8.dp, vertical = 1.dp)
+                        color = Color.White,
+                        modifier = Modifier.clip(com.streamvault.app.ui.design.BeoutShapes.Small).background(AppColors.Live).padding(horizontal = 8.dp, vertical = 1.dp)
                     )
                     m.finished -> Text(stringResource(R.string.beout_sports_finished), style = MaterialTheme.typography.labelMedium, color = AppColors.TextTertiary)
                 }

@@ -276,7 +276,7 @@ fun BeoutRail(title: String, entries: List<BeoutEntry>, ranked: Boolean, onOpen:
 fun BeoutPosterCard(e: BeoutEntry, onOpen: (BeoutEntry) -> Unit, modifier: Modifier = Modifier) {
     var focused by remember { mutableStateOf(false) }
     val backdrop = LocalAmbientBackdrop.current
-    Column(modifier.width(140.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.width(140.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         TvClickableSurface(
             onClick = { onOpen(e) },
             modifier = Modifier
@@ -290,8 +290,8 @@ fun BeoutPosterCard(e: BeoutEntry, onOpen: (BeoutEntry) -> Unit, modifier: Modif
             border = ClickableSurfaceDefaults.border(
                 focusedBorder = Border(BorderStroke(3.dp, AppColors.FocusRing), shape = com.streamvault.app.ui.design.BeoutShapes.Card)
             ),
-            glow = ClickableSurfaceDefaults.glow(focusedGlow = Glow(elevationColor = AppColors.Brand.copy(alpha = 0.7f), elevation = 18.dp)),
-            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f)
+            glow = ClickableSurfaceDefaults.glow(focusedGlow = Glow(elevationColor = AppColors.BrandFuchsia.copy(alpha = 0.45f), elevation = 18.dp)),
+            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.07f)
         ) {
             Box(Modifier.fillMaxSize()) {
                 AsyncImage(
@@ -309,7 +309,7 @@ fun BeoutPosterCard(e: BeoutEntry, onOpen: (BeoutEntry) -> Unit, modifier: Modif
                         modifier = Modifier.align(Alignment.Center).padding(10.dp)
                     )
                 }
-                if (focused) com.streamvault.app.ui.design.BeoutLightSweep()
+                // beOUT 2: no light sweep
                 if (!e.available) {
                     Text(
                         text = stringResource(R.string.beout_not_in_subscription),
@@ -325,16 +325,25 @@ fun BeoutPosterCard(e: BeoutEntry, onOpen: (BeoutEntry) -> Unit, modifier: Modif
                 }
             }
         }
-        // the name shows only on the card you stand on; the line keeps its space so the row does not jump
-        Text(
-            text = e.title,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = AppColors.TextPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.alpha(if (focused) 1f else 0f)
-        )
+        // beOUT 2: the name and rating stay visible under every poster
+        Column {
+            Text(
+                text = e.title,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = if (focused) Color.White else AppColors.TextPrimary.copy(alpha = 0.9f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (e.rating > 0) {
+                Text(
+                    text = "\u2605 " + ratingText(e.rating),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = AppColors.Gold
+                )
+            }
+        }
     }
 }
 

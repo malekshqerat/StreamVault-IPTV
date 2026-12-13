@@ -292,7 +292,7 @@ fun BeoutEpisodeCard(
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
-                if (focused) com.streamvault.app.ui.design.BeoutLightSweep()
+                // beOUT 2: no light sweep
                 if (progress > 0f) {
                     Box(
                         Modifier

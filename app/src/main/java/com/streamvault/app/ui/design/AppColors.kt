@@ -1,6 +1,7 @@
 package com.streamvault.app.ui.design
 
-// beOUT Signature: warm black, the logo's violet-to-fuchsia ribbon, and gold for ratings and LIVE.
+// beOUT 2 (Royal): the website's purple. Deep navy-purple backgrounds, lilac for focus and brand,
+// white text, gold only for ratings and 4K, red for LIVE.
 
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -21,15 +22,15 @@ object AppColors {
     val BrandFuchsia: Color get() = BeoutTheme.accent.fuchsia
     val Focus = Color(0xFFFFFFFF)
 
-    val TextPrimary = Color(0xFFF7F1F4)
-    val TextSecondary = Color(0xFFB8ACB9)
-    val TextTertiary = Color(0xFF8E8291)
-    val TextDisabled = Color(0xFF5E5460)
+    val TextPrimary = Color(0xFFF5F3FF)
+    val TextSecondary = Color(0xFFC4BBDD)
+    val TextTertiary = Color(0xFF8F86AD)
+    val TextDisabled = Color(0xFF5A5276)
 
-    /** Gold: ratings, LIVE badges and 4K. */
-    val Gold = Color(0xFFFFB547)
-    /** Errors and destructive actions (the LIVE badge uses Gold). */
-    val Live = Color(0xFFFF4B5C)
+    /** Gold: ratings and 4K only. */
+    val Gold = Color(0xFFFFC24B)
+    /** LIVE badges, errors and destructive actions. */
+    val Live = Color(0xFFFF5468)
     val Success = Color(0xFF4FD39A)
     val Warning = Color(0xFFFFC766)
     val Info = Color(0xFF57C9FF)
@@ -41,13 +42,13 @@ object AppColors {
     val HeroBottom: Color get() = Canvas.copy(alpha = 0.95f)
 
     val Glass = Color(0x0FFFFFFF)
-    val GlassStrong = Color(0x9E1A1219)
+    val GlassStrong = Color(0x9E18132D)
     val GlassLine = Color(0x1FFFFFFF)
     /** Deep plum for glows behind the content. */
     val VioletDeep: Color get() = androidx.compose.ui.graphics.lerp(BrandViolet, Color.Black, 0.72f)
 
     /** The logo ribbon: violet to fuchsia. */
     val Ribbon: Brush get() = Brush.linearGradient(listOf(BrandViolet, BrandFuchsia))
-    /** The focus ring: white into fuchsia into violet. */
-    val FocusRing: Brush get() = Brush.linearGradient(listOf(Color.White, BrandFuchsia, BrandViolet))
+    /** The focus ring: plain white, the clearest mark from the couch. */
+    val FocusRing: Brush get() = androidx.compose.ui.graphics.SolidColor(Color.White)
 }

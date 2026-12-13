@@ -82,6 +82,7 @@ private fun AppearanceBlock() {
                 val label = when (ground.id) {
                     "night" -> stringResource(R.string.beout_ground_night)
                     "black" -> stringResource(R.string.beout_ground_black)
+                    "royal" -> "beOUT"
                     else -> stringResource(R.string.beout_ground_warm)
                 }
                 TvClickableSurface(
