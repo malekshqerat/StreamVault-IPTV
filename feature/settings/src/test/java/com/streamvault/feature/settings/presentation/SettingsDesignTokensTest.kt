@@ -8,7 +8,7 @@ import org.junit.Test
 class SettingsDesignTokensTest {
     @Test
     fun `category controls text and focus contrast across palettes`() {
-        val themes = listOf("classic_blue", "m3_purple", "light", "forest", "sunset", "ocean", "rose", "amoled_black", "vintage")
+        val themes = listOf("beout_royal", "classic_blue", "m3_purple", "light", "forest", "sunset", "ocean", "rose", "amoled_black", "vintage")
         themes.forEach { theme ->
             val palette = AppPalette.forTheme(theme)
             val pairs = listOf(
@@ -34,7 +34,7 @@ class SettingsDesignTokensTest {
 
     @Test
     fun `switch states retain contrast on settings rows across palettes`() {
-        val themes = listOf("classic_blue", "m3_purple", "light", "forest", "sunset", "ocean", "rose", "amoled_black", "vintage")
+        val themes = listOf("beout_royal", "classic_blue", "m3_purple", "light", "forest", "sunset", "ocean", "rose", "amoled_black", "vintage")
         themes.forEach { theme ->
             val palette = AppPalette.forTheme(theme)
             val pairs = listOf(
