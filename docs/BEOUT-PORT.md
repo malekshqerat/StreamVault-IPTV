@@ -15,7 +15,13 @@ The old branch stays in `master` until the port reaches parity; only then `beout
 ## Status
 - Phase 1 done (a9e0136e, CI green, signed release APK builds with the beOUT key).
 - Phase 2a done (CI green): theme `BEOUT_ROYAL` ("beout_royal") added to upstream's AppTheme/AppPalette and made the default and the fallback for unknown values; contrast-checked in all palette tests (selectedContainer #7552D2 with white label, controlContainer #443C60). Cairo for Arabic, Inter for English (core/ui AppTypography). App unit tests run with a 2 GB heap (Robolectric OOM).
-- Next: 2b shapes/focus ring/cards with captions, then phase 3.
+- Phase 2b: kept upstream's card and shape system (already rounded, title + year on posters); beOUT colours via `app/ui/design/BeoutColors.kt` read the active palette.
+- Phase 3 done: `AppScreenScaffold` (app) draws the beOUT shell for TV screens with the top bar: beOUT side rail, live backdrop, search button, panel notice / forced update, screensaver (`BeoutScreenShell`). `CoreAppScreenScaffold` got `drawBackdrop`. beOUT routes open through `LocalBeoutNavigate` (provided in `AppNavHost`). Splash: `BeoutSplash` in feature/system WelcomeScreen.
+- Phase 4a done: beOUT home (`BeoutHomeShelf`) fills the dashboard slot upstream used for Stremio; My list, Sports, TMDB title/person and platform pages registered in `navigation/BeoutRoutesRegistration.kt`. TMDB, BeoutConfig (panel) started in `StreamVaultApp`.
+- Phase 6a done: sound from another channel in feature/playback (`player/beout/BeoutAudioSwap*.kt`), entry in the live Audio list; `PlayerEngine.setVideoDisabled`.
+- Phase 6b: "New" marks (`core/ui/beout/NewEpisodes.kt`, badge on catalog SeriesCard, marked seen in SeriesDetailViewModel); Jellyfin hidden from new provider setup.
+- Not ported (upstream has its own version): seek acceleration/glance, skip intro (upstream chapters), beOUT player panel, VOD bar restyle, TMDB key settings screen (TMDB works through the panel's proxy/key).
+- Next: review on device, then fork extras (phase 7), then release by merging beout2 into master.
 
 ## beOUT changelog (what must exist after the port)
 
