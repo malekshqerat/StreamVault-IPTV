@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_tmdb_title">TMDB</string>
+    <string name="settings_tmdb_subtitle">פוסטרים, תקצירים, שחקנים, טריילרים ורשימות הטופ 10 מגיעים מ-TMDB. הזן מפתח TMDB API משלך מ-themoviedb.org.</string>
+    <string name="settings_tmdb_key">מפתח TMDB API</string>
+    <string name="settings_tmdb_key_none">לא הוגדר</string>
+    <string name="settings_tmdb_key_hint">הדבק את המפתח מ-themoviedb.org > Settings > API. השאר ריק ושמור כדי למחוק.</string>
+    <string name="settings_tmdb_status">מצב המפתח</string>
+    <string name="settings_tmdb_checking">בודק…</string>
+    <string name="settings_tmdb_key_ok">המפתח עובד ונשמר.</string>
+    <string name="settings_tmdb_key_bad">TMDB לא קיבל את המפתח, והוא לא נשמר.</string>
+    <string name="settings_tmdb_key_removed">המפתח נמחק.</string>
+    <string name="settings_tmdb_region">מדינה לטופ 10</string>
+    <string name="settings_tmdb_region_auto">אוטומטי</string>
+</resources>

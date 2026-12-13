@@ -61,7 +61,7 @@ internal val SettingsCategory.icon: ImageVector get() = when (this) {
 private fun rememberRailListState(selectedCategory: Int, headerItemCount: Int): LazyListState {
     val listState = rememberLazyListState()
     LaunchedEffect(Unit) {
-        val index = SettingsCategory.entries.indexOfFirst { it.legacyId == selectedCategory } + headerItemCount
+        val index = beoutSettingsCategories.indexOfFirst { it.legacyId == selectedCategory } + headerItemCount
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.isNotEmpty() }.first { it }
         if (listState.layoutInfo.visibleItemsInfo.none { it.index == index }) {
             listState.scrollToItem((index - ENTRIES_ABOVE_SELECTED_ON_ENTRY).coerceAtLeast(0))
@@ -132,7 +132,7 @@ public fun SettingsNavigationRail(
                 contentPadding = PaddingValues(top = SettingsDesignTokens.space12, bottom = SettingsDesignTokens.space24),
                 verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space4),
             ) {
-                items(SettingsCategory.entries, key = { it.legacyId }) { entry(it) }
+                items(beoutSettingsCategories, key = { it.legacyId }) { entry(it) }
             }
         }
     } else {
@@ -168,7 +168,11 @@ public fun SettingsNavigationRail(
                     }
                 }
             }
-            items(SettingsCategory.entries, key = { it.legacyId }) { entry(it) }
+            items(beoutSettingsCategories, key = { it.legacyId }) { entry(it) }
         }
     }
 }
+
+/** beOUT: Trakt is not offered in beOUT Streams, so its category is left out of the list. */
+internal val beoutSettingsCategories: List<SettingsCategory> =
+    SettingsCategory.entries.filterNot { it == SettingsCategory.TRAKT }

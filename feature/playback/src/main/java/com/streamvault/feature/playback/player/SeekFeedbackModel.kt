@@ -24,10 +24,14 @@ data class SeekFeedbackEvent(
  */
 internal class SeekTargetTracker(
     private val stepMs: Long = SEEK_STEP_MS,
-    private val stackWindowMs: Long = SEEK_STACK_WINDOW_MS
+    private val stackWindowMs: Long = SEEK_STACK_WINDOW_MS,
+    // beOUT: presses in a row in the same direction grow the step (10 s, then 30 s, then 60 s)
+    private val accelerate: Boolean = false
 ) {
     private var lastTargetMs = 0L
     private var lastPressAtMs: Long? = null
+    private var lastDirection: SeekDirection? = null
+    private var streak = 0
 
     /** Returns null when the skip changes nothing, for example Back at 0:00. */
     fun next(
@@ -37,8 +41,12 @@ internal class SeekTargetTracker(
         nowMs: Long
     ): SeekFeedbackEvent? {
         val lastAt = lastPressAtMs
-        val fromMs = if (lastAt != null && nowMs - lastAt <= stackWindowMs) lastTargetMs else enginePositionMs
-        val requestedMs = if (direction == SeekDirection.FORWARD) fromMs + stepMs else fromMs - stepMs
+        val inWindow = lastAt != null && nowMs - lastAt <= stackWindowMs
+        val fromMs = if (inWindow) lastTargetMs else enginePositionMs
+        streak = if (inWindow && lastDirection == direction) streak + 1 else 0
+        lastDirection = direction
+        val step = if (accelerate) SeekAccelerationLogic.stepFor(streak) else stepMs
+        val requestedMs = if (direction == SeekDirection.FORWARD) fromMs + step else fromMs - step
         val upperBoundMs = if (durationMs > 0L) durationMs else Long.MAX_VALUE
         val toMs = requestedMs.coerceIn(0L, upperBoundMs)
         val appliedMs = abs(toMs - fromMs)
@@ -78,4 +86,14 @@ internal fun reduceSeekFeedback(
         lastEventAtMs = nowMs,
         pulse = (previous?.pulse ?: 0) + 1
     )
+}
+
+/** beOUT: the step rule for remote seeking. Plain Kotlin so it can be tested on the JVM. */
+object SeekAccelerationLogic {
+    /** 1st-3rd press: 10 s, 4th-6th: 30 s, then 60 s. */
+    fun stepFor(streak: Int): Long = when {
+        streak < 3 -> 10_000L
+        streak < 6 -> 30_000L
+        else -> 60_000L
+    }
 }

@@ -12,26 +12,30 @@ private const val PLAYBACK_CONTROL_MUTE_TOGGLE_DEBOUNCE_MS = 250L
 fun PlayerViewModel.seekForward() {
     webhookState.discontinuity = true
     notifyUserActivity()
-    emitSeekFeedback(SeekDirection.FORWARD)
-    playerEngine.seekForward(SEEK_STEP_MS)
+    // beOUT: on films and episodes the step grows while the key is pressed in a row
+    val step = emitSeekFeedback(SeekDirection.FORWARD) ?: SEEK_STEP_MS
+    playerEngine.seekForward(step)
 }
 
 fun PlayerViewModel.seekBackward() {
     webhookState.discontinuity = true
     notifyUserActivity()
-    emitSeekFeedback(SeekDirection.BACKWARD)
-    playerEngine.seekBackward(SEEK_STEP_MS)
+    val step = emitSeekFeedback(SeekDirection.BACKWARD) ?: SEEK_STEP_MS
+    playerEngine.seekBackward(step)
 }
 
 // Live seeks go through timeshift and have no stable position to show, so feedback is for VOD only.
-private fun PlayerViewModel.emitSeekFeedback(direction: SeekDirection) {
-    if (currentContentType == ContentType.LIVE) return
-    seekTargetTracker.next(
+// Returns the step that was applied (null for live or when nothing moved).
+private fun PlayerViewModel.emitSeekFeedback(direction: SeekDirection): Long? {
+    if (currentContentType == ContentType.LIVE) return null
+    val event = seekTargetTracker.next(
         direction = direction,
         enginePositionMs = playerEngine.currentPosition.value,
         durationMs = playerEngine.duration.value,
         nowMs = SystemClock.elapsedRealtime()
-    )?.let(_seekFeedback::tryEmit)
+    ) ?: return null
+    _seekFeedback.tryEmit(event)
+    return event.appliedDeltaMs
 }
 
 fun PlayerViewModel.seekToLiveEdge() {

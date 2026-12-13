@@ -238,7 +238,7 @@ class PlayerViewModel @Inject constructor(
     internal val audioVideoOffsetPreviewMs = MutableStateFlow<Int?>(null)
     internal val _audioVideoOffsetUiState = MutableStateFlow(PlayerAudioVideoOffsetUiState())
     val audioVideoOffsetUiState: StateFlow<PlayerAudioVideoOffsetUiState> = _audioVideoOffsetUiState.asStateFlow()
-    internal val seekTargetTracker = SeekTargetTracker()
+    internal val seekTargetTracker = SeekTargetTracker(accelerate = true)
     internal val _seekFeedback = MutableSharedFlow<SeekFeedbackEvent>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val seekFeedback: SharedFlow<SeekFeedbackEvent> = _seekFeedback.asSharedFlow()
     internal val _aspectRatioChanges = MutableSharedFlow<AspectRatio>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)

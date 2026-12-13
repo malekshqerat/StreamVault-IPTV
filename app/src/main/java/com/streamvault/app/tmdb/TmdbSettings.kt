@@ -29,6 +29,21 @@ object TmdbSettings {
         val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         apiKey = p.getString(KEY_API, "").orEmpty()
         region = p.getString(KEY_REGION, AUTO).orEmpty().ifBlank { AUTO }
+        // beOUT 2.0: the key and country are edited in feature/settings (BeoutTmdbSettingsBlock); follow its changes
+        p.registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    private val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, changed ->
+        when (changed) {
+            KEY_API -> {
+                apiKey = prefs.getString(KEY_API, "").orEmpty()
+                TmdbClient.clearCache()
+            }
+            KEY_REGION -> {
+                region = prefs.getString(KEY_REGION, AUTO).orEmpty().ifBlank { AUTO }
+                TmdbClient.clearCache()
+            }
+        }
     }
 
     /** TMDB is usable: own key, a key from the beOUT panel, or the beOUT website's proxy. */

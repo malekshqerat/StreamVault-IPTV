@@ -242,6 +242,10 @@ public fun SettingsContentPane(
                     verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space8),
                     userScrollEnabled = true,
                 ) {
+                // beOUT: the TMDB key and the Top 10 country, at the top of Movies & series
+                if (category == SettingsCategory.MOVIES && page == null) {
+                    item(key = "beout_tmdb") { BeoutTmdbSettingsBlock() }
+                }
                 if (category == SettingsCategory.TRAKT) {
                     item { TraktSettingsSection(modifier = if (activeSearchTarget?.itemId == "trakt.account")
                         searchTargetModifier else directEntryModifier) }
