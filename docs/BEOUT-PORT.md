@@ -21,6 +21,7 @@ The old branch stays in `master` until the port reaches parity; only then `beout
 - Phase 6a done: sound from another channel in feature/playback (`player/beout/BeoutAudioSwap*.kt`), entry in the live Audio list; `PlayerEngine.setVideoDisabled`.
 - Phase 6b: "New" marks (`core/ui/beout/NewEpisodes.kt`, badge on catalog SeriesCard, marked seen in SeriesDetailViewModel); Jellyfin hidden from new provider setup.
 - Phase 5/6c: accelerating seek on films and episodes (`SeekTargetTracker(accelerate = true)`, 10 s / 30 s / 60 s); "Skip intro" (+85 s, 0:10-5:00) on episodes without an intro chapter (`player/beout/BeoutSkipIntro.kt`); TMDB key and Top 10 country in Settings > Movies (`BeoutTmdbSettings.kt`, prefs "beout_tmdb", followed by app `TmdbSettings`); Trakt category hidden.
+- Phase 7: phone remote (`app/beout/BeoutPhoneRemote.kt`, screen `BeoutRemoteScreen`, rail button "remote"): local HTTP page with a random secret, keys and typing go into beOUT's window. Already in upstream, so not re-added: health-aware DNS (`PlayerDnsPolicy`), live target offsets, baseline profiles, QR provider pairing, hide/order channels.
 - Not ported (upstream has its own version): seek glance card, beOUT player panel (long OK), VOD bar restyle, in-player season strip.
 - Next: review on device, then fork extras (phase 7), then release by merging beout2 into master.
 
