@@ -129,11 +129,12 @@ fun ChannelListOverlay(
                     .fillMaxHeight()
                     .padding(20.dp)
             } else {
+                // beOUT 1.8: a slim panel on the screen edge, the video stays in view
                 Modifier
-                    .width(540.dp)
+                    .width(460.dp)
                     .fillMaxWidth()
                     .fillMaxHeight()
-                    .padding(20.dp)
+                    .padding(vertical = 14.dp, horizontal = 14.dp)
             }
 
             Box(modifier = panelModifier) {
@@ -155,7 +156,8 @@ fun ChannelListOverlay(
                                 Text(
                                     text = stringResource(R.string.player_channel_list_title, channels.size),
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = Primary
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
                                 )
                                 if (!lastVisitedCategoryName.isNullOrBlank()) {
                                     TvClickableSurface(
@@ -277,10 +279,11 @@ fun ChannelListOverlay(
                             val channelNumber = channel.number.takeIf { it > 0 } ?: (index + 1)
                             var isFocused by remember { mutableStateOf(false) }
                             val bgColor = when {
-                                isFocused -> Primary
-                                isSelected -> Primary.copy(alpha = 0.20f)
-                                else -> AppColors.Surface.copy(alpha = 0.68f)
+                                isFocused -> Color.White
+                                isSelected -> AppColors.BrandMuted
+                                else -> Color.White.copy(alpha = 0.03f)
                             }
+                            val rowText = if (isFocused) AppColors.Canvas else Color.White
 
                             TvClickableSurface(
                                 onClick = {
@@ -289,7 +292,7 @@ fun ChannelListOverlay(
                                 },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 3.dp)
+                                    .padding(vertical = 1.dp)
                                     .onFocusChanged { focusState ->
                                         isFocused = focusState.isFocused
                                         if (focusState.isFocused) {
@@ -301,30 +304,46 @@ fun ChannelListOverlay(
                                         else Modifier
                                     ),
                                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-                                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(16.dp)),
+                                shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Small),
                                 colors = ClickableSurfaceDefaults.colors(
                                     containerColor = bgColor,
                                     focusedContainerColor = bgColor
+                                ),
+                                glow = ClickableSurfaceDefaults.glow(
+                                    focusedGlow = androidx.tv.material3.Glow(
+                                        elevationColor = AppColors.BrandFuchsia.copy(alpha = 0.35f),
+                                        elevation = 10.dp
+                                    )
                                 )
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                                        .padding(horizontal = 10.dp, vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     Text(
                                         text = channelNumber.toString().padStart(2, '0'),
                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 13.sp),
-                                        color = Color.White.copy(alpha = 0.72f),
+                                        color = if (isFocused) AppColors.BrandViolet else Color.White.copy(alpha = 0.6f),
+                                        fontWeight = FontWeight.Bold,
                                         textAlign = TextAlign.Start,
-                                        modifier = Modifier.width(32.dp)
+                                        modifier = Modifier.width(34.dp)
+                                    )
+                                    com.streamvault.app.ui.components.ChannelLogoBadge(
+                                        channelName = channel.name,
+                                        logoUrl = channel.logoUrl,
+                                        modifier = Modifier.width(44.dp).height(30.dp),
+                                        shape = com.streamvault.app.ui.design.BeoutShapes.Small,
+                                        backgroundColor = if (isFocused) AppColors.Canvas.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.06f),
+                                        textStyle = MaterialTheme.typography.labelSmall
                                     )
                                     Text(
                                         text = channel.name,
-                                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
-                                        color = Color.White,
+                                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                                        color = rowText,
+                                        fontWeight = if (isFocused || isSelected) FontWeight.Bold else FontWeight.Medium,
                                         maxLines = 1,
                                         overflow = if (isFocused) TextOverflow.Clip else TextOverflow.Ellipsis,
                                         modifier = Modifier
@@ -342,10 +361,18 @@ fun ChannelListOverlay(
                                                 }
                                             )
                                     )
+                                    com.streamvault.app.ui.components.shell.channelQualityLabel(channel.name)?.let { quality ->
+                                        Text(
+                                            text = quality,
+                                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isFocused) AppColors.BrandViolet else AppColors.Gold
+                                        )
+                                    }
                                     if (isSelected) {
                                         StatusPill(
                                             label = stringResource(R.string.player_channel_selected),
-                                            containerColor = AppColors.BrandMuted
+                                            containerColor = if (isFocused) AppColors.Canvas.copy(alpha = 0.12f) else AppColors.BrandMuted
                                         )
                                     }
                                     if (channel.catchUpSupported) {

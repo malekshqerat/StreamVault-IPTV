@@ -101,6 +101,13 @@ data class SleepTimerUiState(
         get() = idleTimerActive && idleRemainingMs <= 60_000L
 }
 
+/** beOUT 1.8: total jump of the current seek burst ("+30 s"), its last step and when it happened. */
+data class SeekGlanceUiState(
+    val totalDeltaMs: Long,
+    val stepMs: Long,
+    val atMs: Long
+)
+
 data class AutoPlayCountdownUiState(
     val episode: Episode,
     val secondsRemaining: Int

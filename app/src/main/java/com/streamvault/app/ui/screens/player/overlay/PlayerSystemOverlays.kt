@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -40,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -272,15 +274,17 @@ fun PlayerTrackSelectionDialog(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.8f))
+                // beOUT 1.8 panel: slides in at the screen edge, the video stays visible beside it
+                .background(com.streamvault.app.ui.design.AppColors.Canvas.copy(alpha = 0.35f))
                 .clickable(onClick = onDismiss),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.CenterEnd
         ) {
             Column(
                 modifier = Modifier
-                    .widthIn(min = 300.dp, max = 400.dp)
-                    .background(SurfaceElevated, RoundedCornerShape(12.dp))
-                    .padding(24.dp)
+                    .fillMaxHeight()
+                    .width(420.dp)
+                    .background(com.streamvault.app.ui.design.AppColors.CanvasElevated)
+                    .padding(horizontal = 26.dp, vertical = 30.dp)
                     .onPreviewKeyEvent { event ->
                         if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
                         when (event.nativeKeyEvent.keyCode) {
@@ -458,15 +462,17 @@ fun PlayerSpeedSelectionDialog(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.8f))
+                // beOUT 1.8 panel: slides in at the screen edge, the video stays visible beside it
+                .background(com.streamvault.app.ui.design.AppColors.Canvas.copy(alpha = 0.35f))
                 .clickable(onClick = onDismiss),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.CenterEnd
         ) {
             Column(
                 modifier = Modifier
-                    .widthIn(min = 300.dp, max = 400.dp)
-                    .background(SurfaceElevated, RoundedCornerShape(12.dp))
-                    .padding(24.dp)
+                    .fillMaxHeight()
+                    .width(420.dp)
+                    .background(com.streamvault.app.ui.design.AppColors.CanvasElevated)
+                    .padding(horizontal = 26.dp, vertical = 30.dp)
                     .onPreviewKeyEvent { event ->
                         if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
                         when (event.nativeKeyEvent.keyCode) {
@@ -1236,36 +1242,40 @@ private fun TrackSelectionItem(
     enabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
+    // beOUT 1.8: radio rows; the focused row turns white, the chosen one keeps a fuchsia dot
+    var focused by remember { mutableStateOf(false) }
     TvClickableSurface(
         onClick = { if (enabled) onClick() },
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
+        shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Small),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (isSelected) Primary.copy(alpha = 0.2f) else Color.Transparent,
-            focusedContainerColor = SurfaceHighlight
+            containerColor = if (isSelected) com.streamvault.app.ui.design.AppColors.BrandMuted else Color.White.copy(alpha = 0.04f),
+            focusedContainerColor = Color.White
         ),
-        modifier = modifier.fillMaxWidth()
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+        modifier = modifier
+            .fillMaxWidth()
+            .onFocusChanged { focused = it.isFocused }
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            val ink = if (focused) com.streamvault.app.ui.design.AppColors.Canvas else Color.White
+            Box(
+                modifier = Modifier
+                    .size(16.dp)
+                    .border(2.dp, if (isSelected) com.streamvault.app.ui.design.AppColors.BrandFuchsia else ink.copy(alpha = 0.5f), androidx.compose.foundation.shape.CircleShape)
+                    .padding(3.dp)
+                    .background(if (isSelected) com.streamvault.app.ui.design.AppColors.BrandFuchsia else Color.Transparent, androidx.compose.foundation.shape.CircleShape)
+            )
             Text(
                 text = name,
                 style = MaterialTheme.typography.bodyLarge,
-                color = when {
-                    !enabled -> Color.White.copy(alpha = 0.38f)
-                    isSelected -> Primary
-                    else -> Color.White
-                },
+                fontWeight = if (isSelected || focused) FontWeight.Bold else FontWeight.Medium,
+                color = if (!enabled) ink.copy(alpha = 0.38f) else ink,
                 modifier = Modifier.weight(1f)
             )
-            if (isSelected) {
-                Text(
-                    text = stringResource(R.string.player_selected),
-                    color = Primary,
-                    style = MaterialTheme.typography.labelSmall
-                )
-            }
         }
     }
 }
@@ -1306,13 +1316,13 @@ fun PlayerResumePrompt(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.85f)),
+            .background(com.streamvault.app.ui.design.AppColors.Canvas.copy(alpha = 0.55f)),
         contentAlignment = Alignment.Center
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 500.dp)
-                .background(SurfaceElevated, RoundedCornerShape(12.dp))
+                .widthIn(max = 520.dp)
+                .background(com.streamvault.app.ui.design.AppColors.CanvasElevated.copy(alpha = 0.96f), com.streamvault.app.ui.design.BeoutShapes.Panel)
                 .focusGroup()
                 .onPreviewKeyEvent { event ->
                     if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
@@ -1322,29 +1332,35 @@ fun PlayerResumePrompt(
                         else -> false
                     }
                 }
-                .padding(32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(28.dp),
+            horizontalAlignment = Alignment.Start
         ) {
             Text(
                 text = stringResource(R.string.player_resume_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = Color.White
+                style = MaterialTheme.typography.headlineSmall,
+                color = Color.White,
+                fontWeight = FontWeight.Bold
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = stringResource(R.string.player_resume_desc, title),
                 style = MaterialTheme.typography.bodyLarge,
-                color = TextSecondary,
-                textAlign = TextAlign.Center
+                color = TextSecondary
             )
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 TvClickableSurface(
                     onClick = onStartOver,
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
+                    shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
                     colors = ClickableSurfaceDefaults.colors(
-                        containerColor = SurfaceElevated,
-                        focusedContainerColor = SurfaceHighlight
+                        containerColor = Color.White.copy(alpha = 0.10f),
+                        focusedContainerColor = Color.White.copy(alpha = 0.22f)
+                    ),
+                    border = ClickableSurfaceDefaults.border(
+                        focusedBorder = androidx.tv.material3.Border(
+                            androidx.compose.foundation.BorderStroke(2.dp, com.streamvault.app.ui.design.AppColors.FocusRing),
+                            shape = com.streamvault.app.ui.design.BeoutShapes.Button
+                        )
                     ),
                     modifier = Modifier
                         .weight(1f)
@@ -1365,10 +1381,16 @@ fun PlayerResumePrompt(
 
                 TvClickableSurface(
                     onClick = onResume,
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
+                    shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
                     colors = ClickableSurfaceDefaults.colors(
-                        containerColor = Primary,
-                        focusedContainerColor = PrimaryLight
+                        containerColor = Color.White,
+                        focusedContainerColor = Color.White
+                    ),
+                    border = ClickableSurfaceDefaults.border(
+                        focusedBorder = androidx.tv.material3.Border(
+                            androidx.compose.foundation.BorderStroke(3.dp, com.streamvault.app.ui.design.AppColors.FocusRing),
+                            shape = com.streamvault.app.ui.design.BeoutShapes.Button
+                        )
                     ),
                     modifier = Modifier
                         .weight(1f)
@@ -1383,7 +1405,7 @@ fun PlayerResumePrompt(
                             .padding(vertical = 12.dp)
                             .fillMaxWidth(),
                         textAlign = TextAlign.Center,
-                        color = Color.White,
+                        color = com.streamvault.app.ui.design.AppColors.Canvas,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -1428,16 +1450,16 @@ fun NextEpisodeCountdownOverlay(
 
     Box(
         modifier = modifier
-            .widthIn(max = 360.dp)
-            .background(Color.Black.copy(alpha = 0.90f), RoundedCornerShape(16.dp))
-            .padding(20.dp)
+            .widthIn(max = 470.dp)
+            .background(com.streamvault.app.ui.design.AppColors.CanvasElevated.copy(alpha = 0.95f), com.streamvault.app.ui.design.BeoutShapes.Panel)
+            .padding(18.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             // "UP NEXT" label
             Text(
                 text = stringResource(R.string.player_up_next),
                 style = MaterialTheme.typography.labelMedium,
-                color = Primary,
+                color = com.streamvault.app.ui.design.AppColors.Gold,
                 fontWeight = FontWeight.Bold
             )
 
@@ -1457,7 +1479,7 @@ fun NextEpisodeCountdownOverlay(
                             style = Stroke(width = 4.dp.toPx())
                         )
                         drawArc(
-                            color = Primary,
+                            color = com.streamvault.app.ui.design.AppColors.BrandFuchsia,
                             startAngle = -90f,
                             sweepAngle = animatedSweep,
                             useCenter = false,
@@ -1474,9 +1496,15 @@ fun NextEpisodeCountdownOverlay(
 
                 // Title and subtitle
                 Column(modifier = Modifier.weight(1f)) {
+                    val seasonLabel = stringResource(R.string.beout_season_n, nextEpisode.seasonNumber)
+                    val episodeNumberLabel = stringResource(R.string.label_episode_full, nextEpisode.episodeNumber)
+                    val cleanEpisodeTitle = com.streamvault.app.tmdb.TitleText.display(nextEpisode.title)
                     val episodeLabel = buildString {
-                        append("S${nextEpisode.seasonNumber}E${nextEpisode.episodeNumber}")
-                        if (nextEpisode.title.isNotBlank()) append(" · ${nextEpisode.title}")
+                        append(episodeNumberLabel)
+                        if (cleanEpisodeTitle.isNotBlank() && !cleanEpisodeTitle.contains(Regex("S\\d+\\s*E\\d+", RegexOption.IGNORE_CASE))) {
+                            append(" \u00B7 ").append(cleanEpisodeTitle)
+                        }
+                        append("\n").append(seasonLabel)
                     }
                     Text(
                         text = episodeLabel,
@@ -1500,9 +1528,9 @@ fun NextEpisodeCountdownOverlay(
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
-                            .width(80.dp)
-                            .height(55.dp)
-                            .clip(RoundedCornerShape(6.dp))
+                            .width(150.dp)
+                            .height(84.dp)
+                            .clip(com.streamvault.app.ui.design.BeoutShapes.Small)
                     )
                 }
             }
@@ -1511,10 +1539,16 @@ fun NextEpisodeCountdownOverlay(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TvClickableSurface(
                     onClick = onPlayNow,
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
+                    shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
                     colors = ClickableSurfaceDefaults.colors(
-                        containerColor = Primary,
-                        focusedContainerColor = PrimaryLight
+                        containerColor = Color.White,
+                        focusedContainerColor = Color.White
+                    ),
+                    border = ClickableSurfaceDefaults.border(
+                        focusedBorder = androidx.tv.material3.Border(
+                            androidx.compose.foundation.BorderStroke(3.dp, com.streamvault.app.ui.design.AppColors.FocusRing),
+                            shape = com.streamvault.app.ui.design.BeoutShapes.Button
+                        )
                     ),
                     modifier = Modifier
                         .weight(1f)
@@ -1522,7 +1556,7 @@ fun NextEpisodeCountdownOverlay(
                 ) {
                     Text(
                         text = stringResource(R.string.player_auto_play_play_now),
-                        color = Color.White,
+                        color = com.streamvault.app.ui.design.AppColors.Canvas,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
                             .padding(vertical = 10.dp)
@@ -1532,10 +1566,16 @@ fun NextEpisodeCountdownOverlay(
                 }
                 TvClickableSurface(
                     onClick = onCancel,
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
+                    shape = ClickableSurfaceDefaults.shape(com.streamvault.app.ui.design.BeoutShapes.Button),
                     colors = ClickableSurfaceDefaults.colors(
-                        containerColor = SurfaceElevated,
-                        focusedContainerColor = SurfaceHighlight
+                        containerColor = Color.White.copy(alpha = 0.10f),
+                        focusedContainerColor = Color.White.copy(alpha = 0.22f)
+                    ),
+                    border = ClickableSurfaceDefaults.border(
+                        focusedBorder = androidx.tv.material3.Border(
+                            androidx.compose.foundation.BorderStroke(2.dp, com.streamvault.app.ui.design.AppColors.FocusRing),
+                            shape = com.streamvault.app.ui.design.BeoutShapes.Button
+                        )
                     ),
                     modifier = Modifier.weight(1f)
                 ) {
