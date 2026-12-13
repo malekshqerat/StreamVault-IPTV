@@ -136,34 +136,7 @@ class BeoutSportsViewModel @Inject constructor(
 
     fun clearMessage() = _state.update { it.copy(message = null) }
 
-    private fun load(): List<BeoutMatch> {
-        val req = BeoutConfig.siteHeaders(Request.Builder().url(BeoutConfig.sportsUrl)).header("Accept", "application/json").build()
-        val body = http.newCall(req).execute().use { r -> if (r.isSuccessful) r.body?.string() else null } ?: error("http")
-        val arr = JSONObject(body).optJSONArray("matches") ?: return emptyList()
-        val iso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
-        return (0 until arr.length()).mapNotNull { i ->
-            val m = arr.optJSONObject(i) ?: return@mapNotNull null
-            val start = runCatching { iso.parse(m.optString("utcDate"))?.time }.getOrNull() ?: return@mapNotNull null
-            val comp = m.optJSONObject("competition")
-            val home = m.optJSONObject("homeTeam")
-            val away = m.optJSONObject("awayTeam")
-            val score = m.optJSONObject("score")
-            BeoutMatch(
-                id = m.optLong("id"),
-                startMs = start,
-                status = m.optString("status"),
-                competitionCode = comp?.optString("code").orEmpty(),
-                competitionName = comp?.optString("name").orEmpty(),
-                competitionEmblem = comp?.optString("emblem")?.takeIf { it.startsWith("http") },
-                home = home?.optString("shortName")?.takeIf { it.isNotBlank() && it != "null" } ?: home?.optString("name").orEmpty(),
-                homeCrest = home?.optString("crest")?.takeIf { it.startsWith("http") },
-                away = away?.optString("shortName")?.takeIf { it.isNotBlank() && it != "null" } ?: away?.optString("name").orEmpty(),
-                awayCrest = away?.optString("crest")?.takeIf { it.startsWith("http") },
-                homeScore = score?.takeIf { !it.isNull("home") }?.optInt("home"),
-                awayScore = score?.takeIf { !it.isNull("away") }?.optInt("away")
-            )
-        }.sortedBy { it.startMs }
-    }
+    private fun load(): List<BeoutMatch> = fetchBeoutMatches(http)
 
     /**
      * Finds the channel that shows a match in the subscription: names set in the beOUT panel for the competition
@@ -421,4 +394,34 @@ private fun Team(name: String, crest: String?, alignEnd: Boolean, modifier: Modi
         }
         if (alignEnd) { label(); logo() } else { logo(); label() }
     }
+}
+
+/** The matches from the site's feed (beOUT panel source), oldest first. Also used by the screensaver. */
+internal fun fetchBeoutMatches(http: OkHttpClient): List<BeoutMatch> {
+    val req = BeoutConfig.siteHeaders(Request.Builder().url(BeoutConfig.sportsUrl)).header("Accept", "application/json").build()
+    val body = http.newCall(req).execute().use { r -> if (r.isSuccessful) r.body?.string() else null } ?: error("http")
+    val arr = JSONObject(body).optJSONArray("matches") ?: return emptyList()
+    val iso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+    return (0 until arr.length()).mapNotNull { i ->
+        val m = arr.optJSONObject(i) ?: return@mapNotNull null
+        val start = runCatching { iso.parse(m.optString("utcDate"))?.time }.getOrNull() ?: return@mapNotNull null
+        val comp = m.optJSONObject("competition")
+        val home = m.optJSONObject("homeTeam")
+        val away = m.optJSONObject("awayTeam")
+        val score = m.optJSONObject("score")
+        BeoutMatch(
+            id = m.optLong("id"),
+            startMs = start,
+            status = m.optString("status"),
+            competitionCode = comp?.optString("code").orEmpty(),
+            competitionName = comp?.optString("name").orEmpty(),
+            competitionEmblem = comp?.optString("emblem")?.takeIf { it.startsWith("http") },
+            home = home?.optString("shortName")?.takeIf { it.isNotBlank() && it != "null" } ?: home?.optString("name").orEmpty(),
+            homeCrest = home?.optString("crest")?.takeIf { it.startsWith("http") },
+            away = away?.optString("shortName")?.takeIf { it.isNotBlank() && it != "null" } ?: away?.optString("name").orEmpty(),
+            awayCrest = away?.optString("crest")?.takeIf { it.startsWith("http") },
+            homeScore = score?.takeIf { !it.isNull("home") }?.optInt("home"),
+            awayScore = score?.takeIf { !it.isNull("away") }?.optInt("away")
+        )
+    }.sortedBy { it.startMs }
 }

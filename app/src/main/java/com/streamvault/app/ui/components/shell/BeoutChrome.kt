@@ -21,11 +21,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -52,6 +54,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -130,70 +133,228 @@ fun BeoutScreensaver(backdrop: AmbientBackdrop, idle: BeoutIdleState) {
         idle.active = true
     }
     if (!idle.active) return
-    val pictures = backdrop.recent.toList()
+    BeoutScreensaverContent(backdrop)
+}
+
+/**
+ * beOUT 1.10.1 screensaver: wide pictures of the subscription moving slowly, with the title and rating, the time
+ * and date, the last title watched and tonight's match. Everything shifts a little every minute (OLED care).
+ */
+@Composable
+private fun BeoutScreensaverContent(backdrop: AmbientBackdrop) {
+    val vm: com.streamvault.app.ui.screens.beout.BeoutScreensaverViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+    val saver by vm.state.collectAsState()
+    LaunchedEffect(Unit) { vm.load() }
+    val slides = saver.slides.ifEmpty {
+        backdrop.recent.toList().map { com.streamvault.app.ui.screens.beout.SaverSlide(title = "", meta = "", rating = 0f, image = it, wide = true) }
+    }
     var index by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    var clock by remember { mutableStateOf(java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date())) }
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    var shift by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
+        var ticks = 0
         while (true) {
-            delay(9_000)
-            index += 1
-            clock = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+            delay(1_000)
+            now = System.currentTimeMillis()
+            ticks++
+            if (ticks % 12 == 0) index += 1
+            if (ticks % 60 == 0) shift = (shift + 1) % 4
         }
     }
-    val drift = androidx.compose.animation.core.rememberInfiniteTransition(label = "saverDrift")
-    val scale by drift.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.12f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            animation = tween(9_000),
-            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
-        ),
-        label = "saverScale"
-    )
+    val locale = java.util.Locale.getDefault()
+    val clock = java.text.SimpleDateFormat("HH:mm", locale).format(java.util.Date(now))
+    val date = java.text.SimpleDateFormat("EEEE d MMMM", locale).format(java.util.Date(now))
+    val dx = listOf(0, 10, 0, -10)[shift].dp
+    val dy = listOf(0, -8, 8, 0)[shift].dp
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .zIndex(10f)
             .background(AppColors.Canvas)
     ) {
-        if (pictures.isNotEmpty()) {
-            Crossfade(targetState = pictures[index % pictures.size], animationSpec = tween(1_500), label = "saverPicture") { url ->
-                AsyncImage(
-                    model = url,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            scaleX = scale
-                            scaleY = scale
-                        }
-                )
+        if (slides.isEmpty()) {
+            // no pictures yet: a slow beOUT gradient instead of a black screen
+            val flow = androidx.compose.animation.core.rememberInfiniteTransition(label = "saverFlow")
+            val t by flow.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = androidx.compose.animation.core.infiniteRepeatable(tween(14_000), androidx.compose.animation.core.RepeatMode.Reverse),
+                label = "saverFlowT"
+            )
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(AppColors.BrandViolet.copy(alpha = 0.55f), AppColors.Canvas),
+                            center = androidx.compose.ui.geometry.Offset(400f + 900f * t, 300f + 200f * t),
+                            radius = 1100f
+                        )
+                    )
+            )
+        } else {
+            val slide = slides[index % slides.size]
+            Crossfade(targetState = slide, animationSpec = tween(1_600), label = "saverPicture") { current ->
+                val zoom = remember(current) { androidx.compose.animation.core.Animatable(1f) }
+                LaunchedEffect(current) { zoom.animateTo(1.1f, tween(13_000)) }
+                Box(Modifier.fillMaxSize()) {
+                    if (!current.wide) {
+                        // a tall poster: blurred-looking fill behind, the poster itself on the side
+                        AsyncImage(
+                            model = current.image,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            alpha = 0.35f,
+                            modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = 1.3f; scaleY = 1.3f }
+                        )
+                    }
+                    AsyncImage(
+                        model = current.image,
+                        contentDescription = null,
+                        contentScale = if (current.wide) ContentScale.Crop else ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                scaleX = zoom.value
+                                scaleY = zoom.value
+                            }
+                    )
+                }
             }
         }
+        // fades that keep the text readable
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(0f to Color.Transparent, 0.6f to Color.Transparent, 1f to AppColors.Canvas.copy(alpha = 0.9f)))
+                .background(Brush.verticalGradient(0f to AppColors.Canvas.copy(alpha = 0.55f), 0.3f to Color.Transparent, 0.55f to Color.Transparent, 1f to AppColors.Canvas.copy(alpha = 0.95f)))
         )
-        Row(
+
+        // time and date
+        Column(
             modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 56.dp, bottom = 44.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(18.dp)
+                .align(Alignment.TopEnd)
+                .padding(top = 40.dp, end = 56.dp)
+                .offset(x = dx, y = dy),
+            horizontalAlignment = Alignment.End
         ) {
-            Image(
-                painter = painterResource(R.drawable.beout_mark),
-                contentDescription = null,
-                modifier = Modifier.size(width = 52.dp, height = 54.dp)
-            )
             Text(
                 text = clock,
-                fontSize = androidx.compose.ui.unit.TextUnit(56f, androidx.compose.ui.unit.TextUnitType.Sp),
+                fontSize = androidx.compose.ui.unit.TextUnit(64f, androidx.compose.ui.unit.TextUnitType.Sp),
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Light,
-                color = AppColors.TextPrimary
+                color = Color.White
             )
+            Text(text = date, color = AppColors.TextSecondary, style = MaterialTheme.typography.titleMedium)
+        }
+        Image(
+            painter = painterResource(R.drawable.beout_mark),
+            contentDescription = null,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(top = 44.dp, start = 56.dp)
+                .offset(x = dx, y = dy)
+                .size(width = 40.dp, height = 42.dp)
+        )
+
+        // the picture's title
+        val current = slides.getOrNull(index % slides.size.coerceAtLeast(1))
+        if (current != null && current.title.isNotBlank()) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 56.dp, bottom = 48.dp)
+                    .offset(x = dx, y = dy)
+                    .fillMaxWidth(0.5f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(stringResource(R.string.beout_saver_featured), color = AppColors.BrandFuchsia, style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                Text(current.title, color = Color.White, style = MaterialTheme.typography.displaySmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (current.meta.isNotBlank()) Text(current.meta, color = AppColors.TextSecondary, style = MaterialTheme.typography.titleSmall)
+                    if (current.rating > 0f) Text("\u2605 " + String.format(java.util.Locale.US, "%.1f", current.rating), color = AppColors.Gold, style = MaterialTheme.typography.titleSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                }
+            }
+        }
+
+        // the last title watched and tonight's match
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 56.dp, bottom = 48.dp)
+                .offset(x = dx, y = dy)
+                .width(360.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            saver.continueWatching?.let { c -> SaverContinueCard(c) }
+            saver.match?.let { m -> SaverMatchCard(m) }
+        }
+    }
+}
+
+@Composable
+private fun SaverContinueCard(c: com.streamvault.app.ui.screens.beout.SaverContinue) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(AppColors.CanvasElevated.copy(alpha = 0.86f), com.streamvault.app.ui.design.BeoutShapes.Card)
+            .padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AsyncImage(
+            model = c.image,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(width = 46.dp, height = 68.dp)
+                .background(AppColors.SurfaceElevated, com.streamvault.app.ui.design.BeoutShapes.Small)
+        )
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(stringResource(R.string.beout_saver_continue), color = AppColors.BrandFuchsia, style = MaterialTheme.typography.labelMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text(c.title, color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (c.subtitle.isNotBlank()) Text(c.subtitle, color = AppColors.TextTertiary, style = MaterialTheme.typography.labelSmall)
+            Box(Modifier.fillMaxWidth().height(4.dp).background(Color.White.copy(alpha = 0.14f), com.streamvault.app.ui.design.BeoutShapes.Small)) {
+                Box(Modifier.fillMaxWidth(c.progress).height(4.dp).background(AppColors.BrandFuchsia, com.streamvault.app.ui.design.BeoutShapes.Small))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SaverMatchCard(m: com.streamvault.app.ui.screens.beout.BeoutMatch) {
+    val time = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(m.startMs))
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(AppColors.CanvasElevated.copy(alpha = 0.86f), com.streamvault.app.ui.design.BeoutShapes.Card)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (m.live) {
+                Text(
+                    "\u25CF " + stringResource(R.string.card_live_badge),
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    modifier = Modifier.background(AppColors.Live, com.streamvault.app.ui.design.BeoutShapes.Small).padding(horizontal = 6.dp, vertical = 1.dp)
+                )
+            } else {
+                Text(stringResource(R.string.beout_saver_today) + " \u00B7 " + time, color = AppColors.BrandFuchsia, style = MaterialTheme.typography.labelMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            }
+            Text(m.competitionName, color = AppColors.TextTertiary, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            AsyncImage(model = m.homeCrest, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(26.dp))
+            Text(m.home, color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(
+                if (m.homeScore != null && m.awayScore != null) "${m.homeScore} - ${m.awayScore}" else "\u00D7",
+                color = Color.White,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+            )
+            Text(m.away, color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+            AsyncImage(model = m.awayCrest, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(26.dp))
         }
     }
 }
@@ -316,12 +477,7 @@ fun BeoutSideRail(
                     modifier = Modifier.size(width = 34.dp, height = 36.dp)
                 )
                 if (expanded) {
-                    Image(
-                        painter = painterResource(R.drawable.beout_wordmark),
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.padding(start = 12.dp).height(20.dp)
-                    )
+                    BeoutWordmark(size = 20.sp, modifier = Modifier.padding(start = 12.dp))
                 }
             }
             words.forEach { item ->
@@ -658,6 +814,43 @@ fun BeoutSearchButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         ) {
             Icon(BeoutIcons.Search, contentDescription = null, tint = if (focused) AppColors.Canvas else AppColors.TextPrimary, modifier = Modifier.size(18.dp))
             Text(label, style = MaterialTheme.typography.labelLarge, color = if (focused) AppColors.Canvas else AppColors.TextPrimary, maxLines = 1)
+        }
+    }
+}
+
+
+/**
+ * beOUT 1.10.1 wordmark, set in type instead of a picture: a light lilac "be" and a bold white "OUT",
+ * evenly spaced; [streams] adds the small spaced "STREAMS" line under it.
+ */
+@Composable
+fun BeoutWordmark(
+    size: androidx.compose.ui.unit.TextUnit,
+    modifier: Modifier = Modifier,
+    streams: Boolean = false,
+    letterSpacing: androidx.compose.ui.unit.TextUnit = (size.value * 0.06f).sp
+) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = androidx.compose.ui.text.buildAnnotatedString {
+                withStyle(androidx.compose.ui.text.SpanStyle(color = AppColors.BrandFuchsia, fontWeight = androidx.compose.ui.text.font.FontWeight.Normal)) { append("be") }
+                withStyle(androidx.compose.ui.text.SpanStyle(color = Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)) { append("OUT") }
+            },
+            fontFamily = com.streamvault.app.ui.design.InterFamily,
+            fontSize = size,
+            letterSpacing = letterSpacing,
+            maxLines = 1
+        )
+        if (streams) {
+            Text(
+                text = "STREAMS",
+                fontFamily = com.streamvault.app.ui.design.InterFamily,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                fontSize = (size.value * 0.3f).sp,
+                letterSpacing = (size.value * 0.22f).sp,
+                color = AppColors.TextSecondary,
+                maxLines = 1
+            )
         }
     }
 }
