@@ -45,6 +45,11 @@ internal fun PlayerTopLevelModalHost(
     if (showSplitDialog && currentChannel != null) {
         splitScreenPlanner(currentChannel, onDismissSplitDialog, onLaunchMultiView)
     }
+
+    // beOUT: sound from another channel (picker, timing bar, chip)
+    if (!isInPictureInPictureMode && viewModel.currentContentType == com.streamvault.domain.model.ContentType.LIVE) {
+        com.streamvault.feature.playback.player.beout.BeoutAudioSwapHost(viewModel, currentChannel)
+    }
 }
 
 @Composable
@@ -146,7 +151,15 @@ internal fun PlayerControlsModalHost(
                 onRetryStremioSubtitles = viewModel::retryStremioAddonSubtitles,
             )
         } else {
+            val beoutSwap: com.streamvault.feature.playback.player.beout.BeoutAudioSwapViewModel =
+                androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
+            val beoutSwapState by beoutSwap.state.collectAsStateWithLifecycle()
             PlayerTrackSelectionDialog(
+                beoutSwapAvailable = viewModel.currentContentType == com.streamvault.domain.model.ContentType.LIVE && !isCastConnected,
+                beoutSwapActive = beoutSwapState != null,
+                onBeoutSwapPick = { onDismissModal(); beoutSwap.openPicker() },
+                onBeoutSwapAdjust = { onDismissModal(); beoutSwap.setSyncVisible(true) },
+                onBeoutSwapStop = { onDismissModal(); beoutSwap.stop() },
                 trackType = showTrackSelection,
                 audioTracks = availableAudioTracks,
                 subtitleTracks = availableSubtitleTracks,

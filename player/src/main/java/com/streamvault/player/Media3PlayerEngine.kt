@@ -1019,6 +1019,22 @@ class Media3PlayerEngine @Inject constructor(
         audioFocusController.setVolume(volume)
     }
 
+    /** beOUT: an audio-only engine ("sound from another channel") skips the picture to save the decoder. */
+    @Volatile
+    private var videoDisabled = false
+
+    override fun setVideoDisabled(disabled: Boolean) {
+        videoDisabled = disabled
+        exoPlayer?.let { applyVideoDisabled(it) }
+    }
+
+    private fun applyVideoDisabled(player: ExoPlayer) {
+        player.trackSelectionParameters = player.trackSelectionParameters
+            .buildUpon()
+            .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_VIDEO, videoDisabled)
+            .build()
+    }
+
     override fun setMuted(muted: Boolean) {
         audioFocusController.setMuted(muted)
     }
@@ -1835,6 +1851,7 @@ class Media3PlayerEngine @Inject constructor(
                 compatibilityMode = activeVideoDecoderPolicy == ActiveDecoderPolicy.COMPATIBILITY
             )
             player.playbackParameters = PlaybackParameters(_playbackSpeed.value)
+            if (videoDisabled) applyVideoDisabled(player)
 
             val managedSource = preloadWindowManager?.getMediaSource(streamInfo)
             if (managedSource != null) {

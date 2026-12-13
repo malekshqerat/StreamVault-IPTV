@@ -332,6 +332,12 @@ fun PlayerTrackSelectionDialog(
     onInheritProviderBitrate: () -> Unit = {},
     onSetTemporaryPlaybackQuality: () -> Unit = {},
     onClearTemporaryPlaybackQuality: () -> Unit = {},
+    // beOUT: "Sound from another channel" in the live audio list
+    beoutSwapAvailable: Boolean = false,
+    beoutSwapActive: Boolean = false,
+    onBeoutSwapPick: () -> Unit = {},
+    onBeoutSwapAdjust: () -> Unit = {},
+    onBeoutSwapStop: () -> Unit = {},
 ) {
     if (trackType == null) return
 
@@ -455,6 +461,32 @@ fun PlayerTrackSelectionDialog(
                                     Modifier
                                 }
                             )
+                        }
+                    }
+
+                    if (trackType == TrackType.AUDIO && beoutSwapAvailable) {
+                        item(key = "beout_swap_pick") {
+                            TrackSelectionItem(
+                                name = stringResource(R.string.beout_swap_menu),
+                                isSelected = beoutSwapActive,
+                                onClick = onBeoutSwapPick
+                            )
+                        }
+                        if (beoutSwapActive) {
+                            item(key = "beout_swap_adjust") {
+                                TrackSelectionItem(
+                                    name = stringResource(R.string.beout_swap_adjust),
+                                    isSelected = false,
+                                    onClick = onBeoutSwapAdjust
+                                )
+                            }
+                            item(key = "beout_swap_stop") {
+                                TrackSelectionItem(
+                                    name = stringResource(R.string.beout_swap_stop),
+                                    isSelected = false,
+                                    onClick = onBeoutSwapStop
+                                )
+                            }
                         }
                     }
 
