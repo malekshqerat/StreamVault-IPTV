@@ -1493,4 +1493,11 @@
     <string name="beout_panel_picture">Hình ảnh</string>
     <string name="beout_panel_sound">Âm thanh</string>
     <string name="beout_panel_playback">Phát lại</string>
+    <string name="beout_settings_appearance">Giao diện</string>
+    <string name="beout_settings_appearance_hint">The app colour and background change at once.</string>
+    <string name="beout_settings_accent">App colour</string>
+    <string name="beout_settings_ground">Background</string>
+    <string name="beout_ground_warm">Warm</string>
+    <string name="beout_ground_night">Night</string>
+    <string name="beout_ground_black">Black</string>
 </resources>

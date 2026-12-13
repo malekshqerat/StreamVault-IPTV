@@ -6,19 +6,19 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 object AppColors {
-    val Canvas = Color(0xFF0A0708)
-    val CanvasElevated = Color(0xFF120D10)
-    val Surface = Color(0xFF171116)
-    val SurfaceElevated = Color(0xFF1E161D)
-    val SurfaceEmphasis = Color(0xFF2A1F29)
-    val SurfaceAccent = Color(0xFF382837)
+    val Canvas: Color get() = BeoutTheme.ground.canvas
+    val CanvasElevated: Color get() = BeoutTheme.ground.elevated
+    val Surface: Color get() = BeoutTheme.ground.surface
+    val SurfaceElevated: Color get() = BeoutTheme.ground.surfaceElevated
+    val SurfaceEmphasis: Color get() = BeoutTheme.ground.emphasis
+    val SurfaceAccent: Color get() = BeoutTheme.ground.accent
 
     /** Middle of the logo ribbon (between violet #8B5CF6 and fuchsia #E879F9). */
-    val Brand = Color(0xFFC46BF8)
-    val BrandMuted = Color(0x33D946EF)
-    val BrandStrong = Color(0xFFF0ABFC)
-    val BrandViolet = Color(0xFF8B5CF6)
-    val BrandFuchsia = Color(0xFFE879F9)
+    val Brand: Color get() = androidx.compose.ui.graphics.lerp(BrandViolet, BrandFuchsia, 0.55f)
+    val BrandMuted: Color get() = BrandFuchsia.copy(alpha = 0.2f)
+    val BrandStrong: Color get() = androidx.compose.ui.graphics.lerp(BrandFuchsia, Color.White, 0.4f)
+    val BrandViolet: Color get() = BeoutTheme.accent.violet
+    val BrandFuchsia: Color get() = BeoutTheme.accent.fuchsia
     val Focus = Color(0xFFFFFFFF)
 
     val TextPrimary = Color(0xFFF7F1F4)
@@ -37,14 +37,14 @@ object AppColors {
     val Divider = Color(0x1FFFFFFF)
     val Outline = Color(0x1FFFFFFF)
 
-    val HeroTop = Color(0xBF0A0708)
-    val HeroBottom = Color(0xF20A0708)
+    val HeroTop: Color get() = Canvas.copy(alpha = 0.75f)
+    val HeroBottom: Color get() = Canvas.copy(alpha = 0.95f)
 
     val Glass = Color(0x0FFFFFFF)
     val GlassStrong = Color(0x9E1A1219)
     val GlassLine = Color(0x1FFFFFFF)
     /** Deep plum for glows behind the content. */
-    val VioletDeep = Color(0xFF3A1240)
+    val VioletDeep: Color get() = androidx.compose.ui.graphics.lerp(BrandViolet, Color.Black, 0.72f)
 
     /** The logo ribbon: violet to fuchsia. */
     val Ribbon: Brush get() = Brush.linearGradient(listOf(BrandViolet, BrandFuchsia))

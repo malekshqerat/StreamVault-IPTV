@@ -1493,4 +1493,11 @@
     <string name="beout_panel_picture">الصورة</string>
     <string name="beout_panel_sound">الصوت</string>
     <string name="beout_panel_playback">التشغيل</string>
+    <string name="beout_settings_appearance">المظهر والثيمات</string>
+    <string name="beout_settings_appearance_hint">يتغيّر لون التطبيق وخلفيته فوراً.</string>
+    <string name="beout_settings_accent">لون التطبيق</string>
+    <string name="beout_settings_ground">الخلفية</string>
+    <string name="beout_ground_warm">دافئة</string>
+    <string name="beout_ground_night">ليلية</string>
+    <string name="beout_ground_black">سوداء</string>
 </resources>

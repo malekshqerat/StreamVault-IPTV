@@ -2,6 +2,12 @@
 
 All notable product changes are recorded in this document.
 
+## [1.8.2] - 2026-12-13
+
+### Added
+
+- Themes: Settings › Appearance has 6 app colours (fuchsia, violet, sky, mint, sunset, rose) and 3 backgrounds (warm, night, black). The whole app changes at once and the choice is kept.
+
 ## [1.8.1] - 2026-12-13
 
 ### Added
