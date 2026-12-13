@@ -7,9 +7,9 @@ import org.junit.Test
 class PreferencesRepositoryThemeTest {
 
     @Test
-    fun `parseAppThemePreference defaults to classic blue`() {
-        assertThat(parseAppThemePreference(null)).isEqualTo(AppTheme.CLASSIC_BLUE)
-        assertThat(parseAppThemePreference("invalid")).isEqualTo(AppTheme.CLASSIC_BLUE)
+    fun `parseAppThemePreference defaults to beOUT Royal`() {
+        assertThat(parseAppThemePreference(null)).isEqualTo(AppTheme.BEOUT_ROYAL)
+        assertThat(parseAppThemePreference("invalid")).isEqualTo(AppTheme.BEOUT_ROYAL)
     }
 
     @Test

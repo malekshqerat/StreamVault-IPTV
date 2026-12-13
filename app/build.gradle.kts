@@ -395,6 +395,8 @@ abstract class MergeStartupRulesIntoBaselineProfileTask : DefaultTask() {
     testOptions {
         animationsDisabled = true
         unitTests.isIncludeAndroidResources = true
+        // beOUT CI: Robolectric tests ran out of memory at the 512 MB default heap
+        unitTests.all { it.maxHeapSize = "2g" }
     }
 
     lint {
