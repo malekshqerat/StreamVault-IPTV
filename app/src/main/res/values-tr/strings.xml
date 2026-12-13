@@ -1490,4 +1490,7 @@
     <string name="beout_update_required_button">Download the update</string>
     <string name="beout_player_more">Daha fazla</string>
     <string name="beout_skip_intro">Girişi atla</string>
+    <string name="beout_panel_picture">Görüntü</string>
+    <string name="beout_panel_sound">Ses</string>
+    <string name="beout_panel_playback">Oynatma</string>
 </resources>

@@ -1490,4 +1490,7 @@
     <string name="beout_update_required_button">Download the update</string>
     <string name="beout_player_more">Továbbiak</string>
     <string name="beout_skip_intro">Bevezető kihagyása</string>
+    <string name="beout_panel_picture">Kép</string>
+    <string name="beout_panel_sound">Hang</string>
+    <string name="beout_panel_playback">Lejátszás</string>
 </resources>

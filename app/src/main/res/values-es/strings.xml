@@ -1490,4 +1490,7 @@
     <string name="beout_update_required_button">Download the update</string>
     <string name="beout_player_more">Más</string>
     <string name="beout_skip_intro">Saltar intro</string>
+    <string name="beout_panel_picture">Imagen</string>
+    <string name="beout_panel_sound">Sonido</string>
+    <string name="beout_panel_playback">Reproducción</string>
 </resources>

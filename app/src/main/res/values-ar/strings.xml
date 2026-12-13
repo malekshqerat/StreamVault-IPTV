@@ -1490,4 +1490,7 @@
     <string name="beout_update_required_button">تحميل التحديث</string>
     <string name="beout_player_more">المزيد</string>
     <string name="beout_skip_intro">تخطَّ المقدمة</string>
+    <string name="beout_panel_picture">الصورة</string>
+    <string name="beout_panel_sound">الصوت</string>
+    <string name="beout_panel_playback">التشغيل</string>
 </resources>
