@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">StreamVault</string>
+  <string name="app_name">beOUT Streams</string>
   <string name="welcome_setup_provider">ตั้งค่าผู้ให้บริการ</string>
   <string name="welcome_setup_later">ตั้งค่าภายหลัง</string>
   <string name="welcome_loading_title">กำลังเตรียมคลังของคุณ</string>

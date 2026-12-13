@@ -560,13 +560,25 @@ public fun LazyListScope.settingsAboutSection(
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SettingsRow(label = stringResource(R.string.settings_build), value = stringResource(R.string.settings_build_desc))
             SettingsRow(label = stringResource(R.string.settings_build_verification), value = buildVerificationLabel)
-            SettingsRow(label = stringResource(R.string.settings_developed_by), value = stringResource(R.string.settings_developer_name))
+            // beOUT Streams: the brand's contact links
             ClickableSettingsRow(
-                label = stringResource(R.string.settings_privacy_policy),
-                value = "",
-                onClick = { onOpenUri(PRIVACY_POLICY_URL) },
-                modifier = if (targetItemId == "about.privacy_policy") targetFocusModifier else Modifier,
+                label = stringResource(R.string.settings_contact_whatsapp),
+                value = stringResource(R.string.settings_contact_whatsapp_value),
+                onClick = { onOpenUri("https://wa.me/970594257438") }
             )
+            ClickableSettingsRow(
+                label = stringResource(R.string.settings_contact_website),
+                value = stringResource(R.string.settings_contact_website_value),
+                onClick = { onOpenUri("https://beouts.com") }
+            )
+            ClickableSettingsRow(
+                label = stringResource(R.string.settings_contact_telegram),
+                value = stringResource(R.string.settings_contact_telegram_value),
+                onClick = { onOpenUri("https://t.me/beout_streams") }
+            )
+            // Required by the StreamVault licence: credit, original repository and Ko-fi link stay visible
+            SettingsRow(label = stringResource(R.string.settings_based_on), value = stringResource(R.string.settings_based_on_value))
+            SettingsRow(label = stringResource(R.string.settings_developed_by), value = stringResource(R.string.settings_developer_name))
             ClickableSettingsRow(
                 label = stringResource(R.string.settings_github),
                 value = stringResource(R.string.settings_github_url),
@@ -595,4 +607,3 @@ public fun LazyListScope.settingsAboutSection(
     }
 }
 
-private const val PRIVACY_POLICY_URL = "https://davidona.github.io/privacy/"

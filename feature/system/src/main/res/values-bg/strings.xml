@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">StreamVault</string>
+  <string name="app_name">beOUT Streams</string>
   <string name="welcome_setup_provider">Настройка на доставчик</string>
   <string name="welcome_setup_later">Настрой по-късно</string>
   <string name="welcome_loading_title">Подготовка на вашата библиотека</string>

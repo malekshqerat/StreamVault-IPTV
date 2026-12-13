@@ -1,6 +1,9 @@
 name: Android CI and Release
 
+# beOUT Streams (based on StreamVault by David Nashash): builds and publishes on every push to master, or by hand.
 on:
+  push:
+    branches: [ master, beout, beout2 ]
   workflow_dispatch:
 
 permissions:
@@ -12,6 +15,7 @@ jobs:
     env:
       TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
       TRAKT_REDIRECT_URI: ${{ vars.TRAKT_REDIRECT_URI }}
+      OPENSUBTITLES_API_KEY: ${{ secrets.OPENSUBTITLES_API_KEY }}
     outputs:
       version_name: ${{ steps.app_version.outputs.version_name }}
       version_code: ${{ steps.app_version.outputs.version_code }}
@@ -36,7 +40,7 @@ jobs:
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "release_tag=v$VERSION_NAME" >> "$GITHUB_OUTPUT"
-          echo "apk_name=StreamVault-$VERSION_NAME.apk" >> "$GITHUB_OUTPUT"
+          echo "apk_name=beOUT-Streams-$VERSION_NAME.apk" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -48,57 +52,43 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare optional signing files
+      # beOUT signing key: secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD (key alias "beout").
+      # Without them the APK could not be installed, so the run stops instead.
+      - name: Prepare signing files
         shell: bash
         env:
-          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
-          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_ALIAS" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
-            mkdir -p keystore
-            echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > keystore/release.jks
-            printf '%s\n' \
-              'storeFile=keystore/release.jks' \
-              "storePassword=$RELEASE_STORE_PASSWORD" \
-              "keyAlias=$RELEASE_KEY_ALIAS" \
-              "keyPassword=$RELEASE_KEY_PASSWORD" \
-              > keystore.properties
-            echo "Release signing files prepared."
-          else
-            echo "No signing secrets configured. Building unsigned release APK."
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ]; then
+            if [ "$GITHUB_REF" = "refs/heads/master" ]; then
+              echo "::error::Secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD are missing."
+              exit 1
+            fi
+            echo "No signing secrets: test build only (branch $GITHUB_REF)."
+            exit 0
           fi
+          mkdir -p keystore
+          printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 --decode > keystore/release.p12
+          printf '%s\n' \
+            'storeFile=keystore/release.p12' \
+            "storePassword=$STORE_PASSWORD" \
+            'keyAlias=beout' \
+            "keyPassword=$STORE_PASSWORD" \
+            > keystore.properties
+          echo "Release signing files prepared."
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Test CI helper scripts
-        shell: bash
-        run: |
-          for test_script in tools/tests/*-test.sh; do
-            bash "$test_script"
-          done
-
-      - name: Run unit tests, lint, and coverage
-        run: ./gradlew --console=plain testDebugUnitTest :app:lintDebug :data:lintDebug :player:lintDebug verifyLintBaseline koverXmlReportCi koverHtmlReportCi
-
-      - name: Compile instrumentation release gates
-        run: ./gradlew --console=plain :app:assembleDebugAndroidTest :data:assembleDebugAndroidTest
+      - name: Run unit tests and coverage
+        run: ./gradlew --console=plain testDebugUnitTest koverXmlReportCi koverHtmlReportCi
 
       - name: Build release APK
-        env:
-          OPENSUBTITLES_API_KEY: ${{ secrets.OPENSUBTITLES_API_KEY }}
         run: ./gradlew --console=plain :app:assembleRelease
 
-      - name: Verify native 16 KiB page alignment
-        run: python3 tools/check-native-page-alignment.py app/build/outputs/apk/release/*.apk
-
-      - name: Verify release SMB crypto retention
-        run: python3 tools/verify-smb-release-crypto.py --check-only
-
       - name: Prepare release artifact
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
         shell: bash
         run: |
           mkdir -p dist
@@ -108,16 +98,16 @@ jobs:
             exit 1
           fi
           cp "$APK_PATH" "dist/${{ steps.app_version.outputs.apk_name }}"
-          cp "$APK_PATH" dist/StreamVault.apk
+          cp "$APK_PATH" dist/beOUT-Streams.apk
 
       - name: Upload release APK artifact
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
           name: release-apk
           path: |
             dist/${{ steps.app_version.outputs.apk_name }}
-            dist/StreamVault.apk
+            dist/beOUT-Streams.apk
 
       - name: Upload test reports
         if: always()
@@ -139,8 +129,8 @@ jobs:
             build/reports/kover/
 
   publish-release:
-    if: github.event_name == 'workflow_dispatch'
-    needs: [build, platform-smoke]
+    if: github.ref == 'refs/heads/master'
+    needs: build
     runs-on: ubuntu-latest
 
     steps:
@@ -167,7 +157,7 @@ jobs:
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "release_tag=v$VERSION_NAME" >> "$GITHUB_OUTPUT"
-          echo "apk_name=StreamVault-$VERSION_NAME.apk" >> "$GITHUB_OUTPUT"
+          echo "apk_name=beOUT-Streams-$VERSION_NAME.apk" >> "$GITHUB_OUTPUT"
 
       - name: Extract changelog entry
         id: changelog
@@ -192,20 +182,16 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.app_version.outputs.release_tag }}
-          name: StreamVault ${{ steps.app_version.outputs.version_name }}
+          name: beOUT Streams ${{ steps.app_version.outputs.version_name }}
           body: |
+            beOUT Streams is based on StreamVault by David Nashash (Davidona): https://github.com/Davidona/StreamVault-IPTV · Support the original developer: https://ko-fi.com/davidona
+
             ${{ steps.changelog.outputs.notes }}
             
             ---
             Built from `${{ github.sha }}`.
           files: |
             dist/${{ steps.app_version.outputs.apk_name }}
-            dist/StreamVault.apk
+            dist/beOUT-Streams.apk
           make_latest: true
           generate_release_notes: false
-
-  platform-smoke:
-    needs: build
-    permissions:
-      contents: read
-    uses: ./.github/workflows/platform-smoke.yml

@@ -13,7 +13,7 @@
     <string name="plugins_back_to_plugins">بازگشت به افزونه‌ها</string>
     <string name="plugins_refresh_configuration">تازه‌سازی</string>
     <string name="plugins_save_configuration">ذخیره</string>
-  <string name="app_name">StreamVault</string>
+  <string name="app_name">beOUT Streams</string>
   <string name="welcome_setup_provider">راه‌اندازی ارائه‌دهنده</string>
   <string name="welcome_setup_later">راه‌اندازی بعداً</string>
   <string name="welcome_loading_title">آماده‌سازی کتابخانه شما</string>

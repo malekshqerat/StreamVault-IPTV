@@ -633,7 +633,7 @@
     <string name="settings_developed_by">تم التطوير بواسطة</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
-    <string name="settings_github_url">https://github.com/Davidona</string>
+    <string name="settings_github_url">https://github.com/Davidona/StreamVault-IPTV</string>
     <string name="settings_donate">ادعمنا على Ko-fi</string>
     <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">مسح سجل المشاهدة؟</string>
@@ -1175,4 +1175,8 @@
     <string name="settings_pause_downloads_during_playback">إيقاف التنزيلات مؤقتًا أثناء التشغيل</string>
     <string name="settings_pause_downloads_during_playback_subtitle">تتوقف التنزيلات الجارية مؤقتًا أثناء تشغيل فيديو وتُستأنف عند مغادرة المشغّل.</string>
     <string name="settings_epg_playlist_source_name">دليل قائمة التشغيل %1$d</string>
+    <string name="settings_contact_whatsapp">واتساب</string>
+    <string name="settings_contact_website">الموقع</string>
+    <string name="settings_contact_telegram">تيليغرام</string>
+    <string name="settings_based_on">مبني على</string>
 </resources>

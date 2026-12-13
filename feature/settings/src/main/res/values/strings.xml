@@ -765,7 +765,7 @@
     <string name="settings_developed_by">Developed by</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
-    <string name="settings_github_url">https://github.com/Davidona</string>
+    <string name="settings_github_url">https://github.com/Davidona/StreamVault-IPTV</string>
     <string name="settings_donate">Support on Ko-fi</string>
     <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Clear Watch History?</string>
@@ -1238,4 +1238,12 @@
     <string name="settings_pause_downloads_during_playback">Pause downloads while playing</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Running downloads pause while a video plays and resume when you leave the player.</string>
     <string name="settings_epg_playlist_source_name">Playlist guide %1$d</string>
+    <string name="settings_contact_whatsapp">WhatsApp</string>
+    <string name="settings_contact_website">Website</string>
+    <string name="settings_contact_telegram">Telegram</string>
+    <string name="settings_based_on">Based on</string>
+    <string name="settings_contact_whatsapp_value" translatable="false">+970594257438</string>
+    <string name="settings_contact_telegram_value" translatable="false">@beout_streams</string>
+    <string name="settings_contact_website_value" translatable="false">beouts.com</string>
+    <string name="settings_based_on_value" translatable="false">StreamVault by David Nashash (Davidona)</string>
 </resources>

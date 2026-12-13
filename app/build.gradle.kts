@@ -85,11 +85,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.streamvault.app"
+        applicationId = "com.beouts.tv"
         minSdk = 25
         targetSdk = 36
-        versionCode = 30
-        versionName = "1.2.8"
+        versionCode = 40
+        versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "TRAKT_CLIENT_ID", buildStringLiteral(traktClientId))
         buildConfigField("String", "TRAKT_REDIRECT_URI", buildStringLiteral(traktRedirectUri))

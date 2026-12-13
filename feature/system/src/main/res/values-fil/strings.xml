@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">StreamVault</string>
+  <string name="app_name">beOUT Streams</string>
   <string name="welcome_setup_provider">I-setup ang Provider</string>
   <string name="welcome_setup_later">I-setup mamaya</string>
   <string name="welcome_loading_title">Inihahanda ang library mo</string>
