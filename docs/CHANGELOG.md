@@ -2,6 +2,14 @@
 
 All notable product changes are recorded in this document.
 
+## [1.9.1] - 2026-12-13
+
+### Added
+
+- Series pages now have "+ My list" and the trailer button (when the provider sends a trailer), as film pages already had.
+- "New" marks: a series shows "New" when the provider added an episode since you last opened it, and Home gets a "New episodes" row for those series.
+- The in-player channel list shows what each channel is playing now, with its progress.
+
 ## [1.9.0] - 2026-12-13
 
 ### Changed

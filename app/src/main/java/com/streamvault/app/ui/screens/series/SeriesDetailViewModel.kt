@@ -11,6 +11,7 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.Season
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.repository.ExternalRatingsRepository
+import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.SeriesRepository
 import com.streamvault.domain.repository.ProviderRepository
@@ -31,7 +32,8 @@ class SeriesDetailViewModel @Inject constructor(
     private val seriesRepository: SeriesRepository,
     private val providerRepository: ProviderRepository,
     private val playbackHistoryRepository: PlaybackHistoryRepository,
-    private val externalRatingsRepository: ExternalRatingsRepository
+    private val externalRatingsRepository: ExternalRatingsRepository,
+    private val favoriteRepository: FavoriteRepository
 ) : ViewModel() {
 
     private val seriesId: Long = checkNotNull(
@@ -75,10 +77,15 @@ class SeriesDetailViewModel @Inject constructor(
             when (val result = seriesRepository.getSeriesDetails(providerId, seriesId)) {
                 is Result.Success -> {
                     loadExternalRatings(result.data)
+                    com.streamvault.app.beout.NewEpisodes.markSeen(seriesId, result.data.lastModified)
+                    // beOUT 1.9: "My list" (favourites) state for the button on the page
+                    val isFavorite = runCatching {
+                        favoriteRepository.isFavorite(providerId, seriesId, ContentType.SERIES)
+                    }.getOrDefault(result.data.isFavorite)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            series = result.data,
+                            series = result.data.copy(isFavorite = isFavorite),
                             selectedSeason = result.data.seasons.firstOrNull(),
                             resumeEpisode = findResumeEpisode(result.data),
                             error = null
@@ -100,6 +107,23 @@ class SeriesDetailViewModel @Inject constructor(
                     isLoading = false,
                     error = e.message ?: "Failed to load series details"
                 )
+            }
+        }
+    }
+
+    /** beOUT 1.9: add to or remove from "My list". */
+    fun toggleFavorite() {
+        val series = _uiState.value.series ?: return
+        viewModelScope.launch {
+            val newState = !series.isFavorite
+            runCatching {
+                if (newState) {
+                    favoriteRepository.addFavorite(series.providerId, series.id, ContentType.SERIES)
+                } else {
+                    favoriteRepository.removeFavorite(series.providerId, series.id, ContentType.SERIES)
+                }
+            }.onSuccess {
+                _uiState.update { it.copy(series = series.copy(isFavorite = newState)) }
             }
         }
     }

@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import com.streamvault.app.ui.model.guideLookupKey
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -82,7 +83,8 @@ fun ChannelListOverlay(
     onOpenCategories: () -> Unit = {},
     onSelectChannel: (Long) -> Unit,
     onDismiss: () -> Unit,
-    onOverlayInteracted: () -> Unit = {}
+    onOverlayInteracted: () -> Unit = {},
+    nowPlaying: Map<String, com.streamvault.domain.model.Program> = emptyMap()
 ) {
     val listState = rememberLazyListState()
     val currentIndex = remember(channels, currentChannelId) {
@@ -339,28 +341,62 @@ fun ChannelListOverlay(
                                         backgroundColor = if (isFocused) AppColors.Canvas.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.06f),
                                         textStyle = MaterialTheme.typography.labelSmall
                                     )
-                                    Text(
-                                        text = channel.name,
-                                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
-                                        color = rowText,
-                                        fontWeight = if (isFocused || isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        maxLines = 1,
-                                        overflow = if (isFocused) TextOverflow.Clip else TextOverflow.Ellipsis,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .then(
-                                                if (isFocused) {
-                                                    Modifier.basicMarquee(
-                                                        iterations = Int.MAX_VALUE,
-                                                        initialDelayMillis = 600,
-                                                        repeatDelayMillis = 900,
-                                                        velocity = 20.dp
-                                                    )
-                                                } else {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = channel.name,
+                                            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                                            color = rowText,
+                                            fontWeight = if (isFocused || isSelected) FontWeight.Bold else FontWeight.Medium,
+                                            maxLines = 1,
+                                            overflow = if (isFocused) TextOverflow.Clip else TextOverflow.Ellipsis,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .then(
+                                                    if (isFocused) {
+                                                        Modifier.basicMarquee(
+                                                            iterations = Int.MAX_VALUE,
+                                                            initialDelayMillis = 600,
+                                                            repeatDelayMillis = 900,
+                                                            velocity = 20.dp
+                                                        )
+                                                    } else {
+                                                        Modifier
+                                                    }
+                                                )
+                                        )
+
+                                        // beOUT 1.9: what is on now, with its progress
+                                        val program = channel.guideLookupKey()?.let { nowPlaying[it] }
+                                            ?: channel.currentProgram
+                                        if (program != null) {
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                Text(
+                                                    text = program.title,
+                                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                                                    color = if (isFocused) AppColors.Canvas.copy(alpha = 0.62f) else AppColors.TextTertiary,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                val now = System.currentTimeMillis()
+                                                val span = (program.endTime - program.startTime).coerceAtLeast(1L)
+                                                val done = ((now - program.startTime).toFloat() / span).coerceIn(0f, 1f)
+                                                Box(
                                                     Modifier
+                                                        .width(40.dp)
+                                                        .height(3.dp)
+                                                        .background(Color.Gray.copy(alpha = 0.3f), RoundedCornerShape(2.dp))
+                                                ) {
+                                                    Box(
+                                                        Modifier
+                                                            .fillMaxWidth(done)
+                                                            .height(3.dp)
+                                                            .background(if (isFocused) AppColors.BrandViolet else AppColors.BrandFuchsia, RoundedCornerShape(2.dp))
+                                                    )
                                                 }
-                                            )
-                                    )
+                                            }
+                                        }
+                                    }
                                     com.streamvault.app.ui.components.shell.channelQualityLabel(channel.name)?.let { quality ->
                                         Text(
                                             text = quality,

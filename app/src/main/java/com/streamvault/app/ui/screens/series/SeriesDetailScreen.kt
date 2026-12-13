@@ -122,6 +122,7 @@ fun SeriesDetailScreen(
         onSeasonSelected = viewModel::selectSeason,
         onEpisodeClick = onEpisodeClick,
         onResumeClick = onResumeClick ?: onEpisodeClick,
+        onToggleFavorite = viewModel::toggleFavorite,
         onBack = onBack
     )
 }
@@ -137,8 +138,11 @@ private fun SeriesDetailContent(
     onSeasonSelected: (Season) -> Unit,
     onEpisodeClick: (Episode) -> Unit,
     onResumeClick: (Episode) -> Unit,
+    onToggleFavorite: () -> Unit,
     onBack: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val myList = stringResource(R.string.beout_row_my_list)
     var visibleEpisodeLimit by remember(selectedSeason?.seasonNumber) {
         mutableStateOf(EPISODE_DETAIL_PAGE_SIZE)
     }
@@ -186,6 +190,24 @@ private fun SeriesDetailContent(
                         modifier = Modifier.focusRequester(playRequester),
                         onClick = { onResumeClick(ep) }
                     )
+                }
+                // beOUT 1.9: "My list" and the trailer, as on films
+                BeoutPill(
+                    text = (if (series.isFavorite) "\u2713  " else "+  ") + myList,
+                    main = false,
+                    onClick = onToggleFavorite
+                )
+                series.youtubeTrailer?.trim()?.takeIf { it.isNotBlank() }?.let { raw ->
+                    BeoutPill(text = stringResource(R.string.movie_detail_trailer), main = false) {
+                        val url = when {
+                            raw.startsWith("http", ignoreCase = true) -> raw
+                            raw.contains("youtu", ignoreCase = true) -> "https://" + raw.removePrefix("//")
+                            else -> "https://www.youtube.com/watch?v=$raw"
+                        }
+                        runCatching {
+                            context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+                        }
+                    }
                 }
             }
         }

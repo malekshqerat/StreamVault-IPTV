@@ -1392,7 +1392,12 @@ fun PlayerScreen(
                     .width(sideOverlayWidth)
                     .focusGroup()
             ) {
+                val channelNowPlaying by viewModel.channelListNowPlaying.collectAsStateWithLifecycle()
+                LaunchedEffect(currentChannelList, currentChannel?.id) {
+                    viewModel.loadChannelListNowPlaying(currentChannelList, currentChannel?.id ?: internalChannelId)
+                }
                 ChannelListOverlay(
+                    nowPlaying = channelNowPlaying,
                     channels = currentChannelList,
                     recentChannels = recentChannels,
                     currentChannelId = currentChannel?.id ?: internalChannelId,

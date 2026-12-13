@@ -157,6 +157,10 @@ class PlayerViewModel @Inject constructor(
     internal var lastSeekAtMs = 0L
     internal var seekGlanceJob: Job? = null
 
+    /** beOUT 1.9: what each channel of the in-player list is showing now, by guide key. */
+    internal val _channelListNowPlaying = MutableStateFlow<Map<String, com.streamvault.domain.model.Program>>(emptyMap())
+    val channelListNowPlaying: StateFlow<Map<String, com.streamvault.domain.model.Program>> = _channelListNowPlaying.asStateFlow()
+
     internal val _autoPlayCountdown = MutableStateFlow<AutoPlayCountdownUiState?>(null)
     val autoPlayCountdown: StateFlow<AutoPlayCountdownUiState?> = _autoPlayCountdown.asStateFlow()
 
