@@ -15,12 +15,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.streamvault.app.R
+import com.streamvault.app.ui.design.AppColors
 import com.streamvault.app.ui.theme.Primary
 
 private data class SettingsNavEntry(
     val label: String,
     val icon: String,
-    val accent: Color
+    val accent: Color,
+    /** Which content page it opens (kept stable so saved positions stay right). */
+    val category: Int = -1
 )
 
 @Composable
@@ -33,47 +36,62 @@ internal fun SettingsNavigationRail(
         SettingsNavEntry(
             label = stringResource(R.string.settings_providers),
             icon = "P",
-            accent = Primary
+            accent = Primary,
+            category = 0
         ),
         SettingsNavEntry(
             label = stringResource(R.string.settings_playback),
             icon = ">",
-            accent = Color(0xFF9E8FFF)
+            accent = Color(0xFF9E8FFF),
+            category = 1
+        ),
+        SettingsNavEntry(
+            label = stringResource(R.string.beout_settings_appearance),
+            icon = "A",
+            accent = AppColors.BrandFuchsia,
+            category = 9
         ),
         SettingsNavEntry(
             label = stringResource(R.string.settings_browsing),
             icon = "#",
-            accent = Color(0xFF26A69A)
+            accent = Color(0xFF26A69A),
+            category = 2
         ),
         SettingsNavEntry(
             label = stringResource(R.string.settings_privacy),
             icon = "L",
-            accent = Color(0xFFFFB74D)
+            accent = Color(0xFFFFB74D),
+            category = 3
         ),
         SettingsNavEntry(
             label = stringResource(R.string.settings_recording_title),
             icon = "R",
-            accent = Color(0xFFEF5350)
+            accent = Color(0xFFEF5350),
+            category = 4
         ),
         SettingsNavEntry(
             label = stringResource(R.string.settings_backup_restore),
             icon = "B",
-            accent = Color(0xFF42A5F5)
+            accent = Color(0xFF42A5F5),
+            category = 5
         ),
         SettingsNavEntry(
             label = "EPG Sources",
             icon = "E",
-            accent = Color(0xFF66BB6A)
+            accent = Color(0xFF66BB6A),
+            category = 6
         ),
         SettingsNavEntry(
             label = stringResource(R.string.settings_tmdb_title),
             icon = "T",
-            accent = Color(0xFFAA75FF)
+            accent = Color(0xFFAA75FF),
+            category = 7
         ),
         SettingsNavEntry(
             label = stringResource(R.string.settings_about),
             icon = "i",
-            accent = Color(0xFF78909C)
+            accent = Color(0xFF78909C),
+            category = 8
         )
     )
 
@@ -85,14 +103,14 @@ internal fun SettingsNavigationRail(
         contentPadding = PaddingValues(top = 76.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        itemsIndexed(entries) { index, entry ->
+        itemsIndexed(entries) { _, entry ->
             SettingsNavItem(
                 label = entry.label,
                 badgeChar = entry.icon,
                 accentColor = entry.accent,
-                isSelected = selectedCategory == index,
-                modifier = if (selectedCategory == index) Modifier.focusRequester(focusRequester) else Modifier,
-                onClick = { onCategorySelected(index) }
+                isSelected = selectedCategory == entry.category,
+                modifier = if (selectedCategory == entry.category) Modifier.focusRequester(focusRequester) else Modifier,
+                onClick = { onCategorySelected(entry.category) }
             )
         }
     }

@@ -1493,4 +1493,11 @@
     <string name="beout_panel_picture">Görüntü</string>
     <string name="beout_panel_sound">Ses</string>
     <string name="beout_panel_playback">Oynatma</string>
+    <string name="beout_settings_appearance">Görünüm</string>
+    <string name="beout_settings_appearance_hint">Uygulama rengi ve arka planı hemen değişir.</string>
+    <string name="beout_settings_accent">Uygulama rengi</string>
+    <string name="beout_settings_ground">Arka plan</string>
+    <string name="beout_ground_warm">Sıcak</string>
+    <string name="beout_ground_night">Gece</string>
+    <string name="beout_ground_black">Siyah</string>
 </resources>

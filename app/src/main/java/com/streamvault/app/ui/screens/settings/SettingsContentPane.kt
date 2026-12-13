@@ -144,6 +144,9 @@ internal fun SettingsContentPane(
                 uiState = uiState,
                 viewModel = viewModel
             )
+        } else if (dialogState.selectedCategory == 9) {
+            // beOUT 1.8.2: Appearance (themes)
+            settingsAppearanceSection()
         } else if (dialogState.selectedCategory == 7) {
             // beOUT Streams: TMDB key and country
             settingsTmdbSection()

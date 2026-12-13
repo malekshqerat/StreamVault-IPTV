@@ -1493,4 +1493,11 @@
     <string name="beout_panel_picture">Bild</string>
     <string name="beout_panel_sound">Ton</string>
     <string name="beout_panel_playback">Wiedergabe</string>
+    <string name="beout_settings_appearance">Darstellung</string>
+    <string name="beout_settings_appearance_hint">Farbe und Hintergrund der App ändern sich sofort.</string>
+    <string name="beout_settings_accent">App-Farbe</string>
+    <string name="beout_settings_ground">Hintergrund</string>
+    <string name="beout_ground_warm">Warm</string>
+    <string name="beout_ground_night">Nacht</string>
+    <string name="beout_ground_black">Schwarz</string>
 </resources>
