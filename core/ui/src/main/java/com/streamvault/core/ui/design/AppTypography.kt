@@ -20,6 +20,14 @@ val InterFamily = FontFamily(
     Font(R.font.inter_bold, FontWeight.Bold)
 )
 
+/** beOUT: Cairo for Arabic (it also holds Latin letters), SIL Open Font License. */
+val CairoFamily = FontFamily(
+    Font(R.font.cairo_regular, FontWeight.Normal),
+    Font(R.font.cairo_medium, FontWeight.Medium),
+    Font(R.font.cairo_semibold, FontWeight.SemiBold),
+    Font(R.font.cairo_bold, FontWeight.Bold)
+)
+
 private val LocaleSafeSansFamily = FontFamily.SansSerif
 
 @Composable
@@ -39,10 +47,11 @@ fun rememberAppTypography(): Typography {
 }
 
 private fun appTypographyFor(locale: Locale): Typography {
-    val fontFamily = if (locale.language.equals("en", ignoreCase = true)) {
-        InterFamily
-    } else {
-        LocaleSafeSansFamily
+    // beOUT: Cairo for Arabic, Inter for English, the system font for other languages
+    val fontFamily = when {
+        locale.language.equals("ar", ignoreCase = true) -> CairoFamily
+        locale.language.equals("en", ignoreCase = true) -> InterFamily
+        else -> LocaleSafeSansFamily
     }
     return createTypography(fontFamily)
 }

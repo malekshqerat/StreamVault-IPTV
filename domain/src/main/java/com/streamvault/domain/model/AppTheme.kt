@@ -1,6 +1,8 @@
 package com.streamvault.domain.model
 
 enum class AppTheme(val storageValue: String) {
+    /** beOUT: the website's purple, the default theme of beOUT Streams. */
+    BEOUT_ROYAL("beout_royal"),
     CLASSIC_BLUE("classic_blue"),
     M3_PURPLE("m3_purple"),
     LIGHT("light"),
@@ -12,7 +14,7 @@ enum class AppTheme(val storageValue: String) {
     VINTAGE("vintage");
 
     companion object {
-        val DEFAULT: AppTheme = CLASSIC_BLUE
+        val DEFAULT: AppTheme = BEOUT_ROYAL
 
         fun fromStorage(value: String?): AppTheme {
             val normalized = value?.trim().orEmpty()

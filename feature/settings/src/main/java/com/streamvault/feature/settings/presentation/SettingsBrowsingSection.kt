@@ -630,6 +630,7 @@ private fun RemoteColorButton.accentColor(): Color = when (this) {
 }
 
 private fun AppTheme.labelResId(): Int = when (this) {
+    AppTheme.BEOUT_ROYAL -> R.string.settings_theme_beout
     AppTheme.CLASSIC_BLUE -> R.string.settings_theme_classic_blue
     AppTheme.M3_PURPLE -> R.string.settings_theme_m3_purple
     AppTheme.LIGHT -> R.string.settings_theme_light

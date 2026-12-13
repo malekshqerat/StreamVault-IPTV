@@ -1246,4 +1246,5 @@
     <string name="settings_contact_telegram_value" translatable="false">@beout_streams</string>
     <string name="settings_contact_website_value" translatable="false">beouts.com</string>
     <string name="settings_based_on_value" translatable="false">StreamVault by David Nashash (Davidona)</string>
+    <string name="settings_theme_beout" translatable="false">beOUT</string>
 </resources>

@@ -14,7 +14,7 @@ import org.junit.Test
  */
 class BrowseDialogFooterContrastTest {
     private val allThemeIds = listOf(
-        AppPalette.CLASSIC_BLUE_ID, AppPalette.M3_PURPLE_ID, AppPalette.LIGHT_ID,
+        AppPalette.BEOUT_ROYAL_ID, AppPalette.CLASSIC_BLUE_ID, AppPalette.M3_PURPLE_ID, AppPalette.LIGHT_ID,
         AppPalette.FOREST_ID, AppPalette.SUNSET_ID, AppPalette.OCEAN_ID,
         AppPalette.ROSE_ID, AppPalette.AMOLED_BLACK_ID, AppPalette.VINTAGE_ID,
     )

@@ -40,8 +40,8 @@ class AppPaletteTest {
 
     @Test
     fun `unknown theme IDs resolve to classic blue`() {
-        assertThat(AppPalette.forTheme("unknown")).isEqualTo(AppPalette.forTheme("classic_blue"))
-        assertThat(AppPalette.forTheme(null)).isEqualTo(AppPalette.forTheme("classic_blue"))
+        assertThat(AppPalette.forTheme("unknown")).isEqualTo(AppPalette.beoutRoyal())
+        assertThat(AppPalette.forTheme(null)).isEqualTo(AppPalette.beoutRoyal())
     }
 
     @Test

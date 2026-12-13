@@ -34,6 +34,7 @@ data class AppPalette(
     val isLight: Boolean
 ) {
     companion object {
+        const val BEOUT_ROYAL_ID = "beout_royal"
         const val CLASSIC_BLUE_ID = "classic_blue"
         const val M3_PURPLE_ID = "m3_purple"
         const val LIGHT_ID = "light"
@@ -53,8 +54,40 @@ data class AppPalette(
             ROSE_ID -> rose()
             AMOLED_BLACK_ID -> amoledBlack()
             VINTAGE_ID -> vintage()
-            else -> classicBlue()
+            CLASSIC_BLUE_ID -> classicBlue()
+            else -> beoutRoyal()
         }
+
+        /** beOUT Streams (Royal): the beOUT website's purple on a deep navy-purple ground. */
+        fun beoutRoyal(): AppPalette = AppPalette(
+            canvas = Color(0xFF0B0817),
+            canvasElevated = Color(0xFF120E22),
+            surface = Color(0xFF18132D),
+            surfaceElevated = Color(0xFF201A3A),
+            surfaceEmphasis = Color(0xFF2C2450),
+            surfaceAccent = Color(0xFF3A2F66),
+            controlContainer = Color(0xFF3A3352),
+            selectedContainer = Color(0xFF6D4BC9),
+            onSelectedContainer = Color(0xFFF5F3FF),
+            brand = Color(0xFFB87BF4),
+            brandMuted = Color(0x33B87BF4),
+            brandStrong = Color(0xFFD9B8FA),
+            onPrimary = Color(0xFF0B0817),
+            focus = Color(0xFFFFFFFF),
+            textPrimary = Color(0xFFF5F3FF),
+            textSecondary = Color(0xFFC4BBDD),
+            textTertiary = Color(0xFF8F86AD),
+            textDisabled = Color(0xFF5A5276),
+            live = Color(0xFFFF5468),
+            success = Color(0xFF4FD39A),
+            warning = Color(0xFFFFC24B),
+            info = Color(0xFF57C9FF),
+            divider = Color(0x1AF5F3FF),
+            outline = Color(0x26B87BF4),
+            heroTop = Color(0xCC0B0817),
+            heroBottom = Color(0xF20B0817),
+            isLight = false
+        )
 
         fun classicBlue(): AppPalette = AppPalette(
             canvas = Color(0xFF07111B),

@@ -103,7 +103,7 @@ fun selectableFocusBorder(shape: RoundedCornerShape) = ClickableSurfaceDefaults.
 
 /** Theme-derived colors, also available to non-composable drawing helpers. */
 object BrowseColors {
-    private var source = AppPalette.classicBlue()
+    private var source = AppPalette.beoutRoyal()
     private var resolved = source.forBrowsing()
     val current: AppPalette
         get() {
