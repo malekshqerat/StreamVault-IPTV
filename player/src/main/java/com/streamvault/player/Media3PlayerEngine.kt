@@ -432,6 +432,22 @@ class Media3PlayerEngine @Inject constructor(
         audioFocusController.setVolume(volume)
     }
 
+    /** beOUT 1.10: an audio-only engine skips the picture to save the decoder and the battery. */
+    @Volatile
+    private var videoDisabled = false
+
+    override fun setVideoDisabled(disabled: Boolean) {
+        videoDisabled = disabled
+        exoPlayer?.let { applyVideoDisabled(it) }
+    }
+
+    private fun applyVideoDisabled(player: ExoPlayer) {
+        player.trackSelectionParameters = player.trackSelectionParameters
+            .buildUpon()
+            .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_VIDEO, videoDisabled)
+            .build()
+    }
+
     override fun setMuted(muted: Boolean) {
         audioFocusController.setMuted(muted)
     }
@@ -794,6 +810,7 @@ class Media3PlayerEngine @Inject constructor(
                     .build()
             }
             player.playbackParameters = PlaybackParameters(_playbackSpeed.value)
+            if (videoDisabled) applyVideoDisabled(player)
 
             val mediaSource = preloadCoordinator.tryReuse(mediaId, streamInfo, currentResolvedStreamType)
                 ?: mediaSourceFactory.create(

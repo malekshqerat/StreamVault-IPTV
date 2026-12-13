@@ -96,6 +96,8 @@ class PlayerViewModel @Inject constructor(
     internal val seekThumbnailProvider: SeekThumbnailProvider,
     internal val livePreviewHandoffManager: LivePreviewHandoffManager,
     private val okHttpClient: OkHttpClient,
+    @param:com.streamvault.app.di.AuxiliaryPlayerEngine
+    internal val auxiliaryEngineProvider: javax.inject.Provider<PlayerEngine>,
 ) : ViewModel() {
     companion object {
         private const val MAX_PROGRAM_HISTORY_ITEMS = 18
@@ -160,6 +162,14 @@ class PlayerViewModel @Inject constructor(
     /** beOUT 1.9: what each channel of the in-player list is showing now, by guide key. */
     internal val _channelListNowPlaying = MutableStateFlow<Map<String, com.streamvault.domain.model.Program>>(emptyMap())
     val channelListNowPlaying: StateFlow<Map<String, com.streamvault.domain.model.Program>> = _channelListNowPlaying.asStateFlow()
+
+    /** beOUT 1.10: sound from another channel. */
+    internal val _audioSwap = MutableStateFlow<AudioSwapUiState?>(null)
+    val audioSwap: StateFlow<AudioSwapUiState?> = _audioSwap.asStateFlow()
+    internal var audioSwapEngine: PlayerEngine? = null
+    internal var audioSwapJob: Job? = null
+    internal var audioSwapAdjustJob: Job? = null
+    internal var audioSwapAppliedMs = 0
 
     internal val _autoPlayCountdown = MutableStateFlow<AutoPlayCountdownUiState?>(null)
     val autoPlayCountdown: StateFlow<AutoPlayCountdownUiState?> = _autoPlayCountdown.asStateFlow()
@@ -1524,6 +1534,7 @@ class PlayerViewModel @Inject constructor(
     )?.url
 
     override fun onCleared() {
+        stopAudioSwap(resumeMain = false)
         super.onCleared()
         cleanupAfterCleared(mainPlayerEngine)
     }

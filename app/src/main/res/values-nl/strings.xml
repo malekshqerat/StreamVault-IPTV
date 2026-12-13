@@ -1502,4 +1502,18 @@
     <string name="beout_ground_black">Black</string>
     <string name="beout_row_new_episodes">Nieuwe afleveringen</string>
     <string name="beout_badge_new">Nieuw</string>
+    <string name="beout_swap_menu">Sound from another channel</string>
+    <string name="beout_swap_title">Match the sound to the picture</string>
+    <string name="beout_swap_hint">Left/Right moves the sound by 0.1 s, hold for 1 s. Press OK when a goal sound matches the picture.</string>
+    <string name="beout_swap_later">Sound %1$s s later</string>
+    <string name="beout_swap_earlier">Sound %1$s s earlier</string>
+    <string name="beout_swap_in_step">No delay</string>
+    <string name="beout_swap_picture">Picture: %1$s</string>
+    <string name="beout_swap_sound">Sound: %1$s</string>
+    <string name="beout_swap_connecting">Connecting the sound&#8230;</string>
+    <string name="beout_swap_error">The sound channel did not start. Your subscription may allow only one connection at a time.</string>
+    <string name="beout_swap_adjust">Adjust sound timing</string>
+    <string name="beout_swap_stop">Back to original sound</string>
+    <string name="beout_swap_pick">Choose the channel for the sound</string>
+    <string name="beout_swap_note">Both streams play at once: needs a fast connection and a subscription that allows 2 connections.</string>
 </resources>

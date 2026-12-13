@@ -2,6 +2,15 @@
 
 All notable product changes are recorded in this document.
 
+## [1.10.0] - 2026-12-13
+
+### Added
+
+- Sound from another channel (Live TV): hold OK › Sound › "Sound from another channel", then pick the channel. The picture stays on the current channel (muted) and the sound plays from the other one (its picture is not decoded).
+- Timing bar to line the sound up with the picture: Left/Right move the sound by 0.1 s, holding moves it by 1 s, up to 15 s either way. The earlier stream is held back for the chosen time (a live stream cannot be moved forward). The timing is kept for each pair of channels and applied next time.
+- "Adjust sound timing" and "Back to original sound" in the panel; zapping to another channel returns to the original sound.
+- Known limits: both streams download at once (about 30 Mbit/s for 4K + HD), the subscription must allow 2 connections, and the timing can drift if a stream stalls.
+
 ## [1.9.1] - 2026-12-13
 
 ### Added
