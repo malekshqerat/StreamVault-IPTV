@@ -12,6 +12,11 @@ The old branch stays in `master` until the port reaches parity; only then `beout
 6. Features: audio swap (sound from another channel), new-episode marks, my list on series, TMDB client + proxy.
 7. Upstream extras worth adding from forks: phone remote + unified live banner (karsfan), low-latency live / DNS fallback (felipefedel161), perf (edwinjom, m-kudahl).
 
+## Status
+- Phase 1 done (a9e0136e, CI green, signed release APK builds with the beOUT key).
+- Phase 2a done (CI green): theme `BEOUT_ROYAL` ("beout_royal") added to upstream's AppTheme/AppPalette and made the default and the fallback for unknown values; contrast-checked in all palette tests (selectedContainer #7552D2 with white label, controlContainer #443C60). Cairo for Arabic, Inter for English (core/ui AppTypography). App unit tests run with a 2 GB heap (Robolectric OOM).
+- Next: 2b shapes/focus ring/cards with captions, then phase 3.
+
 ## beOUT changelog (what must exist after the port)
 
 ## [1.10.1] - 2026-12-13
