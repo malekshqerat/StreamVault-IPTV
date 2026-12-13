@@ -149,6 +149,14 @@ class PlayerViewModel @Inject constructor(
     private val _nextEpisode = MutableStateFlow<Episode?>(null)
     val nextEpisode: StateFlow<Episode?> = _nextEpisode.asStateFlow()
 
+    /** beOUT 1.8: the last seek with the remote (for the slim "glance" bar and the "+30 s" bubble). */
+    internal val _seekGlance = MutableStateFlow<SeekGlanceUiState?>(null)
+    val seekGlance: StateFlow<SeekGlanceUiState?> = _seekGlance.asStateFlow()
+    internal var seekStreak = 0
+    internal var seekDirection = 0
+    internal var lastSeekAtMs = 0L
+    internal var seekGlanceJob: Job? = null
+
     internal val _autoPlayCountdown = MutableStateFlow<AutoPlayCountdownUiState?>(null)
     val autoPlayCountdown: StateFlow<AutoPlayCountdownUiState?> = _autoPlayCountdown.asStateFlow()
 

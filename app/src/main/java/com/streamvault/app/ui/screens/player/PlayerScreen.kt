@@ -84,6 +84,8 @@ import com.streamvault.app.ui.screens.player.overlay.ChannelInfoOverlay
 import com.streamvault.app.ui.screens.player.overlay.ChannelVariantSelectionDialog
 import com.streamvault.app.ui.screens.player.overlay.CategoryListOverlay
 import com.streamvault.app.ui.screens.player.overlay.ChannelListOverlay
+import com.streamvault.app.ui.screens.player.overlay.PlayerSeekGlance
+import com.streamvault.app.ui.screens.player.overlay.PlayerSkipIntroChip
 import com.streamvault.app.ui.screens.player.overlay.DiagnosticsOverlay
 import com.streamvault.app.ui.screens.player.overlay.EpgOverlay
 import com.streamvault.app.ui.screens.player.overlay.PlayerErrorOverlay
@@ -175,6 +177,7 @@ fun PlayerScreen(
     val currentEpisode by viewModel.currentEpisode.collectAsStateWithLifecycle()
     val autoPlayCountdown by viewModel.autoPlayCountdown.collectAsStateWithLifecycle()
     val playbackTitle by viewModel.playbackTitle.collectAsStateWithLifecycle()
+    var skippedIntroFor by remember { mutableStateOf<String?>(null) }
     val resumePrompt by viewModel.resumePrompt.collectAsStateWithLifecycle()
     val currentSeriesSeasons = remember(currentSeries) {
         currentSeries?.seasons.sanitizedForPlayer()
@@ -713,6 +716,18 @@ fun PlayerScreen(
                                    true
                             } else if (showControls) {
                                 false
+                            } else if (
+                                autoPlayCountdown == null && !resumePrompt.show &&
+                                SkipIntroLogic.isOffered(
+                                    contentType,
+                                    playerEngine.currentPosition.value,
+                                    skippedIntroFor == playbackTitle.ifBlank { title }
+                                )
+                            ) {
+                                // beOUT 1.8: OK skips the intro while the chip is shown
+                                skippedIntroFor = playbackTitle.ifBlank { title }
+                                viewModel.seekTo(playerEngine.currentPosition.value + SkipIntroLogic.JUMP_MS)
+                                true
                             } else {
                                 viewModel.toggleControls()
                                 true
@@ -974,6 +989,28 @@ fun PlayerScreen(
                 hasAlternateStream = viewModel.hasAlternateStream(),
                 hasLastChannel = viewModel.hasLastChannel(),
                 onAction = handlePlayerNoticeAction
+            )
+        }
+
+        // beOUT 1.8: slim glance bar while seeking with the controls hidden, and the skip-intro chip
+        if (!isInPictureInPictureMode && contentType != "LIVE" && !isCatchUpPlayback) {
+            val seekGlance by viewModel.seekGlance.collectAsStateWithLifecycle()
+            PlayerSeekGlance(
+                visible = seekGlance != null && !showControls,
+                title = playbackTitle.ifBlank { title },
+                contentType = contentType,
+                playerEngine = playerEngine,
+                totalDeltaMs = seekGlance?.totalDeltaMs ?: 0L,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+            PlayerSkipIntroChip(
+                contentType = contentType,
+                playerEngine = playerEngine,
+                alreadySkipped = skippedIntroFor == playbackTitle.ifBlank { title },
+                hidden = showControls || autoPlayCountdown != null || resumePrompt.show,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 48.dp, bottom = 48.dp)
             )
         }
 

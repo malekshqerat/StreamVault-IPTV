@@ -2,6 +2,21 @@
 
 All notable product changes are recorded in this document.
 
+## [1.8.0] - 2026-12-13
+
+### Added
+
+- Faster seeking with the remote: presses close together jump further (10 s, then 30 s, then 60 s).
+- A slim "glance" bar while seeking with the controls hidden: name, season and episode, progress and how far the jump goes ("+00:30"). It fades away on its own.
+- "Skip intro" on episodes: in the first minutes, press OK to jump 85 s (once per episode). IPTV providers do not send intro times, so the jump is fixed.
+
+### Changed
+
+- "Up next" card: larger picture, gold label, fuchsia countdown ring, clean "Episode 4 · title" and "Season 1", white "Play now" button.
+- "Resume" card: lighter, the video stays visible behind it, white "Resume" button.
+- Audio, subtitle, quality and speed choices open as a panel on the screen edge instead of a box in the middle, with radio rows (focused row white, chosen one with a fuchsia dot).
+- In-player channel list: slimmer edge panel, compact rows with channel logo, quality badge (4K/FHD/HD) and a white focused row.
+
 ## [1.7.2] - 2026-12-12
 
 ### Changed

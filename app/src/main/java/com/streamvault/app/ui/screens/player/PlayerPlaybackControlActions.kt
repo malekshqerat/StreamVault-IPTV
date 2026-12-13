@@ -11,12 +11,41 @@ private const val PLAYBACK_CONTROL_MUTE_TOGGLE_DEBOUNCE_MS = 250L
 
 fun PlayerViewModel.seekForward() {
     notifyUserActivity()
-    playerEngine.seekForward()
+    playerEngine.seekForward(acceleratedSeekStep(direction = 1))
 }
 
 fun PlayerViewModel.seekBackward() {
     notifyUserActivity()
-    playerEngine.seekBackward()
+    playerEngine.seekBackward(acceleratedSeekStep(direction = -1))
+}
+
+/**
+ * beOUT 1.8: presses close together in the same direction jump further (10 s, then 30 s, then 60 s),
+ * and the burst is published for the glance bar.
+ */
+private fun PlayerViewModel.acceleratedSeekStep(direction: Int): Long {
+    val now = android.os.SystemClock.elapsedRealtime()
+    val sameBurst = SeekAccelerationLogic.continuesBurst(
+        previousDirection = seekDirection,
+        direction = direction,
+        sinceLastMs = now - lastSeekAtMs
+    )
+    seekStreak = if (sameBurst) seekStreak + 1 else 0
+    seekDirection = direction
+    lastSeekAtMs = now
+    val step = SeekAccelerationLogic.stepFor(seekStreak)
+    val previousTotal = if (sameBurst) _seekGlance.value?.totalDeltaMs ?: 0L else 0L
+    _seekGlance.value = SeekGlanceUiState(
+        totalDeltaMs = previousTotal + direction * step,
+        stepMs = step,
+        atMs = now
+    )
+    seekGlanceJob?.cancel()
+    seekGlanceJob = viewModelScope.launch {
+        kotlinx.coroutines.delay(SeekAccelerationLogic.GLANCE_MS)
+        _seekGlance.value = null
+    }
+    return step
 }
 
 fun PlayerViewModel.seekToLiveEdge() {
