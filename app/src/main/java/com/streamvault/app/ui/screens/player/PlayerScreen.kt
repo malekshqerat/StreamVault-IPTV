@@ -91,6 +91,8 @@ import com.streamvault.app.ui.screens.player.overlay.DeckEpisodes
 import com.streamvault.app.ui.screens.player.overlay.LocalDeckEpisodes
 import com.streamvault.app.ui.screens.player.overlay.PlayerBeoutPanel
 import com.streamvault.app.ui.screens.player.overlay.PlayerSeekGlance
+import com.streamvault.app.ui.screens.player.overlay.AudioSwapChip
+import com.streamvault.app.ui.screens.player.overlay.AudioSwapSyncBar
 import com.streamvault.app.ui.screens.player.overlay.PlayerSkipIntroChip
 import com.streamvault.app.ui.screens.player.overlay.DiagnosticsOverlay
 import com.streamvault.app.ui.screens.player.overlay.EpgOverlay
@@ -188,6 +190,10 @@ fun PlayerScreen(
     var showBeoutPanel by remember { mutableStateOf(false) }
     var beoutPanelTab by remember { mutableStateOf(0) }
     var swallowCenterKey by remember { mutableStateOf(false) }
+    // beOUT 1.10: sound from another channel
+    val audioSwap by viewModel.audioSwap.collectAsStateWithLifecycle()
+    var showAudioSwapPicker by remember { mutableStateOf(false) }
+    val audioSwapPickerFocus = remember { FocusRequester() }
     val resumePrompt by viewModel.resumePrompt.collectAsStateWithLifecycle()
     val currentSeriesSeasons = remember(currentSeries) {
         currentSeries?.seasons.sanitizedForPlayer()
@@ -335,7 +341,7 @@ fun PlayerScreen(
     // Consolidated focus management for all overlays
     val liveOverlayVisible = contentType == "LIVE" && (showChannelListOverlay || showCategoryListOverlay || showEpgOverlay || showChannelInfoOverlay)
     val nextEpisodeCountdownVisible = !isInPictureInPictureMode && autoPlayCountdown != null
-    val anyOverlayVisible = showBeoutPanel || liveOverlayVisible || nextEpisodeCountdownVisible || showTrackSelection != null || showVariantSelection || showSpeedSelection || showAudioVideoOffsetDialog || showStopPlaybackTimerDialog || showIdleStandbyTimerDialog || showProgramHistory || showSplitDialog || showEpisodePicker || showDiagnostics
+    val anyOverlayVisible = showBeoutPanel || showAudioSwapPicker || audioSwap?.showSync == true || liveOverlayVisible || nextEpisodeCountdownVisible || showTrackSelection != null || showVariantSelection || showSpeedSelection || showAudioVideoOffsetDialog || showStopPlaybackTimerDialog || showIdleStandbyTimerDialog || showProgramHistory || showSplitDialog || showEpisodePicker || showDiagnostics
 
     LaunchedEffect(contentType, showCategoryListOverlay, showChannelListOverlay, showEpgOverlay, showChannelInfoOverlay) {
         if (contentType == "LIVE" && (showCategoryListOverlay || showChannelListOverlay || showEpgOverlay || showChannelInfoOverlay)) {
@@ -601,7 +607,7 @@ fun PlayerScreen(
                 val dialogOpen = showTrackSelection != null || showVariantSelection || showSpeedSelection ||
                     showAudioVideoOffsetDialog || showStopPlaybackTimerDialog || showIdleStandbyTimerDialog ||
                     showProgramHistory || showSplitDialog || showEpisodePicker || resumePrompt.show ||
-                    nextEpisodeCountdownVisible || showBeoutPanel
+                    nextEpisodeCountdownVisible || showBeoutPanel || showAudioSwapPicker || audioSwap?.showSync == true
                 if (!dialogOpen && !isInPictureInPictureMode &&
                     event.nativeKeyEvent.action == KeyEvent.ACTION_DOWN && event.nativeKeyEvent.repeatCount == 1
                 ) {
@@ -621,7 +627,7 @@ fun PlayerScreen(
                 if (nextEpisodeCountdownVisible) {
                     return@onPreviewKeyEvent false
                 }
-                if (contentType != "LIVE" || showBeoutPanel) {
+                if (contentType != "LIVE" || showBeoutPanel || showAudioSwapPicker || audioSwap?.showSync == true) {
                     return@onPreviewKeyEvent false
                 }
                 if (showChannelListOverlay || showCategoryListOverlay || showEpgOverlay) {
@@ -663,6 +669,22 @@ fun PlayerScreen(
                     if (showBeoutPanel) {
                         // keys that leave the panel's edges must not seek or zap
                         if (event.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BACK) showBeoutPanel = false
+                        return@onKeyEvent true
+                    }
+                    if (showAudioSwapPicker) {
+                        if (event.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BACK) showAudioSwapPicker = false
+                        return@onKeyEvent true
+                    }
+                    if (audioSwap?.showSync == true) {
+                        // beOUT 1.10: Left/Right move the sound (hold for whole seconds); OK or Back closes the bar
+                        val step = if (event.nativeKeyEvent.repeatCount > 0) AudioSwapSyncLogic.COARSE_STEP_MS else AudioSwapSyncLogic.FINE_STEP_MS
+                        when (event.nativeKeyEvent.keyCode) {
+                            KeyEvent.KEYCODE_DPAD_RIGHT -> viewModel.nudgeAudioSwap(step)
+                            KeyEvent.KEYCODE_DPAD_LEFT -> viewModel.nudgeAudioSwap(-step)
+                            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
+                            KeyEvent.KEYCODE_BACK -> viewModel.setAudioSwapSyncVisible(false)
+                            else -> Unit
+                        }
                         return@onKeyEvent true
                     }
                     if (nextEpisodeCountdownVisible) {
@@ -1183,6 +1205,65 @@ fun PlayerScreen(
             )
         }
 
+        // beOUT 1.10: sound from another channel — channel picker, timing bar and a small chip
+        LaunchedEffect(currentChannel?.id) {
+            val swap = viewModel.audioSwap.value
+            if (swap != null && currentChannel != null && currentChannel?.id != swap.videoChannelId) viewModel.stopAudioSwap()
+        }
+        if (!isInPictureInPictureMode && showAudioSwapPicker) {
+            LaunchedEffect(Unit) {
+                kotlinx.coroutines.delay(80)
+                runCatching { audioSwapPickerFocus.requestFocus() }
+            }
+            Box(
+                modifier = Modifier
+                    .align(if (isRtl) Alignment.TopEnd else Alignment.TopStart)
+                    .fillMaxHeight()
+                    .width(sideOverlayWidth)
+                    .focusGroup()
+            ) {
+                ChannelListOverlay(
+                    channels = currentChannelList,
+                    recentChannels = emptyList(),
+                    currentChannelId = currentChannel?.id ?: internalChannelId,
+                    overlayFocusRequester = audioSwapPickerFocus,
+                    onSelectChannel = { id ->
+                        val picked = currentChannelList.firstOrNull { it.id == id }
+                        val playing = currentChannel
+                        showAudioSwapPicker = false
+                        if (picked != null && playing != null && picked.id != playing.id) {
+                            viewModel.startAudioSwap(playing, picked)
+                        }
+                    },
+                    onDismiss = { showAudioSwapPicker = false }
+                )
+                Text(
+                    text = stringResource(R.string.beout_swap_pick),
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 18.dp)
+                        .background(com.streamvault.app.ui.design.AppColors.BrandFuchsia.copy(alpha = 0.35f), com.streamvault.app.ui.design.BeoutShapes.Small)
+                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                )
+            }
+        }
+        audioSwap?.let { swap ->
+            if (!isInPictureInPictureMode) {
+                if (swap.showSync) {
+                    AudioSwapSyncBar(state = swap, modifier = Modifier.align(Alignment.BottomCenter))
+                } else {
+                    AudioSwapChip(
+                        state = swap,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = 24.dp, end = 32.dp)
+                    )
+                }
+            }
+        }
+
         // beOUT 1.8.1 panel: tabs for picture, sound, subtitles, playback and more
         if (!isInPictureInPictureMode && showBeoutPanel) {
             val closePanel = { showBeoutPanel = false }
@@ -1213,6 +1294,14 @@ fun PlayerScreen(
                             add(BeoutPanelAction(stringResource(if (isMuted) R.string.player_unmute else R.string.player_mute)) { viewModel.toggleMute() })
                             if (audioVideoSyncEnabled) {
                                 add(BeoutPanelAction(stringResource(R.string.player_av_sync_short)) { closePanel(); showAudioVideoOffsetDialog = true })
+                            }
+                            if (contentType == "LIVE" && !isCatchUpPlayback) {
+                                if (audioSwap == null) {
+                                    add(BeoutPanelAction(stringResource(R.string.beout_swap_menu)) { closePanel(); showAudioSwapPicker = true })
+                                } else {
+                                    add(BeoutPanelAction(stringResource(R.string.beout_swap_adjust), audioSwap?.audioChannelName) { closePanel(); viewModel.setAudioSwapSyncVisible(true) })
+                                    add(BeoutPanelAction(stringResource(R.string.beout_swap_stop)) { closePanel(); viewModel.stopAudioSwap() })
+                                }
                             }
                         }
                     )

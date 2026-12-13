@@ -70,6 +70,8 @@ interface PlayerEngine {
     fun setSurfaceMode(mode: PlayerSurfaceMode)
     fun setMediaSessionEnabled(enabled: Boolean)
     fun setVolume(volume: Float)
+    /** beOUT 1.10: play only the sound of this stream (the picture is not decoded). Default: no change. */
+    fun setVideoDisabled(disabled: Boolean) {}
     fun setMuted(muted: Boolean)
     fun setPlaybackSpeed(speed: Float)
     fun setAudioVideoSyncEnabled(enabled: Boolean)

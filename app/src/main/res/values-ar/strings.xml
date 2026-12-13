@@ -1502,4 +1502,18 @@
     <string name="beout_ground_black">سوداء</string>
     <string name="beout_row_new_episodes">حلقات جديدة</string>
     <string name="beout_badge_new">جديد</string>
+    <string name="beout_swap_menu">صوت من قناة أخرى</string>
+    <string name="beout_swap_title">مطابقة الصوت مع الصورة</string>
+    <string name="beout_swap_hint">يمين/يسار يحرّك الصوت 0.1 ثانية، والضغط المطوّل ثانية كاملة. اضغط OK عندما يتطابق صوت الكرة مع الصورة.</string>
+    <string name="beout_swap_later">الصوت مؤخَّر %1$s ث</string>
+    <string name="beout_swap_earlier">الصوت مقدَّم %1$s ث</string>
+    <string name="beout_swap_in_step">بدون تأخير</string>
+    <string name="beout_swap_picture">الصورة: %1$s</string>
+    <string name="beout_swap_sound">الصوت: %1$s</string>
+    <string name="beout_swap_connecting">جارٍ وصل الصوت&#8230;</string>
+    <string name="beout_swap_error">لم تعمل قناة الصوت. قد يسمح اشتراكك باتصال واحد فقط في نفس الوقت.</string>
+    <string name="beout_swap_adjust">ضبط توقيت الصوت</string>
+    <string name="beout_swap_stop">رجوع للصوت الأصلي</string>
+    <string name="beout_swap_pick">اختر قناة الصوت</string>
+    <string name="beout_swap_note">يعمل البثّان معاً: يحتاج إنترنت سريع واشتراكاً يسمح باتصالين.</string>
 </resources>
