@@ -42,7 +42,7 @@ internal fun SettingsNavigationRail(
         SettingsNavEntry(
             label = stringResource(R.string.settings_playback),
             icon = ">",
-            accent = Color(0xFF9E8FFF),
+            accent = AppColors.BrandFuchsia,
             category = 1
         ),
         SettingsNavEntry(
@@ -54,43 +54,43 @@ internal fun SettingsNavigationRail(
         SettingsNavEntry(
             label = stringResource(R.string.settings_browsing),
             icon = "#",
-            accent = Color(0xFF26A69A),
+            accent = AppColors.BrandFuchsia,
             category = 2
         ),
         SettingsNavEntry(
             label = stringResource(R.string.settings_privacy),
             icon = "L",
-            accent = Color(0xFFFFB74D),
+            accent = AppColors.BrandFuchsia,
             category = 3
         ),
         SettingsNavEntry(
             label = stringResource(R.string.settings_recording_title),
             icon = "R",
-            accent = Color(0xFFEF5350),
+            accent = AppColors.BrandFuchsia,
             category = 4
         ),
         SettingsNavEntry(
             label = stringResource(R.string.settings_backup_restore),
             icon = "B",
-            accent = Color(0xFF42A5F5),
+            accent = AppColors.BrandFuchsia,
             category = 5
         ),
         SettingsNavEntry(
             label = "EPG Sources",
             icon = "E",
-            accent = Color(0xFF66BB6A),
+            accent = AppColors.BrandFuchsia,
             category = 6
         ),
         SettingsNavEntry(
             label = stringResource(R.string.settings_tmdb_title),
             icon = "T",
-            accent = Color(0xFFAA75FF),
+            accent = AppColors.BrandFuchsia,
             category = 7
         ),
         SettingsNavEntry(
             label = stringResource(R.string.settings_about),
             icon = "i",
-            accent = Color(0xFF78909C),
+            accent = AppColors.BrandFuchsia,
             category = 8
         )
     )

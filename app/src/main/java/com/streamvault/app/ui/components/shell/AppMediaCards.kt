@@ -131,7 +131,7 @@ fun LiveChannelRowCard(
                 text = channel.number.takeIf { it > 0 }?.toString() ?: "",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                color = if (focused) Color(0xFF7C4DDB) else AppColors.TextTertiary,
+                color = if (focused) AppColors.BrandViolet else AppColors.TextTertiary,
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
                 maxLines = 1,
                 modifier = Modifier.width(40.dp)
@@ -596,7 +596,7 @@ private fun CompactLiveChannelRow(
                 text = channel.number.takeIf { it > 0 }?.toString() ?: "",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                color = if (focused) Color(0xFFA21CAF) else AppColors.TextTertiary,
+                color = if (focused) AppColors.BrandViolet else AppColors.TextTertiary,
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
                 maxLines = 1,
                 modifier = Modifier.width(36.dp)
@@ -604,7 +604,7 @@ private fun CompactLiveChannelRow(
             ChannelLogoBadge(
                 channelName = channel.name,
                 logoUrl = channel.logoUrl,
-                backgroundColor = if (focused) Color(0xFFF1EAF0) else AppColors.SurfaceElevated,
+                backgroundColor = if (focused) Color(0xFFEDE7FB) else AppColors.SurfaceElevated,
                 contentPadding = PaddingValues(3.dp),
                 textStyle = MaterialTheme.typography.labelSmall,
                 textColor = if (focused) AppColors.Canvas else AppColors.TextSecondary,
@@ -624,7 +624,7 @@ private fun CompactLiveChannelRow(
             Text(
                 text = program?.title.orEmpty(),
                 style = MaterialTheme.typography.bodySmall,
-                color = if (focused) Color(0xFF5A4F5C) else AppColors.TextTertiary,
+                color = if (focused) Color(0xFF5A5276) else AppColors.TextTertiary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(0.55f)
@@ -635,7 +635,7 @@ private fun CompactLiveChannelRow(
                     text = quality,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    color = if (gold) (if (focused) Color(0xFFA86A00) else AppColors.Gold) else if (focused) Color(0xFF5A4F5C) else AppColors.TextTertiary,
+                    color = if (gold) (if (focused) Color(0xFFA86A00) else AppColors.Gold) else if (focused) Color(0xFF5A5276) else AppColors.TextTertiary,
                     modifier = Modifier
                         .border(1.dp, if (gold) AppColors.Gold else AppColors.GlassLine)
                         .padding(horizontal = 4.dp)

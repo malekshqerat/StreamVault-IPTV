@@ -35,11 +35,12 @@ class BeoutCutShape(private val cut: Dp) : Shape {
     override fun hashCode(): Int = cut.hashCode()
 }
 
+/** beOUT 2 (Royal): calm rounded corners everywhere; the cut shape above is kept for the logo ribbon only. */
 object BeoutShapes {
-    val Card: Shape = BeoutCutShape(16.dp)
-    val Button: Shape = BeoutCutShape(14.dp)
-    val Small: Shape = BeoutCutShape(9.dp)
-    val Panel: Shape = BeoutCutShape(22.dp)
+    val Card: Shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+    val Button: Shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+    val Small: Shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+    val Panel: Shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
 }
 
 /**

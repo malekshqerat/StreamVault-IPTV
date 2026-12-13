@@ -185,7 +185,7 @@ fun FocusableCard(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             content(isFocused)
-            if (isFocused && !isReorderMode) com.streamvault.app.ui.design.BeoutLightSweep()
+            // beOUT 2: no light sweep, the white ring and glow mark the focus
         }
     }
 }
@@ -371,88 +371,88 @@ fun MovieCard(
         }
     }
     val ambientBackdrop = com.streamvault.app.ui.components.shell.LocalAmbientBackdrop.current
-    FocusableCard(
-        onClick = onClick,
-        onLongClick = onLongClick,
-        // beOUT Cinema: the card you stand on paints the screen backdrop
-        modifier = modifier.onFocusChanged { if (it.hasFocus && !isLocked) ambientBackdrop?.show(movie.backdropUrl ?: movie.posterUrl, "card") },
-        width = width,
-        height = height,
-        isReorderMode = isReorderMode,
-        isDragging = isDragging,
-        semanticsDescription = movieDescription,
-        semanticsStateDescription = if (isLocked) stringResource(R.string.a11y_locked) else null
-    ) { cardFocused ->
-        if (!isLocked) {
-            MoviePosterCard(
-                movie = movie,
-                modifier = Modifier.fillMaxSize(),
-                showTitle = cardFocused
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(SurfaceElevated),
-                contentAlignment = Alignment.Center
-            ) {
-                StatusPill(
-                    label = if (isLocked) stringResource(R.string.home_locked_short) else stringResource(R.string.badge_movie),
-                    containerColor = SurfaceHighlight,
-                    cornerRadius = 4.dp,
-                    horizontalPadding = 6.dp,
-                    verticalPadding = 2.dp
-                )
-            }
-        }
+    var captionFocused by remember { mutableStateOf(false) }
+    // beOUT 2: the name and "year · ★ rating" sit under the poster, always visible
+    PosterWithCaption(
+        poster = {
+            FocusableCard(
+                onClick = onClick,
+                onLongClick = onLongClick,
+                modifier = modifier.onFocusChanged {
+                    captionFocused = it.hasFocus
+                    if (it.hasFocus && !isLocked) ambientBackdrop?.show(movie.backdropUrl ?: movie.posterUrl, "card")
+                },
+                width = width,
+                height = height,
+                isReorderMode = isReorderMode,
+                isDragging = isDragging,
+                semanticsDescription = movieDescription,
+                semanticsStateDescription = if (isLocked) stringResource(R.string.a11y_locked) else null
+            ) { cardFocused ->
+                if (!isLocked) {
+                    MoviePosterCard(
+                        movie = movie,
+                        modifier = Modifier.fillMaxSize(),
+                        showTitle = false
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(SurfaceElevated),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        StatusPill(
+                            label = if (isLocked) stringResource(R.string.home_locked_short) else stringResource(R.string.badge_movie),
+                            containerColor = SurfaceHighlight,
+                            cornerRadius = 4.dp,
+                            horizontalPadding = 6.dp,
+                            verticalPadding = 2.dp
+                        )
+                    }
+                }
 
-        if (watchProgress > 0f && !isLocked) {
-            LinearProgressIndicator(
-                progress = { watchProgress.coerceIn(0f, 1f) },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(3.dp),
-                color = Primary,
-                trackColor = Color.Transparent
-            )
-        }
-
-        if (!isLocked) {
-            if (movie.rating > 0f) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(8.dp)
-                        .background(Color.Black.copy(alpha = 0.66f), com.streamvault.app.ui.design.BeoutShapes.Small)
-                        .padding(horizontal = 7.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = formatVodRatingLabel(movie.rating),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = com.streamvault.app.ui.design.AppColors.Gold
+                if (watchProgress > 0f && !isLocked) {
+                    LinearProgressIndicator(
+                        progress = { watchProgress.coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .height(3.dp),
+                        color = Primary,
+                        trackColor = Color.Transparent
                     )
                 }
-            }
 
-            if (movie.isFavorite) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(6.dp)
-                        .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
-                        .padding(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Star,
-                        contentDescription = null,
-                        tint = AccentAmber,
-                        modifier = Modifier.size(12.dp)
-                    )
+                if (!isLocked) {
+                    if (movie.isFavorite) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(6.dp)
+                                .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
+                                .padding(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Star,
+                                contentDescription = null,
+                                tint = AccentAmber,
+                                modifier = Modifier.size(12.dp)
+                            )
+                        }
+                    }
                 }
             }
+        },
+        caption = {
+            PosterCaption(
+                title = movie.name,
+                meta = if (isLocked) null else (movie.year?.takeIf { it.isNotBlank() } ?: movie.releaseDate?.take(4)),
+                rating = if (isLocked) 0f else movie.rating,
+                focused = captionFocused
+            )
         }
-    }
+    )
 }
 
 @Composable
@@ -484,83 +484,139 @@ fun SeriesCard(
         }
     }
     val ambientBackdrop = com.streamvault.app.ui.components.shell.LocalAmbientBackdrop.current
-    FocusableCard(
-        onClick = onClick,
-        onLongClick = onLongClick,
-        // beOUT Cinema: the card you stand on paints the screen backdrop
-        modifier = modifier.onFocusChanged { if (it.hasFocus && !isLocked) ambientBackdrop?.show(series.backdropUrl ?: series.posterUrl, "card") },
-        width = width,
-        height = height,
-        isReorderMode = isReorderMode,
-        isDragging = isDragging,
-        semanticsDescription = seriesDescription,
-        semanticsStateDescription = if (isLocked) stringResource(R.string.a11y_locked) else null
-    ) { cardFocused ->
-        if (!isLocked) {
-            SeriesPosterCard(
-                series = series,
-                modifier = Modifier.fillMaxSize(),
-                showTitle = cardFocused
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(SurfaceElevated),
-                contentAlignment = Alignment.Center
-            ) {
-                StatusPill(
-                    label = if (isLocked) stringResource(R.string.home_locked_short) else stringResource(R.string.badge_series),
-                    containerColor = SurfaceHighlight,
-                    cornerRadius = 4.dp,
-                    horizontalPadding = 6.dp,
-                    verticalPadding = 2.dp
-                )
-            }
-        }
+    var captionFocused by remember { mutableStateOf(false) }
+    // beOUT 2: the name and "year · ★ rating" sit under the poster, always visible
+    PosterWithCaption(
+        poster = {
+            FocusableCard(
+                onClick = onClick,
+                onLongClick = onLongClick,
+                modifier = modifier.onFocusChanged {
+                    captionFocused = it.hasFocus
+                    if (it.hasFocus && !isLocked) ambientBackdrop?.show(series.backdropUrl ?: series.posterUrl, "card")
+                },
+                width = width,
+                height = height,
+                isReorderMode = isReorderMode,
+                isDragging = isDragging,
+                semanticsDescription = seriesDescription,
+                semanticsStateDescription = if (isLocked) stringResource(R.string.a11y_locked) else null
+            ) { cardFocused ->
+                if (!isLocked) {
+                    SeriesPosterCard(
+                        series = series,
+                        modifier = Modifier.fillMaxSize(),
+                        showTitle = false
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(SurfaceElevated),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        StatusPill(
+                            label = if (isLocked) stringResource(R.string.home_locked_short) else stringResource(R.string.badge_series),
+                            containerColor = SurfaceHighlight,
+                            cornerRadius = 4.dp,
+                            horizontalPadding = 6.dp,
+                            verticalPadding = 2.dp
+                        )
+                    }
+                }
 
-        if (watchProgress > 0f && !isLocked) {
-            LinearProgressIndicator(
-                progress = { watchProgress.coerceIn(0f, 1f) },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(3.dp),
-                color = Primary,
-                trackColor = Color.Transparent
-            )
-        }
-
-        if (!isLocked) {
-            if (series.rating > 0f) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(8.dp)
-                        .background(Color.Black.copy(alpha = 0.66f), com.streamvault.app.ui.design.BeoutShapes.Small)
-                        .padding(horizontal = 7.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = formatVodRatingLabel(series.rating),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = com.streamvault.app.ui.design.AppColors.Gold
+                if (watchProgress > 0f && !isLocked) {
+                    LinearProgressIndicator(
+                        progress = { watchProgress.coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .height(3.dp),
+                        color = Primary,
+                        trackColor = Color.Transparent
                     )
                 }
-            }
 
-            if (series.isFavorite) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(6.dp)
-                        .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
-                        .padding(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Star,
-                        contentDescription = null,
-                        tint = AccentAmber,
-                        modifier = Modifier.size(12.dp)
+                if (!isLocked) {
+                    if (series.isFavorite) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(6.dp)
+                                .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
+                                .padding(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Star,
+                                contentDescription = null,
+                                tint = AccentAmber,
+                                modifier = Modifier.size(12.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        caption = {
+            PosterCaption(
+                title = series.name,
+                meta = if (isLocked) null else (subtitle?.takeIf { it.isNotBlank() } ?: series.releaseDate?.take(4)),
+                rating = if (isLocked) 0f else series.rating,
+                focused = captionFocused
+            )
+        }
+    )
+}
+
+
+/** beOUT 2: lays the caption under the poster with exactly the poster's width (rows and grids alike). */
+@Composable
+private fun PosterWithCaption(poster: @Composable () -> Unit, caption: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(contents = listOf(poster, caption)) { (posterMeasurables, captionMeasurables), constraints ->
+        val posterPlaceable = posterMeasurables.first().measure(constraints.copy(minHeight = 0))
+        val captionConstraints = androidx.compose.ui.unit.Constraints(minWidth = posterPlaceable.width, maxWidth = posterPlaceable.width)
+        val captionPlaceables = captionMeasurables.map { it.measure(captionConstraints) }
+        val height = posterPlaceable.height + captionPlaceables.sumOf { it.height }
+        layout(posterPlaceable.width, height) {
+            posterPlaceable.placeRelative(0, 0)
+            var y = posterPlaceable.height
+            captionPlaceables.forEach { placeable ->
+                placeable.placeRelative(0, y)
+                y += placeable.height
+            }
+        }
+    }
+}
+
+@Composable
+private fun PosterCaption(title: String, meta: String?, rating: Float, focused: Boolean) {
+    Column(modifier = Modifier.padding(top = 10.dp, start = 2.dp, end = 2.dp)) {
+        Text(
+            text = com.streamvault.app.tmdb.TitleText.display(title),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            color = if (focused) Color.White else com.streamvault.app.ui.design.AppColors.TextPrimary.copy(alpha = 0.9f),
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+        )
+        if (!meta.isNullOrBlank() || rating > 0f) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (!meta.isNullOrBlank()) {
+                    Text(
+                        text = meta,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = com.streamvault.app.ui.design.AppColors.TextTertiary,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                }
+                if (rating > 0f) {
+                    Text(
+                        text = formatVodRatingLabel(rating),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        color = com.streamvault.app.ui.design.AppColors.Gold
                     )
                 }
             }

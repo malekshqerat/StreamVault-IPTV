@@ -137,10 +137,10 @@ fun ChannelZapBanner(
                         text = "● " + stringResource(R.string.card_live_badge),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = AppColors.Canvas,
+                        color = Color.White,
                         modifier = Modifier
                             .clip(com.streamvault.app.ui.design.BeoutShapes.Small)
-                            .background(AppColors.Gold)
+                            .background(AppColors.Live)
                             .padding(horizontal = 8.dp, vertical = 2.dp)
                     )
                 }

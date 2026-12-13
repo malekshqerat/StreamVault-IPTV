@@ -2,6 +2,15 @@
 
 All notable product changes are recorded in this document.
 
+## [1.9.0] - 2026-12-13
+
+### Changed
+
+- New look "beOUT 2 – Royal", matched to the beOUT website's purple: deep navy-purple backgrounds, lilac for focus and brand, white text, gold only for ratings and 4K, red LIVE badges. It is the default theme for everyone (other themes stay in Settings › Appearance).
+- Rounded corners everywhere in place of the cut corner; plain white focus ring with a lilac glow; no light sweep.
+- Film and series cards: the name and "year · ★ rating" now sit under every poster, always visible; the rating chip on the poster is gone.
+- Settings sections use the brand colour instead of mixed colours.
+
 ## [1.8.2] - 2026-12-13
 
 ### Added

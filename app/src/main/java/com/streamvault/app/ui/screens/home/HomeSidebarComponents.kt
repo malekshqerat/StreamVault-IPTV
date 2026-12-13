@@ -146,9 +146,9 @@ internal fun LivePreviewPane(
                 text = "\u25CF  " + stringResource(R.string.card_live_badge),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                color = com.streamvault.app.ui.design.AppColors.Canvas,
+                color = Color.White,
                 modifier = Modifier
-                    .background(com.streamvault.app.ui.design.AppColors.Gold, com.streamvault.app.ui.design.BeoutShapes.Small)
+                    .background(com.streamvault.app.ui.design.AppColors.Live, com.streamvault.app.ui.design.BeoutShapes.Small)
                     .padding(horizontal = 10.dp, vertical = 3.dp)
             )
 
