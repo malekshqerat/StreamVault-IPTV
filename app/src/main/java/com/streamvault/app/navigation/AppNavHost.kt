@@ -96,10 +96,14 @@ internal fun AppNavHost(
             platformHost = catalogPlatformHost,
             scaffold = appCatalogScaffold(onTopLevelDestinationRequested),
             dashboardShelfCustomizationContent = appDashboardShelfCustomizationContent(),
+            // beOUT: the beOUT home (hero, Top 10, platforms, TMDB rows) takes the slot at the top of Home
             stremioContent = {
-                com.streamvault.feature.stremio.presentation.StremioHomeShelf(
-                    onOpen = { addonId, history -> navController.navigate(com.streamvault.feature.stremio.navigation.StremioRoutePatterns.historyRoute(addonId, history)) },
-                    onDetails = { addonId, preview -> navController.navigate(com.streamvault.feature.stremio.navigation.StremioRoutePatterns.itemRoute(addonId, preview)) })
+                com.streamvault.app.ui.screens.beout.BeoutHomeShelf(
+                    onMovieClick = { movie -> catalogDetailActions.openMovieDetail(movie, AppDestination.Home) },
+                    onSeriesClick = { series -> catalogDetailActions.openSeriesDetail(series, AppDestination.Home) },
+                    onOpenTmdb = { type, id -> navController.navigate(com.streamvault.app.ui.screens.beout.BeoutRoutes.tmdb(type, id)) },
+                    onOpenPlatform = { id -> navController.navigate(com.streamvault.app.ui.screens.beout.BeoutRoutes.platform(id)) }
+                )
             },
             onTopLevelDestinationRequested = onTopLevelDestinationRequested,
             onOpenMovieDetail = catalogDetailActions::openMovieDetail,
@@ -145,6 +149,7 @@ internal fun AppNavHost(
             consumeSeriesPresentationHint = payloads::consumeSeriesPresentationHint,
             decodeDestination = AppRouteCodec::decode,
         )
+        registerBeoutRoutes(navController, actions, catalogDetailActions, onTopLevelDestinationRequested)
         registerPlaybackGraph(actions, playbackPlatformHost, payloads::consumePlayerRequest)
         registerSettingsGraph(
             actions = actions,

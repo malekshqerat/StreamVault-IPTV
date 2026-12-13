@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "nav": {
+    "order": ["search", "home", "live", "movies", "series", "sports", "mylist", "guide", "settings"],
+    "search": true,
+    "home": true,
+    "live": true,
+    "movies": true,
+    "series": true,
+    "sports": true,
+    "mylist": true,
+    "guide": true
+  },
+  "tmdb": {
+    "proxy": "https://c--16083894-581f-45d8-93ee-35979e76e216-prod.lovable.cloud/functions/v1/panel-tmdb",
+    "key": ""
+  },
+  "sports": {
+    "url": "https://c--16083894-581f-45d8-93ee-35979e76e216-prod.lovable.cloud/functions/v1/football-matches",
+    "channels": {
+      "CL": ["bein sports 1", "bein sports"],
+      "PL": ["bein sports 1", "bein sports 2", "bein sports"],
+      "PD": ["bein sports 3", "bein sports"],
+      "SA": ["bein sports 4", "bein sports"],
+      "BL1": ["bein sports"],
+      "FL1": ["bein sports"],
+      "WC": ["bein sports"],
+      "EC": ["bein sports"]
+    }
+  },
+  "home": {
+    "hidden": [],
+    "heroSlides": 8
+  },
+  "contact": {
+    "whatsapp": "https://wa.me/970594257438",
+    "website": "https://beouts.com",
+    "telegram": "https://t.me/beout_streams"
+  },
+  "notice": {
+    "enabled": false,
+    "id": "welcome-1",
+    "title": "",
+    "text": ""
+  },
+  "update": {
+    "minVersionCode": 0
+  }
+}

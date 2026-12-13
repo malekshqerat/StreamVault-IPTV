@@ -71,6 +71,10 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         CrashReportStore.install(this)
+        // beOUT: TMDB key, the site's remote settings (beOUT panel) and the "new episode" marks
+        com.streamvault.app.tmdb.TmdbSettings.init(this)
+        com.streamvault.app.beout.BeoutConfig.init(this)
+        com.streamvault.app.beout.NewEpisodes.init(this)
         // Keep Application resources (view models, services, notifications, TV rows) on the
         // language chosen in Settings, not just the Compose tree.
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
