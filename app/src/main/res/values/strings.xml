@@ -1594,4 +1594,7 @@
     <string name="beout_swap_stop">Back to original sound</string>
     <string name="beout_swap_pick">Choose the channel for the sound</string>
     <string name="beout_swap_note">Both streams play at once: needs a fast connection and a subscription that allows 2 connections.</string>
+    <string name="beout_saver_featured">Now on beOUT</string>
+    <string name="beout_saver_continue">Continue watching</string>
+    <string name="beout_saver_today">Today</string>
 </resources>

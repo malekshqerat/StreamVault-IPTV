@@ -1516,4 +1516,7 @@
     <string name="beout_swap_stop">رجوع للصوت الأصلي</string>
     <string name="beout_swap_pick">اختر قناة الصوت</string>
     <string name="beout_swap_note">يعمل البثّان معاً: يحتاج إنترنت سريع واشتراكاً يسمح باتصالين.</string>
+    <string name="beout_saver_featured">الآن على beOUT</string>
+    <string name="beout_saver_continue">أكمل المشاهدة</string>
+    <string name="beout_saver_today">اليوم</string>
 </resources>

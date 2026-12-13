@@ -2,6 +2,13 @@
 
 All notable product changes are recorded in this document.
 
+## [1.10.1] - 2026-12-13
+
+### Changed
+
+- Start screen: the logo turns in, then the name "beOUT" (light lilac "be", bold white "OUT") settles from wide letter spacing, with a small spaced "STREAMS" under it. The side menu uses the same typeset name.
+- Screensaver: wide pictures of titles from your subscription moving slowly (TMDB pictures when a key is set), with the title, year and rating, the time and date, a "Continue watching" card for the last title and tonight's match from the site's feed. Everything shifts a little every minute to protect OLED screens; without pictures a slow beOUT gradient is shown instead of a black screen.
+
 ## [1.10.0] - 2026-12-13
 
 ### Added

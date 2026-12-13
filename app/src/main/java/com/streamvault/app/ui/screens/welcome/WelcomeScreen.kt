@@ -25,6 +25,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -112,29 +113,27 @@ fun WelcomeScreen(
                 )
         )
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // beOUT 1.10.1: the logo turns in, then the name settles from wide letter spacing to its place
             androidx.compose.foundation.Image(
                 painter = androidx.compose.ui.res.painterResource(R.drawable.beout_mark),
                 contentDescription = null,
                 modifier = Modifier
-                    .size(150.dp)
+                    .size(132.dp)
                     .graphicsLayer {
                         val v = appear.value
                         alpha = v
-                        scaleX = 0.7f + 0.3f * v
-                        scaleY = 0.7f + 0.3f * v
+                        scaleX = 0.6f + 0.4f * v
+                        scaleY = 0.6f + 0.4f * v
+                        rotationZ = (1f - v) * -60f
                     }
             )
-            Spacer(modifier = Modifier.height(20.dp))
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.beout_wordmark),
-                contentDescription = stringResource(R.string.app_name),
-                modifier = Modifier
-                    .height(46.dp)
-                    .graphicsLayer {
-                        val v = ((appear.value - 0.35f) / 0.65f).coerceIn(0f, 1f)
-                        alpha = v
-                        translationY = (1f - v) * 40f
-                    }
+            Spacer(modifier = Modifier.height(26.dp))
+            val nameIn = ((appear.value - 0.35f) / 0.65f).coerceIn(0f, 1f)
+            com.streamvault.app.ui.components.shell.BeoutWordmark(
+                size = 40.sp,
+                streams = true,
+                letterSpacing = (2.4f + (1f - nameIn) * 14f).sp,
+                modifier = Modifier.graphicsLayer { alpha = nameIn }
             )
             Spacer(modifier = Modifier.height(34.dp))
             // thin loading bar
