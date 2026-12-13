@@ -1,4 +1,4 @@
-package com.streamvault.app.beout
+package com.streamvault.core.ui.beout
 
 import android.content.Context
 import androidx.compose.runtime.mutableStateMapOf

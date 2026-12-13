@@ -557,6 +557,21 @@ fun SeriesCard(
             )
         }
 
+        if (!isLocked && com.streamvault.core.ui.beout.NewEpisodes.isNew(series.id, series.lastModified)) {
+            // beOUT: an episode was added since the viewer last opened this series
+            Text(
+                text = stringResource(R.string.beout_badge_new),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                color = com.streamvault.core.ui.design.AppColors.Canvas,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(8.dp)
+                    .background(com.streamvault.core.ui.design.AppColors.Brand, RoundedCornerShape(6.dp))
+                    .padding(horizontal = 7.dp, vertical = 1.dp)
+            )
+        }
+
         if (!isLocked) {
             if (showTypeBadge) {
                 VodTypeBadge(

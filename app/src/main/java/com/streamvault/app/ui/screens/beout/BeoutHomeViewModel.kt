@@ -288,10 +288,10 @@ class BeoutHomeViewModel @Inject constructor(
         val movies = if (favMovies.isEmpty()) emptyList() else withTimeoutOrNull(5000) { movieRepository.getMoviesByIds(favMovies.map { it.contentId }).first() }.orEmpty()
         val series = if (favSeries.isEmpty()) emptyList() else withTimeoutOrNull(5000) { seriesRepository.getSeriesByIds(favSeries.map { it.contentId }).first() }.orEmpty()
         // beOUT 1.9: series with an episode added since the viewer last opened them
-        val seenIds = com.streamvault.app.beout.NewEpisodes.seenIds()
+        val seenIds = com.streamvault.core.ui.beout.NewEpisodes.seenIds()
         if (seenIds.isNotEmpty()) {
             val opened = withTimeoutOrNull(5000) { seriesRepository.getSeriesByIds(seenIds).first() }.orEmpty()
-            val fresh = opened.filter { com.streamvault.app.beout.NewEpisodes.isNew(it.id, it.lastModified) }
+            val fresh = opened.filter { com.streamvault.core.ui.beout.NewEpisodes.isNew(it.id, it.lastModified) }
             if (fresh.isNotEmpty()) addRow(BeoutRow("new_episodes", "new_episodes", entries = fresh.map { BeoutEntry(series = it) }))
         }
         addRow(BeoutRow("my_list", "my_list", entries = movies.map { BeoutEntry(movie = it) } + series.map { BeoutEntry(series = it) }))

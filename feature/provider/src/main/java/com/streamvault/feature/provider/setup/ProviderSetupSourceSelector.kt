@@ -65,7 +65,8 @@ internal fun SourceTypeTabRow(
                 onClick = { if (!isEditing) onSelect(SourceType.M3U_FILE) }
             )
         }
-        if (!isEditing || sourceType == SourceType.JELLYFIN) {
+        // beOUT: only Xtream, MAC (Stalker) and M3U are offered; a Jellyfin source already added stays editable
+        if (isEditing && sourceType == SourceType.JELLYFIN) {
             TabButton(
                 text = androidx.compose.ui.res.stringResource(R.string.setup_tab_jellyfin),
                 isSelected = sourceType == SourceType.JELLYFIN,

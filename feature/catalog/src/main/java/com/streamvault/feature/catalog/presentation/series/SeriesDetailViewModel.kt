@@ -216,6 +216,8 @@ class SeriesDetailViewModel @Inject constructor(
                     val selectedSeasonNumber = _uiState.value.selectedSeason?.seasonNumber
                     val series = result.data.copy(seasons = dedupeSeasons(result.data.seasons))
                     val resumeEpisode = findResumeEpisode(series)
+                    // beOUT: opening the series clears its "New" mark until the provider adds an episode
+                    com.streamvault.core.ui.beout.NewEpisodes.markSeen(series.id, series.lastModified)
                     _uiState.update {
                         it.copy(
                             isLoading = false,

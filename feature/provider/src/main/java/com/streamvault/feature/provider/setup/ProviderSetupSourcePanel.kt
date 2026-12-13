@@ -87,7 +87,8 @@ internal fun SourceTypeSelectorPanel(
                     onClick = { onSelect(SourceType.M3U_FILE) }
                 )
             }
-            if (!isEditing || sourceType == SourceType.JELLYFIN) {
+            // beOUT: only Xtream, MAC (Stalker) and M3U are offered; a Jellyfin source already added stays editable
+            if (isEditing && sourceType == SourceType.JELLYFIN) {
                 SourceTypeCard(
                     title = androidx.compose.ui.res.stringResource(R.string.setup_tab_jellyfin),
                     subtitle = androidx.compose.ui.res.stringResource(R.string.setup_source_jellyfin_subtitle),

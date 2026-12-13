@@ -1,4 +1,4 @@
-package com.streamvault.app.beout
+package com.streamvault.core.ui.beout
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
