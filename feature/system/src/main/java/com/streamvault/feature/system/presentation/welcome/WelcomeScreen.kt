@@ -11,6 +11,10 @@ import com.streamvault.core.ui.layout.isPortraitLayout
 import com.streamvault.core.ui.design.browseBackdrop
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -221,12 +225,17 @@ internal fun WelcomeContent(
                     .padding(32.dp)
             )
 
-            else -> WelcomeLoadingCard(
-                syncProgress = syncProgress,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(32.dp)
-            )
+            // beOUT: the animated beOUT splash while loading; the progress card once a sync reports progress
+            else -> if (syncProgress == null) {
+                BeoutSplash(modifier = Modifier.align(Alignment.Center))
+            } else {
+                WelcomeLoadingCard(
+                    syncProgress = syncProgress,
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(32.dp)
+                )
+            }
         }
     }
 }
@@ -410,4 +419,87 @@ private fun sectionLabelRes(section: Section): Int = when (section) {
     Section.LIVE -> R.string.sync_section_live
     Section.VOD -> R.string.sync_section_vod
     Section.SERIES -> R.string.sync_section_series
+}
+
+/** beOUT splash: the logo turns in over a violet glow, then "beOUT" settles from wide letter spacing. */
+@Composable
+private fun BeoutSplash(modifier: Modifier = Modifier) {
+    val appear = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
+    val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "splashPulse")
+    val glow by pulse.animateFloat(
+        initialValue = 0.55f,
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(1200),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "splashGlow"
+    )
+    LaunchedEffect(Unit) {
+        appear.animateTo(1f, androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+    }
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .size(520.dp)
+                .graphicsLayer { alpha = appear.value * glow }
+                .background(
+                    androidx.compose.ui.graphics.Brush.radialGradient(
+                        colors = listOf(AppColors.Brand.copy(alpha = 0.42f), androidx.compose.ui.graphics.Color.Transparent)
+                    )
+                )
+        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.beout_mark),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(132.dp)
+                    .graphicsLayer {
+                        val v = appear.value
+                        alpha = v
+                        scaleX = 0.6f + 0.4f * v
+                        scaleY = 0.6f + 0.4f * v
+                        rotationZ = (1f - v) * -60f
+                    }
+            )
+            Spacer(modifier = Modifier.height(26.dp))
+            val nameIn = ((appear.value - 0.35f) / 0.65f).coerceIn(0f, 1f)
+            val spacing = (2.4f + (1f - nameIn) * 14f).sp
+            Text(
+                text = androidx.compose.ui.text.buildAnnotatedString {
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = AppColors.Brand, fontWeight = androidx.compose.ui.text.font.FontWeight.Normal))
+                    append("be")
+                    pop()
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = androidx.compose.ui.graphics.Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+                    append("OUT")
+                    pop()
+                },
+                fontFamily = com.streamvault.core.ui.design.InterFamily,
+                fontSize = 40.sp,
+                letterSpacing = spacing,
+                modifier = Modifier.graphicsLayer { alpha = nameIn }
+            )
+            Text(
+                text = "STREAMS",
+                fontFamily = com.streamvault.core.ui.design.InterFamily,
+                fontSize = 12.sp,
+                letterSpacing = 6.sp,
+                color = AppColors.TextSecondary,
+                modifier = Modifier.graphicsLayer { alpha = nameIn }
+            )
+            Spacer(modifier = Modifier.height(34.dp))
+            Box(
+                modifier = Modifier
+                    .size(width = 180.dp, height = 4.dp)
+                    .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.12f), androidx.compose.foundation.shape.RoundedCornerShape(99.dp))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = (180 * glow).dp, height = 4.dp)
+                        .background(AppColors.Brand, androidx.compose.foundation.shape.RoundedCornerShape(99.dp))
+                )
+            }
+        }
+    }
 }

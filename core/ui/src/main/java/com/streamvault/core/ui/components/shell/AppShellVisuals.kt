@@ -118,6 +118,8 @@ fun CoreAppScreenScaffold(
     header: (@Composable ColumnScope.() -> Unit)? = null,
     topBarActions: (@Composable RowScope.() -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(),
+    // beOUT: false when the caller draws its own backdrop (the beOUT shell's title pictures) behind the screen
+    drawBackdrop: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val spacing = LocalAppSpacing.current
@@ -128,7 +130,7 @@ fun CoreAppScreenScaffold(
             // A test tag, not an accessibility label: TalkBack must not announce it.
             .semantics { testTagsAsResourceId = true }
             .testTag("streamvault.destination:$currentDestinationId")
-            .browseBackdrop()
+            .then(if (drawBackdrop) Modifier.browseBackdrop() else Modifier)
     ) {
         if (isPortraitLayout()) {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {

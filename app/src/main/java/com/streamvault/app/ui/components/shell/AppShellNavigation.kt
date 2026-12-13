@@ -4,6 +4,10 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
@@ -35,6 +39,8 @@ import com.streamvault.core.ui.components.shell.AppTopBarCloseAction
 import com.streamvault.core.ui.components.shell.CoreAppScreenScaffold
 import com.streamvault.core.ui.components.shell.NavigationChrome
 import com.streamvault.core.ui.components.shell.UiDestination
+import com.streamvault.core.ui.layout.isPortraitLayout
+import com.streamvault.core.ui.design.browseBackdrop
 import com.streamvault.domain.model.AppTopLevelDestination
 import com.streamvault.domain.model.CatalogLayout
 
@@ -46,6 +52,9 @@ enum class AppNavigationChrome {
 internal val LocalAppDestinationItems = staticCompositionLocalOf<List<UiDestination>?> { null }
 
 internal val LocalAppCloseAction = staticCompositionLocalOf<(() -> Unit)?> { null }
+
+/** beOUT: opens beOUT pages (routes starting with "beout_"), which have no upstream destination. */
+internal val LocalBeoutNavigate = staticCompositionLocalOf<((String) -> Unit)?> { null }
 
 @Composable
 fun AppScreenScaffold(
@@ -70,6 +79,24 @@ fun AppScreenScaffold(
         )
     val closeAppAction = LocalAppCloseAction.current
     val closeAppLabel = stringResource(R.string.nav_close_app)
+
+    // beOUT: TV screens with the top bar get the beOUT shell (side rail, backdrop, search, screensaver)
+    if (navigationChrome == AppNavigationChrome.TopBar && topBarVisible && !isPortraitLayout()) {
+        BeoutScreenShell(
+            currentRoute = currentRoute,
+            onNavigate = onNavigate,
+            title = title,
+            subtitle = subtitle,
+            modifier = modifier,
+            navigationDestinations = navigationDestinations,
+            compactHeader = compactHeader,
+            showScreenHeader = showScreenHeader,
+            header = header,
+            contentPadding = contentPadding,
+            content = content
+        )
+        return
+    }
 
     CoreAppScreenScaffold(
         currentDestinationId = selectedNavigationDestinationId(currentRoute, navigationDestinations),
@@ -169,4 +196,81 @@ private fun AppTopLevelDestination.toDestinationItem(): AppDestinationItem = whe
     AppTopLevelDestination.SEARCH -> AppDestinationItem(Routes.SEARCH, R.string.search_title, Icons.Default.Search)
     AppTopLevelDestination.EXTENSIONS -> AppDestinationItem(Routes.PLUGINS, R.string.nav_extensions, Icons.Outlined.Extension, Icons.Filled.Extension)
     AppTopLevelDestination.SETTINGS -> AppDestinationItem(Routes.SETTINGS, R.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings)
+}
+
+/**
+ * beOUT shell: the screen without upstream's top bar, the live backdrop behind it, the collapsible beOUT
+ * side rail over it, the search button, the panel's notice and forced-update hosts and the screensaver.
+ */
+@Composable
+private fun BeoutScreenShell(
+    currentRoute: String,
+    onNavigate: (String) -> Unit,
+    title: String,
+    subtitle: String?,
+    modifier: Modifier,
+    navigationDestinations: List<UiDestination>,
+    compactHeader: Boolean,
+    showScreenHeader: Boolean,
+    header: (@Composable ColumnScope.() -> Unit)?,
+    contentPadding: PaddingValues,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val beoutNavigate = LocalBeoutNavigate.current
+    val navigate: (String) -> Unit = { route ->
+        if (route.startsWith("beout_") && beoutNavigate != null) beoutNavigate(route) else onNavigate(route)
+    }
+    val idle = androidx.compose.runtime.remember { BeoutIdleState() }
+    val backdrop = androidx.compose.runtime.remember { AmbientBackdrop() }
+    androidx.compose.foundation.layout.Box(
+        modifier = modifier
+            .fillMaxSize()
+            .browseBackdrop()
+            // every key press resets the screensaver timer; a key on the screensaver only closes it
+            .onPreviewKeyEvent {
+                val wasActive = idle.active
+                idle.touch()
+                if (wasActive) idle.active = false
+                wasActive
+            }
+    ) {
+        AmbientBackdropLayer(state = backdrop)
+        androidx.compose.runtime.CompositionLocalProvider(LocalAmbientBackdrop provides backdrop) {
+            CoreAppScreenScaffold(
+                currentDestinationId = selectedNavigationDestinationId(currentRoute, navigationDestinations),
+                destinations = navigationDestinations,
+                onDestinationSelected = navigate,
+                title = title,
+                subtitle = subtitle,
+                modifier = Modifier.padding(start = BeoutRailWidth - 6.dp),
+                navigationChrome = NavigationChrome.TopBar,
+                topBarVisible = false,
+                compactHeader = compactHeader,
+                showScreenHeader = showScreenHeader,
+                header = header,
+                contentPadding = contentPadding,
+                drawBackdrop = false,
+                content = content
+            )
+        }
+        val searchRoutes = listOf(Routes.HOME, Routes.MOVIES, Routes.SERIES, Routes.LIVE_TV)
+        if (searchRoutes.any { currentRoute.startsWith(it) } && com.streamvault.app.beout.BeoutConfig.isVisible("search")) {
+            BeoutSearchButton(
+                onClick = { navigate(Routes.SEARCH) },
+                modifier = Modifier
+                    .align(androidx.compose.ui.Alignment.TopEnd)
+                    .padding(top = 14.dp, end = 20.dp)
+            )
+        }
+        BeoutNoticeHost()
+        BeoutForceUpdateHost()
+        if (!currentRoute.startsWith(Routes.LIVE_TV)) {
+            BeoutScreensaver(backdrop = backdrop, idle = idle)
+        }
+        BeoutSideRail(
+            currentRoute = currentRoute,
+            onNavigate = navigate,
+            modifier = Modifier.align(androidx.compose.ui.Alignment.CenterStart)
+        )
+    }
 }

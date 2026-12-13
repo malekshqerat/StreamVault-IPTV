@@ -51,6 +51,12 @@ internal fun AppNavHost(
     onTopLevelDestinationRequested: (AppDestination) -> Unit,
     onCloseApp: () -> Unit
 ) {
+    // beOUT: the beOUT side rail and pages open beOUT routes through this
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.streamvault.app.ui.components.shell.LocalBeoutNavigate provides { route ->
+            navController.navigate(route) { launchSingleTop = true }
+        }
+    ) {
     NavHost(
         navController = navController,
         startDestination = SystemRoutePatterns.WELCOME
@@ -209,6 +215,7 @@ internal fun AppNavHost(
                 )
             }
         )
+    }
     }
 }
 
