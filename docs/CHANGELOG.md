@@ -2,6 +2,16 @@
 
 All notable product changes are recorded in this document.
 
+## [2.0.1]
+
+### Fixed
+- Platform logos set in the beOUT panel now show, SVG files included.
+- Changes made in the beOUT panel reach the app within a few minutes, without restarting it.
+- Notices from the panel's Notices section (for the player) now show in the app, once each.
+
+### Changed
+- The name under the app icon is now "beOUT+".
+
 ## [2.0.0] beOUT Streams 2.0
 
 beOUT Streams is now built on the newest StreamVault (December 2026). The update keeps your subscriptions and installs over the old version.

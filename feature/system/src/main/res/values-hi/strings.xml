@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">beOUT Streams</string>
+  <string name="app_name">beOUT+</string>
   <string name="welcome_setup_provider">प्रदाता सेट करें</string>
   <string name="welcome_setup_later">बाद में सेट करें</string>
   <string name="welcome_loading_title">आपकी लाइब्रेरी तैयार हो रही है</string>

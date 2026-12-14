@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">beOUT Streams</string>
+  <string name="app_name">beOUT+</string>
   <string name="welcome_setup_provider">Konfiguro ofruesin</string>
   <string name="welcome_setup_later">Konfiguro më vonë</string>
   <string name="welcome_loading_title">Po përgatitet biblioteka jote</string>
