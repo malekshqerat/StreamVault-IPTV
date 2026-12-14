@@ -11,6 +11,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.MediaType.Companion.toMediaType
+import kotlinx.coroutines.delay
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
@@ -117,13 +120,52 @@ object BeoutConfig {
         val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs.getString(KEY_JSON, null)?.let { runCatching { applyJson(JSONObject(it)) } }
         scope.launch {
-            val fresh = fetchPanel() ?: fetch(GITHUB, siteHeaders = false)
-            if (fresh != null && runCatching { applyJson(fresh) }.isSuccess) {
-                prefs.edit().putString(KEY_JSON, fresh.toString()).apply()
+            // the panel's changes reach a running app too: read again every few minutes
+            while (true) {
+                val fresh = fetchPanel() ?: fetch(GITHUB, siteHeaders = false)
+                // apply only real changes, so open screens do not reload every few minutes
+                val text = fresh?.toString()
+                if (fresh != null && text != prefs.getString(KEY_JSON, null) && runCatching { applyJson(fresh) }.isSuccess) {
+                    prefs.edit().putString(KEY_JSON, text).apply()
+                }
+                fetchPanelNotices()?.let { panelNotices = it }
+                fetched = true
+                delay(REFRESH_MS)
             }
-            fetched = true
         }
     }
+
+    private const val REFRESH_MS = 5 * 60_000L
+
+    /** Notices from the panel's Notices section that are meant for the player and for everyone. */
+    var panelNotices by mutableStateOf<List<BeoutNotice>>(emptyList())
+        private set
+
+    /** The panel's notices for the player (rpc panel_my_notices, the same one the website uses), newest first. */
+    private fun fetchPanelNotices(): List<BeoutNotice>? = runCatching {
+        val body = "{\"p_where\":\"player\"}".toRequestBody("application/json".toMediaType())
+        val req = siteHeaders(Request.Builder().url("$SITE/rest/v1/rpc/panel_my_notices"))
+            .header("Accept", "application/json")
+            .post(body)
+            .build()
+        http.newCall(req).execute().use { r ->
+            if (!r.isSuccessful) return@use null
+            val arr = org.json.JSONArray(r.body?.string().orEmpty())
+            val ar = java.util.Locale.getDefault().language == "ar"
+            (0 until arr.length()).mapNotNull { i ->
+                val n = arr.optJSONObject(i) ?: return@mapNotNull null
+                fun pick(a: String, e: String): String {
+                    val first = n.optString(if (ar) a else e).takeUnless { it == "null" }.orEmpty()
+                    val second = n.optString(if (ar) e else a).takeUnless { it == "null" }.orEmpty()
+                    return first.ifBlank { second }
+                }
+                val text = pick("body_ar", "body_en")
+                val title = pick("title_ar", "title_en")
+                if (text.isBlank() && title.isBlank()) null
+                else BeoutNotice(id = "panel:" + n.optString("id"), title = title, text = text)
+            }
+        }
+    }.getOrNull()
 
     /** Headers the site's functions expect (the public key only). */
     fun siteHeaders(builder: Request.Builder): Request.Builder =

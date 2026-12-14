@@ -559,6 +559,8 @@ dependencies {
     // Image Loading
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    // beOUT: platform logos set in the panel are often SVG files
+    implementation(libs.coil.svg)
 
     // Core
     implementation(libs.core.ktx)

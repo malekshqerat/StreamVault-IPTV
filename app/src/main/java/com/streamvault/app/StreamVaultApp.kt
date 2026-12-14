@@ -107,6 +107,7 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
                         callFactory = { imageOkHttpClient }
                     )
                 )
+                add(coil3.svg.SvgDecoder.Factory())
             }
             .memoryCache {
                 MemoryCache.Builder()

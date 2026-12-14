@@ -678,10 +678,13 @@ object BeoutIcons {
  */
 @Composable
 fun BeoutNoticeHost() {
-    val notice = com.streamvault.app.beout.BeoutConfig.notice ?: return
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { context.getSharedPreferences("beout_config", android.content.Context.MODE_PRIVATE) }
-    var seen by remember(notice.id) { mutableStateOf(prefs.getString("notice_seen", null) == notice.id) }
+    // the TV app message first, then the panel's Notices meant for the player; each is shown once
+    var seenIds by remember { mutableStateOf(prefs.getStringSet("notices_seen", emptySet()).orEmpty() + listOfNotNull(prefs.getString("notice_seen", null))) }
+    val notice = (listOfNotNull(com.streamvault.app.beout.BeoutConfig.notice) + com.streamvault.app.beout.BeoutConfig.panelNotices)
+        .firstOrNull { it.id !in seenIds } ?: return
+    var seen by remember(notice.id) { mutableStateOf(false) }
     if (seen) return
     val okRequester = remember { FocusRequester() }
     LaunchedEffect(notice.id) { runCatching { okRequester.requestFocus() } }
@@ -710,7 +713,9 @@ fun BeoutNoticeHost() {
             Text(notice.text, style = MaterialTheme.typography.bodyLarge, color = AppColors.TextSecondary)
             TvClickableSurface(
                 onClick = {
-                    prefs.edit().putString("notice_seen", notice.id).apply()
+                    val next = seenIds + notice.id
+                    prefs.edit().putStringSet("notices_seen", next.toList().takeLast(50).toSet()).apply()
+                    seenIds = next
                     seen = true
                 },
                 modifier = Modifier.focusRequester(okRequester),
