@@ -1,6 +1,24 @@
-﻿# Changelog
+# Changelog
 
 All notable product changes are recorded in this document.
+
+## [2.0.0] beOUT Streams 2.0
+
+beOUT Streams is now built on the newest StreamVault (December 2026). The update keeps your subscriptions and installs over the old version.
+
+### New
+- Home: hero, "Pick for me", Top 10 in your country, today's matches, platforms (Netflix, Shahid, OSN+ and more), My list, new this week and TMDB rows.
+- Sound from another channel: keep the picture of one live channel and play the commentary of another, with a timing bar (Audio > Sound from another channel).
+- Faster seeking: the step grows while you keep pressing (10 s, 30 s, 1 min), and "Skip intro" in the first minutes of an episode.
+- "New" mark on series that got a new episode since you last opened them.
+- One download button beside each episode.
+- TMDB key, Top 10 country and a TMDB connection check in Settings > Movies & series.
+- Everything from the newest StreamVault: new themes, chapters, refresh-rate matching, faster loading and more.
+
+### Changed
+- New side menu with fewer buttons; search is in the menu.
+- Only Xtream, MAC and M3U are offered when adding a subscription.
+- No "Recent channels" row on Home.
 
 ## [1.2.8] Quick-fix
 
