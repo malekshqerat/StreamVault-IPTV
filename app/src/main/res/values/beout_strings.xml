@@ -81,9 +81,5 @@
     <string name="beout_saver_featured">Now on beOUT</string>
     <string name="beout_saver_continue">Continue watching</string>
     <string name="beout_saver_today">Today</string>
-    <string name="beout_remote_title">Phone remote</string>
-    <string name="beout_remote_description">Open the address on your phone (same Wi-Fi) or scan the code. Your phone then works as a remote with a keyboard for search, while beOUT is open.</string>
-    <string name="beout_remote_start">Turn on</string>
-    <string name="beout_remote_stop">Turn off</string>
-    <string name="beout_remote_no_network">The TV is not on Wi-Fi or a network cable.</string>
+    <string name="beout_home_matches_today">Today\'s matches</string>
 </resources>

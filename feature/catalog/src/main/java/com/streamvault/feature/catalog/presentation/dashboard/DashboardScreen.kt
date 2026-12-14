@@ -981,7 +981,8 @@ private fun rememberDashboardSections(
         uiState.pinnedMovieCategories,
         uiState.pinnedSeriesCategories
     ) {
-        resolveVisibleDashboardShelves(uiState)
+        // beOUT: no "Recent channels" row on Home
+        resolveVisibleDashboardShelves(uiState).filterNot { it == AppHomeDashboardShelf.RECENT_CHANNELS }
     }
 }
 

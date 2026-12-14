@@ -368,17 +368,7 @@ fun BeoutPlatformsRail(tiles: List<BeoutPlatformTile>, onOpen: (BeoutPlatformTil
                     scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f)
                 ) {
                     Box(Modifier.fillMaxSize().padding(horizontal = 26.dp, vertical = 24.dp), contentAlignment = Alignment.Center) {
-                        val logo = tile.platform.logo
-                        if (logo != null) {
-                            Image(
-                                painter = painterResource(logo),
-                                contentDescription = tile.platform.displayName(),
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        } else {
-                            Text(tile.platform.displayName(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = AppColors.Canvas)
-                        }
+                        BeoutPlatformLogo(tile.platform)
                     }
                 }
             }

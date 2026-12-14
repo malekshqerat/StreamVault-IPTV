@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -424,4 +425,103 @@ internal fun fetchBeoutMatches(http: OkHttpClient): List<BeoutMatch> {
             awayScore = score?.takeIf { !it.isNull("away") }?.optInt("away")
         )
     }.sortedBy { it.startMs }
+}
+
+
+/**
+ * beOUT: today's matches on Home (from the same source as the Sports page). Shows nothing when there are none
+ * or when the panel hides the row ("sports_today"). OK opens the channel from the subscription.
+ */
+@Composable
+fun BeoutTodayMatchesRail(
+    onPlayChannel: (Channel) -> Unit,
+    viewModel: BeoutSportsViewModel = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    if ("sports_today" in BeoutConfig.homeHidden || !BeoutConfig.isVisible("sports")) return
+    val today = startOfDay(System.currentTimeMillis())
+    val matches = state.matches
+        .filter { startOfDay(it.startMs) == today && !it.finished }
+        .sortedWith(compareByDescending<BeoutMatch> { it.live }.thenBy { it.startMs })
+    if (matches.isEmpty()) return
+    val notFound = stringResource(R.string.beout_sports_no_channel)
+    val timeFormat = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(state.message) {
+        state.message?.let {
+            android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_SHORT).show()
+            viewModel.clearMessage()
+        }
+    }
+    Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+        Text(
+            text = stringResource(R.string.beout_home_matches_today),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = AppColors.TextPrimary,
+            modifier = Modifier.padding(start = 28.dp, bottom = 10.dp)
+        )
+        androidx.compose.foundation.lazy.LazyRow(
+            contentPadding = PaddingValues(horizontal = 28.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            items(matches.size, key = { matches[it].id }) { i ->
+                val m = matches[i]
+                MatchCard(m, timeFormat) { viewModel.watch(m, notFound, onPlayChannel) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MatchCard(m: BeoutMatch, timeFormat: SimpleDateFormat, onWatch: () -> Unit) {
+    val shape = com.streamvault.app.ui.design.BeoutShapes.Card
+    TvClickableSurface(
+        onClick = onWatch,
+        modifier = Modifier.size(width = 330.dp, height = 116.dp),
+        shape = ClickableSurfaceDefaults.shape(shape),
+        colors = ClickableSurfaceDefaults.colors(containerColor = AppColors.SurfaceElevated, focusedContainerColor = AppColors.SurfaceEmphasis),
+        border = ClickableSurfaceDefaults.border(focusedBorder = Border(BorderStroke(2.dp, AppColors.Focus), shape = shape)),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f)
+    ) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    m.competitionName,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = AppColors.TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                if (m.live) {
+                    Text(
+                        text = stringResource(R.string.beout_sports_live),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        modifier = Modifier.clip(com.streamvault.app.ui.design.BeoutShapes.Small).background(AppColors.Live).padding(horizontal = 8.dp, vertical = 1.dp)
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Team(name = m.home, crest = m.homeCrest, alignEnd = true, modifier = Modifier.weight(1f))
+                val center = if (m.homeScore != null && m.awayScore != null && m.live) {
+                    "${m.homeScore} - ${m.awayScore}"
+                } else {
+                    timeFormat.format(Date(m.startMs))
+                }
+                Text(
+                    center,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = AppColors.TextPrimary,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 10.dp)
+                )
+                Team(name = m.away, crest = m.awayCrest, alignEnd = false, modifier = Modifier.weight(1f))
+            }
+        }
+    }
 }

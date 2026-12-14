@@ -27,6 +27,7 @@ fun BeoutHomeShelf(
     onSeriesClick: (Series) -> Unit,
     onOpenTmdb: (type: String, id: Int) -> Unit,
     onOpenPlatform: (String) -> Unit,
+    onPlayChannel: (com.streamvault.domain.model.Channel) -> Unit,
     viewModel: BeoutHomeViewModel = hiltViewModel()
 ): Boolean {
     val beout by viewModel.state.collectAsStateWithLifecycle()
@@ -57,6 +58,8 @@ fun BeoutHomeShelf(
         if (beout.platforms.isNotEmpty() && BeoutConfig.platformsEnabled) {
             BeoutPlatformsRail(tiles = beout.platforms, onOpen = { tile -> onOpenPlatform(tile.platform.id) })
         }
+        // beOUT: today's matches (same source as the Sports page)
+        BeoutTodayMatchesRail(onPlayChannel = onPlayChannel)
         beout.rows.filter { it.id in second }.forEach { row ->
             BeoutRail(title = beoutRowTitle(row), entries = row.entries, ranked = row.ranked, onOpen = openEntry)
         }

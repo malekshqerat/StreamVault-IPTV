@@ -49,9 +49,12 @@ object BeoutConfig {
     )
 
     /** Side rail buttons in their order. "settings" is always shown, so the app can never lock itself out. */
-    val ALL_NAV = listOf("search", "home", "live", "movies", "series", "sports", "mylist", "guide", "remote", "settings")
+    val ALL_NAV = listOf("search", "home", "live", "movies", "series", "sports", "mylist", "guide", "settings")
 
-    var nav by mutableStateOf(ALL_NAV)
+    /** Hidden unless the panel turns them on: the guide opens from Live TV, so the rail stays short. */
+    private val OFF_BY_DEFAULT = setOf("guide")
+
+    var nav by mutableStateOf(ALL_NAV.filter { it !in OFF_BY_DEFAULT })
         private set
     var tmdbProxy by mutableStateOf("$SITE/functions/v1/panel-tmdb")
         private set
@@ -62,6 +65,9 @@ object BeoutConfig {
         private set
     /** Competition code (CL, PL, PD, SA, BL1, FL1, ...) to channel names to look for in the subscription. */
     var sportsChannels by mutableStateOf<Map<String, List<String>>>(DEFAULT_SPORTS_CHANNELS)
+        private set
+    /** Logo links set in the panel for platform tiles (platform id to https link); the bundled logo is used otherwise. */
+    var platformLogos by mutableStateOf<Map<String, String>>(emptyMap())
         private set
     var homeHidden by mutableStateOf<Set<String>>(emptySet())
         private set
@@ -150,7 +156,7 @@ object BeoutConfig {
         o.optJSONObject("nav")?.let { n ->
             val order = n.optJSONArray("order")?.let { a -> (0 until a.length()).map { a.optString(it) } }?.filter { it in ALL_NAV }
             val base = (order ?: ALL_NAV) + ALL_NAV.filter { order != null && it !in order }
-            nav = base.distinct().filter { id -> id == "settings" || n.optBoolean(id, true) }
+            nav = base.distinct().filter { id -> id == "settings" || n.optBoolean(id, id !in OFF_BY_DEFAULT) }
         }
         o.optJSONObject("tmdb")?.let { t ->
             t.optString("proxy").takeIf { it.startsWith("https://") }?.let { tmdbProxy = it }
@@ -167,6 +173,11 @@ object BeoutConfig {
         o.optJSONObject("home")?.let { h ->
             homeHidden = h.optJSONArray("hidden")?.let { a -> (0 until a.length()).map { a.optString(it) }.toSet() } ?: homeHidden
             heroSlides = h.optInt("heroSlides", heroSlides).coerceIn(1, 12)
+        }
+        o.optJSONObject("platformLogos")?.let { l ->
+            platformLogos = l.keys().asSequence()
+                .associateWith { k -> l.optString(k).trim() }
+                .filterValues { it.startsWith("https://") }
         }
         o.optJSONObject("contact")?.let { c ->
             c.optString("whatsapp").takeIf { it.startsWith("https://") }?.let { whatsapp = it }

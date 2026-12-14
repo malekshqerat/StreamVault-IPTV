@@ -41,6 +41,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -848,17 +851,30 @@ fun EpisodeItem(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        Column(
-            modifier = Modifier.width(140.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp)
+        // beOUT: one round download button beside each episode (copy URL and cast stay on the series actions)
+        val downloadLabel = stringResource(R.string.download_button_label)
+        TvClickableSurface(
+            onClick = onDownload,
+            shape = ClickableSurfaceDefaults.shape(shape = androidx.compose.foundation.shape.CircleShape),
+            colors = ClickableSurfaceDefaults.colors(
+                containerColor = AppColors.ControlContainer,
+                contentColor = AppColors.TextPrimary,
+                focusedContainerColor = AppColors.SelectedContainer,
+                focusedContentColor = AppColors.OnSelectedContainer
+            ),
+            border = selectableFocusBorder(androidx.compose.foundation.shape.CircleShape),
+            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f),
+            modifier = Modifier
+                .size(52.dp)
+                .semantics { contentDescription = downloadLabel }
         ) {
-            DetailActionButton(stringResource(R.string.download_button_label), onDownload,
-                modifier = Modifier.fillMaxWidth(), compact = true)
-            DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl,
-                modifier = Modifier.fillMaxWidth(), compact = true)
-            DetailActionButton(
-                stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
-                onCast, modifier = Modifier.fillMaxWidth(), enabled = !isCasting, compact = true)
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                androidx.tv.material3.Icon(
+                    imageVector = Icons.Rounded.Download,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
         }
     }
 }

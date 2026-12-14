@@ -12,4 +12,8 @@
     <string name="settings_tmdb_key_removed">The key was removed.</string>
     <string name="settings_tmdb_region">Country for Top 10</string>
     <string name="settings_tmdb_region_auto">Automatic</string>
+    <string name="settings_tmdb_connection">TMDB connection</string>
+    <string name="settings_tmdb_connection_ok">Connected</string>
+    <string name="settings_tmdb_connection_no_site_key">The beOUT site has no TMDB key yet. Add it in the panel (Services) or enter your own key here.</string>
+    <string name="settings_tmdb_connection_offline">TMDB could not be reached. Check the internet connection.</string>
 </resources>

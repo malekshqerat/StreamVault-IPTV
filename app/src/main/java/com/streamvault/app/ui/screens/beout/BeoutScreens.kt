@@ -61,7 +61,6 @@ object BeoutRoutes {
     const val TMDB = "beout_tmdb/{type}/{id}"
     const val PERSON = "beout_person/{id}"
     const val PLATFORM = "beout_platform/{id}"
-    const val REMOTE = "beout_remote"
     fun tmdb(type: String, id: Int) = "beout_tmdb/$type/$id"
     fun person(id: Int) = "beout_person/$id"
     fun platform(id: String) = "beout_platform/$id"
@@ -307,9 +306,7 @@ fun BeoutPlatformScreen(
                         .clip(com.streamvault.app.ui.design.BeoutShapes.Card).background(Color(0xF2F5F2FB)).padding(18.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    val logo = platform?.logo
-                    if (logo != null) Image(painterResource(logo), contentDescription = platform?.displayName(), contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-                    else Text(platform?.displayName().orEmpty(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = AppColors.Canvas)
+                    BeoutPlatformLogo(platform)
                 }
             }
             if (state.rows.isEmpty()) {

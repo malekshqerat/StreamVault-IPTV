@@ -12,4 +12,8 @@
     <string name="settings_tmdb_key_removed">تم حذف المفتاح.</string>
     <string name="settings_tmdb_region">بلد قائمة أفضل 10</string>
     <string name="settings_tmdb_region_auto">تلقائي</string>
+    <string name="settings_tmdb_connection">اتصال TMDB</string>
+    <string name="settings_tmdb_connection_ok">متصل</string>
+    <string name="settings_tmdb_connection_no_site_key">موقع beOUT لا يحتوي مفتاح TMDB بعد. أضفه من اللوحة (الخدمات) أو أدخل مفتاحك هنا.</string>
+    <string name="settings_tmdb_connection_offline">تعذر الوصول إلى TMDB. تحقق من اتصال الإنترنت.</string>
 </resources>

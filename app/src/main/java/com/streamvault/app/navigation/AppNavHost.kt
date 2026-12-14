@@ -108,7 +108,8 @@ internal fun AppNavHost(
                     onMovieClick = { movie -> catalogDetailActions.openMovieDetail(movie, AppDestination.Home) },
                     onSeriesClick = { series -> catalogDetailActions.openSeriesDetail(series, AppDestination.Home) },
                     onOpenTmdb = { type, id -> navController.navigate(com.streamvault.app.ui.screens.beout.BeoutRoutes.tmdb(type, id)) },
-                    onOpenPlatform = { id -> navController.navigate(com.streamvault.app.ui.screens.beout.BeoutRoutes.platform(id)) }
+                    onOpenPlatform = { id -> navController.navigate(com.streamvault.app.ui.screens.beout.BeoutRoutes.platform(id)) },
+                    onPlayChannel = { channel -> actions.openPlayer(channel.toLivePlayerRequest(returnDestination = AppDestination.Home)) }
                 )
             },
             onTopLevelDestinationRequested = onTopLevelDestinationRequested,

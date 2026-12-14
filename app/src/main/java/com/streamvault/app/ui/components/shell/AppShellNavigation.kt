@@ -253,15 +253,7 @@ private fun BeoutScreenShell(
                 content = content
             )
         }
-        val searchRoutes = listOf(Routes.HOME, Routes.MOVIES, Routes.SERIES, Routes.LIVE_TV)
-        if (searchRoutes.any { currentRoute.startsWith(it) } && com.streamvault.app.beout.BeoutConfig.isVisible("search")) {
-            BeoutSearchButton(
-                onClick = { navigate(Routes.SEARCH) },
-                modifier = Modifier
-                    .align(androidx.compose.ui.Alignment.TopEnd)
-                    .padding(top = 14.dp, end = 20.dp)
-            )
-        }
+        // beOUT: search lives in the side rail (a floating button covered screen actions such as Resume)
         BeoutNoticeHost()
         BeoutForceUpdateHost()
         if (!currentRoute.startsWith(Routes.LIVE_TV)) {
